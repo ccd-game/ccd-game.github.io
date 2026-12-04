@@ -121,7 +121,7 @@ const LoginGate: React.FC<LoginGateProps> = ({ onLogin, isExiting, authState }) 
   }, [authState.status]);
 
   return (
-    <div className={`absolute inset-0 z-[99999] flex flex-col items-center justify-start bg-[#0f0f0f] transition-opacity duration-1000 ${isExiting ? 'opacity-0 pointer-events-none' : 'opacity-100'} overflow-hidden`}>
+    <div className={`absolute inset-0 z-[99999] flex flex-col items-center justify-start bg-[#0f0f0f] transition-opacity duration-500 ease-out ${isExiting ? 'opacity-0 pointer-events-none' : 'opacity-100'} overflow-hidden`}>
       <div className="absolute inset-0 w-full h-full">
         <img
           src={`${import.meta.env.BASE_URL}resources/background/bg_loginscreen.webp`}

@@ -110,7 +110,7 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail }) => 
   }, [levels]);
 
   return (
-    <div className="flex-1 overflow-y-auto p-5 custom-scrollbar tab-slide-active relative" style={{ backgroundColor: 'var(--app-bg)' }}>
+    <div className="flex-1 overflow-y-auto p-5 custom-scrollbar tab-slide-active relative" style={{ backgroundColor: 'transparent' }}>
       <div className="flex items-center justify-between mb-6 px-1">
         <div className="flex items-center gap-3">
           <div className="w-1 h-4 bg-[var(--gold-accent)]"></div>

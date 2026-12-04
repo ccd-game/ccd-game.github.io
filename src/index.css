@@ -140,23 +140,33 @@
         /* 統一交由外層 .home-tab-pane 做單一 GPU 動畫，避免內外雙層同時滑動導致掉幀 */
         .tab-slide-active { width: 100%; height: 100%; }
 
+        /* 靜態 backdrop-filter，只動畫 opacity（避免每幀重算全屏模糊造成卡頓） */
         @keyframes fadeIn {
-            /* -webkit- 須寫在前：寫在後面時建置（lightningcss）只保留 -webkit- 版，Chrome 模糊失效 */
-            from { opacity: 0; -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px); }
-            to { opacity: 1; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
         
         @keyframes simpleFadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes simpleFadeOut { from { opacity: 1; } to { opacity: 0; } }
         @keyframes fadeOut {
-            from { opacity: 1; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
-            to { opacity: 0; backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px); }
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        @keyframes modalCardIn {
+            from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.965); }
+            to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+        @keyframes codexDetailReveal {
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
 
-        .animate-fadeIn { animation: fadeIn 0.5s ease-out forwards; }
-        .animate-simpleFadeIn { animation: simpleFadeIn 0.3s ease-out forwards; }
-        .animate-simpleFadeOut { animation: simpleFadeOut 0.3s ease-in forwards; }
-        .animate-fadeOut { animation: fadeOut 0.4s ease-in forwards; }
+        .animate-fadeIn { animation: fadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .animate-simpleFadeIn { animation: simpleFadeIn 0.22s ease-out forwards; }
+        .animate-simpleFadeOut { animation: simpleFadeOut 0.22s ease-in forwards; }
+        .animate-fadeOut { animation: fadeOut 0.28s ease-in forwards; }
+        .animate-modal-card { animation: modalCardIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .codex-detail-host { animation: codexDetailReveal 0.18s ease-out both; }
 
         .input-pad-btn {
             border-radius: 12px;
@@ -1057,7 +1067,7 @@
             backdrop-filter: none;
             box-shadow: 0 -10px 24px rgba(0,0,0,.28);
             transform: translate3d(0, calc(100% - var(--bar-h)), 0);
-            transition: transform .48s cubic-bezier(.22,1,.36,1);
+            transition: transform .48s cubic-bezier(.22,1,.36,1), background-color .36s cubic-bezier(.22,1,.36,1), box-shadow .36s ease;
             will-change: transform;
             touch-action: pan-y;
         }
@@ -1067,7 +1077,18 @@
             backdrop-filter: none;
         }
         .home-drawer.is-peek { transform: translate3d(0, calc(100% - var(--peek-h)), 0); }
-        .home-drawer.is-open { transform: translate3d(0, 0, 0); }
+        /* 拉上（open）態改為實心米色宣紙（與其他頁 --app-bg 一致），不透出底層山水與人物；收起（peek）才透出山水 */
+        .home-drawer.is-open {
+            transform: translate3d(0, 0, 0);
+            background: var(--app-bg);
+            box-shadow: none;
+        }
+        .dark-mode .home-drawer.is-open {
+            background: var(--app-bg);
+        }
+        .home-drawer.is-open .home-drawer-list .home-slip { background: var(--home-slip); }
+        .home-drawer.is-open .home-drawer-list .home-slip.is-open,
+        .home-drawer.is-open .home-drawer-list .home-slip.is-active { background: var(--home-slip-open); }
         .home-drawer.is-dragging { transition: none; }
         .home-drawer-bar {
             flex: 0 0 var(--bar-h); display: flex; align-items: center; gap: 10px; padding: 6px 18px 0 20px; position: relative;
@@ -1365,7 +1386,18 @@ html[data-home-pause="1"] .home-hero, html[data-home-pause="1"] .home-hero * { a
     box-shadow: none;
 }
 
-/* ===================== 五分頁保活切換（純 GPU transform + opacity，去 blur 防卡頓） ===================== */
+/* ===================== 五分頁無縫產品級切換（底紙固定不動，內容雙層 GPU 交疊微移） ===================== */
+.home-tab-paper-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-color: var(--app-bg);
+    pointer-events: none;
+    transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color var(--theme-transition);
+}
+.home-tab-paper-backdrop.is-clear {
+    opacity: 0;
+}
 .home-tab-pane {
     position: absolute;
     inset: 0;
@@ -1374,39 +1406,33 @@ html[data-home-pause="1"] .home-hero, html[data-home-pause="1"] .home-hero * { a
     display: flex;
     flex-direction: column;
     contain: layout style;
-}
-.home-tab-pane.is-inactive {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    z-index: 0;
+    will-change: opacity, transform;
 }
 .home-tab-pane.is-active {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
     z-index: 2;
+    transform: translate3d(0, 0, 0);
+    transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
 }
-@keyframes tabPaneFromRight {
-    from { transform: translate3d(24px, 0, 0); opacity: 0.01; }
-    to { transform: translate3d(0, 0, 0); opacity: 1; }
-}
-@keyframes tabPaneFromLeft {
-    from { transform: translate3d(-24px, 0, 0); opacity: 0.01; }
-    to { transform: translate3d(0, 0, 0); opacity: 1; }
-}
-.home-tab-pane.is-active.from-right {
-    animation: tabPaneFromRight 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    will-change: transform, opacity;
-}
-.home-tab-pane.is-active.from-left {
-    animation: tabPaneFromLeft 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    will-change: transform, opacity;
+.home-tab-pane.is-inactive {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 1;
+    transform: translate3d(var(--pane-rest-x, 0px), 0, 0);
+    transition: opacity 140ms ease-out, transform 180ms ease-out, visibility 0s linear 180ms;
 }
 @media (prefers-reduced-motion: reduce) {
-    .home-tab-pane.is-active.from-right,
-    .home-tab-pane.is-active.from-left {
-        animation: none;
+    .home-tab-paper-backdrop,
+    .home-tab-pane.is-active,
+    .home-tab-pane.is-inactive,
+    .animate-modal-card,
+    .codex-detail-host {
+        transition: none !important;
+        animation: none !important;
+        transform: none !important;
     }
 }
 

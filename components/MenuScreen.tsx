@@ -151,8 +151,7 @@ const SoukouFb: React.FC<{ text: string }> = ({ text }) => (
 
 const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharacter, onShowCharacterDetail, onBackFromDetail, theme, onThemeToggle, bgmEnabled, onBgmToggle, bgmVolume, onVolumeChange, hudLive = true }) => {
   const [activeTab, setActiveTab] = useState<MenuTab>('dungeon');
-  const [slideDirection, setSlideDirection] = useState<'right' | 'left'>('right');
-  const [hasSwitchedTab, setHasSwitchedTab] = useState(false);
+  const [dungeonDrawerOpen, setDungeonDrawerOpen] = useState(true);
   const [isSummoning, setIsSummoning] = useState(false);
   const reduceNav = useReducedMotion();
   const activeNavIndex = TABS.indexOf(activeTab);
@@ -221,12 +220,6 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
 
   const handleNavClick = (tab: MenuTab) => {
     if (viewingCharacter) onBackFromDetail();
-    const oldIdx = TABS.indexOf(activeTab);
-    const newIdx = TABS.indexOf(tab);
-    if (newIdx !== oldIdx) {
-      setSlideDirection(newIdx > oldIdx ? 'right' : 'left');
-      setHasSwitchedTab(true);
-    }
     setActiveTab(tab);
   };
 
@@ -236,8 +229,6 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
     let nextIndex = direction === 'next' ? currentIndex + 1 : currentIndex - 1;
     if (nextIndex >= TABS.length) nextIndex = 0;
     if (nextIndex < 0) nextIndex = TABS.length - 1;
-    setSlideDirection(direction === 'next' ? 'right' : 'left');
-    setHasSwitchedTab(true);
     setActiveTab(TABS[nextIndex]);
   };
 
@@ -295,30 +286,38 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
     startY.current = null;
   };
 
-  const paneClass = (tab: MenuTab) => {
-    const active = activeTab === tab && !viewingCharacter;
-    if (!active) return 'home-tab-pane is-inactive';
-    if (!hasSwitchedTab || reduceNav) return 'home-tab-pane is-active';
-    return `home-tab-pane is-active ${slideDirection === 'right' ? 'from-right' : 'from-left'}`;
+  const paneProps = (tab: MenuTab, showTabs: boolean) => {
+    const active = activeTab === tab && showTabs;
+    const idx = TABS.indexOf(tab);
+    const restX = idx < activeNavIndex ? '-10px' : idx > activeNavIndex ? '10px' : '0px';
+    return {
+      className: `home-tab-pane ${active ? 'is-active' : 'is-inactive'}`,
+      style: { '--pane-rest-x': restX } as React.CSSProperties,
+      'aria-hidden': !active,
+      inert: !active || undefined,
+    };
   };
 
   const renderKeepAliveTabs = () => {
     const showTabs = !viewingCharacter;
+    // 固定不動的宣紙底幕：在豪杰／廟堂／江湖(展開)／殊遇／通习之間切換時底紙完全不移動也不透山水，徹底消除「宣紙整張滑入」的割裂感；僅在江湖收起抽屜或圖鑑內頁時平滑淡出以露出山水
+    const clearPaper = Boolean(viewingCharacter) || (activeTab === 'dungeon' && !dungeonDrawerOpen);
     return (
       <div className="relative w-full h-full">
-        <div className={paneClass('character')} aria-hidden={activeTab !== 'character' || !showTabs} inert={(activeTab !== 'character' || !showTabs) || undefined}>
+        <div className={`home-tab-paper-backdrop${clearPaper ? ' is-clear' : ''}`} aria-hidden="true" />
+        <div {...paneProps('character', showTabs)}>
           <CharacterTab levels={levels} onShowDetail={onShowCharacterDetail} />
         </div>
-        <div className={paneClass('rank')} aria-hidden={activeTab !== 'rank' || !showTabs} inert={(activeTab !== 'rank' || !showTabs) || undefined}>
+        <div {...paneProps('rank', showTabs)}>
           <RankTab />
         </div>
-        <div className={paneClass('dungeon')} aria-hidden={activeTab !== 'dungeon' || !showTabs} inert={(activeTab !== 'dungeon' || !showTabs) || undefined}>
-          <DungeonTab levels={levels} onSelect={onSelect} theme={theme} isActive={hudLive && showTabs && activeTab === 'dungeon'} />
+        <div {...paneProps('dungeon', showTabs)}>
+          <DungeonTab levels={levels} onSelect={onSelect} theme={theme} isActive={hudLive && showTabs && activeTab === 'dungeon'} onDrawerOpenChange={setDungeonDrawerOpen} />
         </div>
-        <div className={paneClass('gacha')} aria-hidden={activeTab !== 'gacha' || !showTabs} inert={(activeTab !== 'gacha' || !showTabs) || undefined}>
+        <div {...paneProps('gacha', showTabs)}>
           <GachaTab onIsSummoningChange={setIsSummoning} isActive={hudLive && showTabs && activeTab === 'gacha'} />
         </div>
-        <div className={paneClass('settings')} aria-hidden={activeTab !== 'settings' || !showTabs} inert={(activeTab !== 'settings' || !showTabs) || undefined}>
+        <div {...paneProps('settings', showTabs)}>
           <SettingsTab
             theme={theme}
             onThemeToggle={onThemeToggle}
@@ -330,7 +329,7 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
           />
         </div>
         {viewingCharacter && (
-          <div className="absolute inset-0 z-20 flex flex-col">
+          <div className="codex-detail-host absolute inset-0 z-20 flex flex-col">
             <Suspense fallback={<TabFallback />}>
               <CharacterDetailView char={viewingCharacter} onBack={onBackFromDetail} />
             </Suspense>

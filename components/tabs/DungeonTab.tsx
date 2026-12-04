@@ -21,6 +21,8 @@ interface DungeonTabProps {
   onSelect: (l: LevelConfig) => void;
   theme: 'light' | 'dark';
   isActive?: boolean;
+  /** 通知外層抽屜是否處於拉上（實心宣紙）狀態，使切換分頁時底紙完全連續無透底 */
+  onDrawerOpenChange?: (open: boolean) => void;
 }
 
 const IconChevronUp = () => (
@@ -40,13 +42,16 @@ const drawerStops = (el: HTMLElement) => {
   return { peekY, minRows };
 };
 
-const DungeonTab: React.FC<DungeonTabProps> = ({ levels, onSelect, isActive = true }) => {
+const DungeonTab: React.FC<DungeonTabProps> = ({ levels, onSelect, isActive = true, onDrawerOpenChange }) => {
   const featured = levels.filter(l => !l.locked);
   const [activeId, setActiveId] = useState<number>(featured[0]?.id ?? levels[0]?.id);
   // 十二篇章入口兩段：open＝進頁默認（十二關全見）／peek＝收合下限（--drawer-min-rows，最低 4）；
   // 點選篇章後收合到 peek。禁止 closed（只露標題列）。
   const [drawerState, setDrawerState] = useState<DrawerState>('open');
   const drawerOpen = drawerState === 'open';
+  useEffect(() => {
+    onDrawerOpenChange?.(drawerOpen);
+  }, [drawerOpen, onDrawerOpenChange]);
   const barRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -196,7 +201,7 @@ const DungeonTab: React.FC<DungeonTabProps> = ({ levels, onSelect, isActive = tr
     <div ref={rootRef} className={`flex-1 tab-slide-active home-surface home-dungeon is-${drawerState}`}>
       {featured.length > 0 && (
         <div className={`home-hero-slot is-${drawerState}`} inert={drawerOpen || undefined}>
-          <ChapterHero levels={levels} featured={featured} activeId={activeId} onActiveChange={setActiveId} onEnter={onSelect} isActive={isActive} />
+          <ChapterHero levels={levels} featured={featured} activeId={activeId} onActiveChange={setActiveId} onEnter={onSelect} isActive={isActive && !drawerOpen} />
         </div>
       )}
 

@@ -108,7 +108,7 @@ const GachaTab: React.FC<GachaTabProps> = ({ onIsSummoningChange, isActive = tru
   const hasEnoughFive = (userData?.jiyuan || 0) >= 45;
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center py-6 px-6 tab-slide-active relative overflow-hidden" style={{ backgroundColor: 'var(--app-bg)' }}>
+    <div className="flex-1 flex flex-col items-center justify-center py-6 px-6 tab-slide-active relative overflow-hidden" style={{ backgroundColor: 'transparent' }}>
       {/* 背景裝飾法陣（僅在本分頁顯示時運轉，背景保活零耗電） */}
       <div className="absolute inset-0 pointer-events-none flex items-center justify-center opacity-10">
         <motion.div 

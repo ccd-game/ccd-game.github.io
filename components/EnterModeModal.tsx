@@ -20,7 +20,7 @@ const EnterModeModal: React.FC<{
   <div className={`enter-modal-overlay absolute inset-0 z-[700] flex items-center justify-center px-6 ${closing ? 'animate-simpleFadeOut' : 'animate-simpleFadeIn'} ${busy ? 'pointer-events-none' : ''}`}
     onClick={e => { if (!busy && e.target === e.currentTarget) onCancel(); }}>
     <div role="dialog" aria-modal="true" aria-label="選擇入陣方式"
-      className="w-[320px] max-w-full bg-[#1a1a1a] rounded-[28px] border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.8)] pt-8 pb-8 px-5 flex flex-col items-center text-center">
+      className="animate-modal-card w-[320px] max-w-full bg-[#1a1a1a] rounded-[28px] border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.8)] pt-8 pb-8 px-5 flex flex-col items-center text-center">
       <h2 className="text-[1.45rem] text-[#ffd700] mb-3 border-b border-[#555] pb-2 px-3 font-bold">敵將──{level?.bossName}</h2>
       <p className="text-[0.98rem] leading-relaxed text-[#ccc] tracking-widest mb-7">
         墮入永恆地城，<br />唯有通曉古聖賢之意，<br />方能破陣而歸。

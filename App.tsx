@@ -793,7 +793,7 @@ const App: React.FC = () => {
     setIsLoginExiting(true);
     setTimeout(() => {
       setIsLoggedIn(true);
-    }, 1000);
+    }, 450);
   }, [isAuthorized]);
 
   // Boss 立繪版面＋落地場景（cover 填滿戰鬥區；背景與立繪同一 transform）

@@ -52,7 +52,7 @@ const RankTab: React.FC = () => {
 
   if (isGuest) {
     return (
-      <div className="flex-1 flex flex-col p-5 tab-slide-active" style={{ backgroundColor: 'var(--app-bg)' }} data-testid="rank-guest-cta">
+      <div className="flex-1 flex flex-col p-5 tab-slide-active" style={{ backgroundColor: 'transparent' }} data-testid="rank-guest-cta">
         <div className="flex items-center justify-between mb-6 px-1">
           <div className="flex items-center gap-3">
             <div className="w-1 h-4 bg-[var(--gold-accent)]"></div>
@@ -74,7 +74,7 @@ const RankTab: React.FC = () => {
 
   if (loadError) {
     return (
-      <div className="flex-1 flex items-center justify-center p-5" style={{ backgroundColor: 'var(--app-bg)' }}>
+      <div className="flex-1 flex items-center justify-center p-5" style={{ backgroundColor: 'transparent' }}>
         <p className="text-center text-sm" style={{ color: 'var(--text-sub)' }}>暫時無法載入排位，請稍後再試。</p>
       </div>
     );
@@ -82,7 +82,7 @@ const RankTab: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex-1 flex items-center justify-center p-5" style={{ backgroundColor: 'var(--app-bg)' }}>
+      <div className="flex-1 flex items-center justify-center p-5" style={{ backgroundColor: 'transparent' }}>
         <p className="text-[var(--gold-accent)] animate-pulse">載入排位中...</p>
       </div>
     );
@@ -110,7 +110,7 @@ const RankTab: React.FC = () => {
   }));
 
   return (
-    <div className="flex-1 overflow-y-auto p-5 custom-scrollbar tab-slide-active" style={{ backgroundColor: 'var(--app-bg)' }}>
+    <div className="flex-1 overflow-y-auto p-5 custom-scrollbar tab-slide-active" style={{ backgroundColor: 'transparent' }}>
       {/* 統一標題樣式 */}
       <div className="flex items-center justify-between mb-6 px-1">
         <div className="flex items-center gap-3">

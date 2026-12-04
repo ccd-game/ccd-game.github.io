@@ -79,7 +79,7 @@ const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnab
   };
 
   return (
-    <div className="flex-1 flex flex-col p-5 tab-slide-active overflow-y-auto custom-scrollbar" style={{ backgroundColor: 'var(--app-bg)' }}>
+    <div className="flex-1 flex flex-col p-5 tab-slide-active overflow-y-auto custom-scrollbar" style={{ backgroundColor: 'transparent' }}>
       {/* 統一標題樣式 */}
       <div className="flex items-center justify-between mb-6 px-1">
         <div className="flex items-center gap-3">
