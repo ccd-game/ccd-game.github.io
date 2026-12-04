@@ -1,8 +1,8 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { GachaItem, pullGacha, Rarity } from '../../src/lib/gachaSystem';
-import { subscribeToUser, CURRENT_USER, updateUserJiyuan, watchAuthState, UserData } from '../../src/lib/firebase';
+import { subscribeToUser, CURRENT_USER, updateUserJiyuan, spendUserJiyuan, watchAuthState, UserData } from '../../src/lib/firebase';
 
 const RARITY_COLORS = {
   [Rarity.COMMON]: { 
@@ -46,6 +46,11 @@ const GachaTab: React.FC<GachaTabProps> = ({ onIsSummoningChange }) => {
   const [results, setResults] = useState<GachaItem[] | null>(null);
   const [charging, setCharging] = useState(false);
   const [lastCount, setLastCount] = useState<number>(1);
+  const summonTimerRef = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (summonTimerRef.current != null) window.clearTimeout(summonTimerRef.current);
+  }, []);
 
   useEffect(() => watchAuthState((s) => {
     setIsGuest(s.status === 'guest' || s.isGuest === true);
@@ -63,23 +68,30 @@ const GachaTab: React.FC<GachaTabProps> = ({ onIsSummoningChange }) => {
   }, [isSummoning, onIsSummoningChange]);
 
   const handleSummon = async (count: number) => {
-    const cost = count === 1 ? 10 : 45; 
+    if (charging) return;
+    const cost = count === 1 ? 10 : 45;
     const isTestMode = !userData || userData.jiyuan < cost;
 
     setLastCount(count);
     setIsSummoning(true);
     setCharging(true);
-    setResults(null); 
-    
+    setResults(null);
+
     if (!isTestMode && userData) {
       try {
-        await updateUserJiyuan(CURRENT_USER, userData.jiyuan - cost);
+        if (isGuest) {
+          await updateUserJiyuan(CURRENT_USER, userData.jiyuan - cost);
+        } else {
+          await spendUserJiyuan(cost);
+        }
       } catch (e) {
         console.error('扣除機緣失敗', e);
       }
     }
 
-    setTimeout(() => {
+    if (summonTimerRef.current != null) window.clearTimeout(summonTimerRef.current);
+    summonTimerRef.current = window.setTimeout(() => {
+      summonTimerRef.current = null;
       setCharging(false);
       const newItems = pullGacha(count);
       setResults(newItems);

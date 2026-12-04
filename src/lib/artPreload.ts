@@ -27,11 +27,11 @@ export function collectAllArt(levels: LevelConfig[], webp: ReadonlySet<string> =
 const held: HTMLImageElement[] = [];
 let started = false;
 
-/** 低優先度、同時發出；只啟動一次。回傳全部完成（成功或失敗）的 Promise */
+/** 低優先度、同時發出；只啟動一次。於瀏覽器閒置時執行以避免搶佔登入首屏頻寬 */
 export function preloadAllArtInBackground(urls: string[]): Promise<void> {
   if (started || typeof Image === 'undefined') return Promise.resolve();
   started = true;
-  return Promise.all(urls.map(src => new Promise<void>(done => {
+  const run = () => Promise.all(urls.map(src => new Promise<void>(done => {
     const img = new Image();
     (img as HTMLImageElement & { fetchPriority?: string }).fetchPriority = 'low';
     img.decoding = 'async';
@@ -40,4 +40,12 @@ export function preloadAllArtInBackground(urls: string[]): Promise<void> {
     if (typeof img.decode === 'function') img.decode().then(() => done(), () => done());
     else { img.onload = () => done(); img.onerror = () => done(); }
   }))).then(() => undefined);
+
+  if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+    return new Promise<void>(resolve => {
+      (window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number })
+        .requestIdleCallback(() => { void run().then(resolve); }, { timeout: 2000 });
+    });
+  }
+  return run();
 }

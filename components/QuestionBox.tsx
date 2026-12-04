@@ -9,7 +9,7 @@ interface QuestionBoxProps {
   introStage?: string;
 }
 
-const QuestionBox: React.FC<QuestionBoxProps> = React.memo(({ question, showUI, noExitAnim = false, introStage }) => {
+const QuestionBox: React.FC<QuestionBoxProps> = React.memo(({ question, showUI, noExitAnim = false, introStage: _introStage }) => {
   const qText = question?.question || "感應雲端題庫中...";
 
   const fontSize = useMemo(() => {

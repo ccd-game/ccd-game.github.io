@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { LevelConfig } from '../types';
 import DungeonTab from './tabs/DungeonTab';
+import type { CharacterDetailProps } from './CharacterDetailView';
 import { subscribeToUser, TEST_USER_ID, UserData, watchAuthState } from '../src/lib/firebase';
 import { getRequiredExpForLevel, expIntoLevel } from '../src/lib/levelSystem';
 import {
@@ -72,13 +73,13 @@ const NavIconImg: React.FC<{ tab: MenuTab; active: boolean }> = ({ tab, active }
 const CHROME_BASE = `${import.meta.env.BASE_URL}resources/ui/chrome`;
 /* r4：頂欄素殼已移除（懸浮 HUD） */
 /** hud-vnext-hollow-home-r9：懸浮；真刪素殼；量測 r2；短匣；單字族＋全形數值；EXP 弧下間隙 */
-const HUD_VNEXT_ORB_ARC = `${CHROME_BASE}/hud-vnext-orb-arc.png`;
+const HUD_VNEXT_ORB_ARC = `${CHROME_BASE}/hud-vnext-orb-arc.webp`;
 /** exp-west-east-r1：材質×trough（無玉框）；runtime conic 西→東 clip */
-const HUD_VNEXT_TROUGH_FILL = `${CHROME_BASE}/hud-vnext-exp-trough-fill.png`;
+const HUD_VNEXT_TROUGH_FILL = `${CHROME_BASE}/hud-vnext-exp-trough-fill.webp`;
 /** tip-mask-r4：弧槽 α（裁至 orb 690×634）；sheen／tip 對齊遮罩 */
 const HUD_VNEXT_TROUGH_ALPHA = `${CHROME_BASE}/hud-vnext-exp-trough-alpha.png`;
-const HUD_VNEXT_STA_SHORT = `${CHROME_BASE}/hud-vnext-sta-short.png`;
-const HUD_VNEXT_COIN_SHORT = `${CHROME_BASE}/hud-vnext-coin-short.png`;
+const HUD_VNEXT_STA_SHORT = `${CHROME_BASE}/hud-vnext-sta-short.webp`;
+const HUD_VNEXT_COIN_SHORT = `${CHROME_BASE}/hud-vnext-coin-short.webp`;
 /** r9：數值用全形數字，與「歐陽同學」同 face 明體字形（禁半形拉丁數字視覺異體） */
 const fwDigits = (n: number | string) =>
   String(n).replace(/[0-9]/g, (d) => String.fromCharCode(0xff10 + Number(d)));
@@ -121,8 +122,8 @@ const NAV_GOLD_FRAME_W = 673;
 interface MenuScreenProps {
   levels: LevelConfig[];
   onSelect: (level: LevelConfig) => void;
-  viewingCharacter?: any | null;
-  onShowCharacterDetail: (char: any) => void;
+  viewingCharacter?: CharacterDetailProps['char'] | null;
+  onShowCharacterDetail: (char: CharacterDetailProps['char']) => void;
   onBackFromDetail: () => void;
   theme: 'light' | 'dark';
   onThemeToggle: () => void;
@@ -173,10 +174,8 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
     updatedAt: null
   });
   const [authEmail, setAuthEmail] = useState<string | null>(null);
-  const [isGuest, setIsGuest] = useState(false);
 
   useEffect(() => watchAuthState((s) => {
-    setIsGuest(s.status === 'guest' || s.isGuest === true);
     setAuthEmail(s.user?.email ?? null);
   }), []);
 
@@ -200,23 +199,24 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
     return () => unsubscribe();
   }, [authEmail]);
 
-  // 體力條：讀取時推算回復；至少每分鐘刷新一次倒數
+  // 體力條：只在主頁可見且體力未滿時，對齊「下一點體力回復」精準排程（不再每秒重繪整頁）
   const [nowMs, setNowMs] = useState(() => Date.now());
-  useEffect(() => {
-    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, []);
   const staminaView = staminaAt(
     { stamina: playerData.stamina, staminaUpdatedAt: playerData.staminaUpdatedAt || nowMs },
     nowMs,
   );
-  // r4：滿格强制 100%（禁浮點 99.x）；與顯示值同源 staminaView.stamina / maxStamina
-  const staPct =
-    staminaView.full || staminaView.stamina >= playerData.maxStamina
-      ? 100
-      : playerData.maxStamina > 0
-        ? Math.min(100, (staminaView.stamina / playerData.maxStamina) * 100)
-        : 0;
+  useEffect(() => {
+    if (!hudLive) return;
+    // 主頁重新顯示或體力資料更新時立即對齊一次，再排程至下一點回復時刻
+    const syncId = window.setTimeout(() => setNowMs(Date.now()), 0);
+    return () => window.clearTimeout(syncId);
+  }, [hudLive, playerData.stamina, playerData.staminaUpdatedAt]);
+  useEffect(() => {
+    if (!hudLive || staminaView.full) return;
+    const waitMs = Math.max(1000, staminaView.nextPointInMs + 250);
+    const id = window.setTimeout(() => setNowMs(Date.now()), waitMs);
+    return () => window.clearTimeout(id);
+  }, [hudLive, staminaView.full, staminaView.nextPointInMs]);
 
   const handleNavClick = (tab: MenuTab) => {
     if (viewingCharacter) onBackFromDetail();
@@ -293,7 +293,7 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
   };
 
   const renderActiveTabContent = () => {
-    const style = { '--slide-offset': slideDirection === 'right' ? '40px' : '-40px' } as any;
+    const style = { '--slide-offset': slideDirection === 'right' ? '40px' : '-40px' } as React.CSSProperties;
     return (
       <div key={activeTab} className="w-full h-full tab-slide-dynamic" style={style} onAnimationEnd={(e) => { if (e.target === e.currentTarget) e.currentTarget.classList.add('is-settled'); }}>
         <Suspense fallback={<TabFallback />}>
@@ -394,22 +394,6 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
         if (e.currentTarget.scrollTop !== 0) e.currentTarget.scrollTop = 0;
       }}
     >
-      <style>{`
-        @keyframes dynamicTabSlide {
-          from { transform: translateX(var(--slide-offset)); opacity: 0; filter: blur(4px); }
-          99% { transform: translateX(0); opacity: 1; filter: blur(0.01px); }
-          to { transform: translateX(0); opacity: 1; filter: none; }
-        }
-        .tab-slide-dynamic.is-settled { filter: none !important; }
-        .tab-slide-dynamic {
-          animation: dynamicTabSlide 0.55s cubic-bezier(0.2, 1, 0.3, 1) forwards;
-          width: 100%;
-          height: 100%;
-          display: flex;
-          flex-direction: column;
-        }
-      `}</style>
-
       {/* 標題欄：玩家牌 */}
       <header className={`home-bar home-bar-top home-hud-vnext-host absolute top-0 left-0 right-0 z-50 transition-all duration-500 ${isSummoning ? 'opacity-0 -translate-y-full pointer-events-none' : 'opacity-100 translate-y-0 pointer-events-auto'}`}>
         {/* r6：真刪頂欄素殼；懸浮；量測 measure-tophud-r2 */}
@@ -568,4 +552,4 @@ const NavButton: React.FC<{ label: string; tab: MenuTab; active?: boolean; onCli
     </button>
   );
 
-export default MenuScreen;
+export default React.memo(MenuScreen);

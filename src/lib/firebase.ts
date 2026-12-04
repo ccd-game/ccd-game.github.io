@@ -415,7 +415,7 @@ export interface UserData {
   surnameSource?: SurnameSource | null;
   /** 電郵網域（小寫）；對照 SCHOOLS_BY_EMAIL_DOMAIN → 校名列 */
   schoolDomain?: string | null;
-  updatedAt: { seconds: number; nanoseconds: number } | null | any;
+  updatedAt: { seconds: number; nanoseconds: number } | Timestamp | null;
 }
 
 export interface FirestoreErrorInfo {
@@ -588,6 +588,59 @@ function setSurnameState(next: SurnameState) {
   surnameListeners.forEach((fn) => fn(surnameState));
 }
 
+// ───────────────────────── 共享本人文件監聽（合併重複 onSnapshot）─────────────────────────
+
+type UserDocListener = {
+  onData: (raw: Record<string, unknown> | null) => void;
+  onError?: (error: unknown) => void;
+};
+
+let sharedDocUid: string | null = null;
+let sharedDocHasValue = false;
+let sharedDocValue: Record<string, unknown> | null = null;
+let sharedDocUnsub: (() => void) | null = null;
+const sharedDocListeners = new Set<UserDocListener>();
+
+function stopSharedUserDoc() {
+  sharedDocUnsub?.();
+  sharedDocUnsub = null;
+  sharedDocUid = null;
+  sharedDocHasValue = false;
+  sharedDocValue = null;
+}
+
+function ensureSharedUserDoc(uid: string) {
+  if (sharedDocUid === uid && sharedDocUnsub) return;
+  stopSharedUserDoc();
+  sharedDocUid = uid;
+  sharedDocUnsub = onSnapshot(
+    doc(db, 'users', uid),
+    (snap) => {
+      sharedDocHasValue = true;
+      sharedDocValue = snap.exists() ? (snap.data() as Record<string, unknown>) : null;
+      sharedDocListeners.forEach((l) => l.onData(sharedDocValue));
+    },
+    (error) => {
+      logFirestoreError(error, OperationType.GET, `users/${uid}`);
+      sharedDocListeners.forEach((l) => l.onError?.(error));
+    },
+  );
+}
+
+/** 訂閱登入者本人的 users/{uid} 原始文件（多處共用同一條 onSnapshot 連線） */
+function watchOwnUserDoc(uid: string, onData: (raw: Record<string, unknown> | null) => void, onError?: (error: unknown) => void): () => void {
+  const entry: UserDocListener = { onData, onError };
+  sharedDocListeners.add(entry);
+  ensureSharedUserDoc(uid);
+  if (sharedDocHasValue && sharedDocUid === uid) {
+    onData(sharedDocValue);
+  }
+  return () => {
+    sharedDocListeners.delete(entry);
+    if (sharedDocListeners.size === 0) stopSharedUserDoc();
+  };
+}
+
 function startSurnameWatch(user: User | null) {
   surnameUnsubs.forEach((u) => u());
   surnameUnsubs = [];
@@ -610,8 +663,7 @@ function startSurnameWatch(user: User | null) {
     });
   };
   surnameUnsubs.push(
-    onSnapshot(doc(db, 'users', user.uid), (s) => { pub = s.exists() ? s.data() : null; emit(); },
-      (e) => logFirestoreError(e, OperationType.GET, `users/${user.uid}`)),
+    watchOwnUserDoc(user.uid, (raw) => { pub = raw; emit(); }),
     onSnapshot(doc(db, 'users', user.uid, 'private', 'surname'), (s) => { priv = s.exists() ? s.data() : null; emit(); },
       (e) => logFirestoreError(e, OperationType.GET, `users/${user.uid}/private/surname`)),
   );
@@ -686,7 +738,7 @@ function toPublicUserData(raw: Record<string, unknown>): UserData {
     surname: sanitizeSurname(typeof raw.surname === 'string' ? raw.surname : ''),
     surnameSource: validSource(raw.surnameSource) ? raw.surnameSource : null,
     schoolDomain: typeof raw.schoolDomain === 'string' ? raw.schoolDomain : null,
-    updatedAt: raw.updatedAt ?? null,
+    updatedAt: (raw.updatedAt as UserData['updatedAt']) ?? null,
   };
 }
 
@@ -721,14 +773,22 @@ export function subscribeToUser(
     }
     const user = s.user;
     const uid = resolveUid(userId, user);
-    unsubDoc = onSnapshot(
-      doc(db, 'users', uid),
-      (snap) => onUpdate(snap.exists() ? toPublicUserData(snap.data()) : null),
-      (error) => {
-        logFirestoreError(error, OperationType.GET, `users/${uid}`);
-        onError?.(error);
-      },
-    );
+    if (uid === user.uid) {
+      unsubDoc = watchOwnUserDoc(
+        uid,
+        (raw) => onUpdate(raw ? toPublicUserData(raw) : null),
+        onError,
+      );
+    } else {
+      unsubDoc = onSnapshot(
+        doc(db, 'users', uid),
+        (snap) => onUpdate(snap.exists() ? toPublicUserData(snap.data()) : null),
+        (error) => {
+          logFirestoreError(error, OperationType.GET, `users/${uid}`);
+          onError?.(error);
+        },
+      );
+    }
   });
   return () => {
     unsubAuth();
@@ -795,6 +855,34 @@ export async function updateUserJiyuan(userId: string, newJiyuan: number) {
     await setDoc(userRef, { jiyuan: value, updatedAt: serverTimestamp() }, { merge: true });
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, `users/${uid}`);
+  }
+}
+
+/** 原子扣除機緣（runTransaction 防止快速連點或多裝置覆蓋）；餘額不足時回傳 false */
+export async function spendUserJiyuan(cost: number): Promise<boolean> {
+  const amount = clampInt(cost, 0, PLAYER_LIMITS.jiyuan.max, 0);
+  if (amount <= 0) return true;
+  if (isGuestAuth()) {
+    // 遊客模式由呼叫方依記憶體資料扣除（維持原行為）
+    return false;
+  }
+  const user = authState.status === 'authorized' ? authState.user : null;
+  if (!user) return false;
+  const userRef = doc(db, 'users', user.uid);
+  try {
+    return await runTransaction(db, async (tx) => {
+      const snap = await tx.get(userRef);
+      if (!snap.exists()) return false;
+      const cur = typeof snap.data().jiyuan === 'number' ? snap.data().jiyuan : 0;
+      if (cur < amount) return false;
+      tx.update(userRef, {
+        jiyuan: clampInt(cur - amount, PLAYER_LIMITS.jiyuan.min, PLAYER_LIMITS.jiyuan.max, 0),
+        updatedAt: serverTimestamp(),
+      });
+      return true;
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `users/${user.uid}`);
   }
 }
 

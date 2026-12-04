@@ -22,13 +22,6 @@ const AudioVisualizer = ({ active }: { active: boolean }) => (
         style={{ height: active ? '100%' : '2px', animationDelay: `${i * 0.12}s`, animationDuration: `${0.5 + s}s` }}
       />
     ))}
-    <style>{`
-      @keyframes visualizer {
-        0%, 100% { transform: scaleY(0.25); }
-        50% { transform: scaleY(1); }
-      }
-      .animate-visualizer { animation: visualizer linear infinite; }
-    `}</style>
   </div>
 );
 
@@ -288,19 +281,6 @@ const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnab
          <p className="text-[10px] opacity-40 tracking-[4px] uppercase" style={{ color: 'var(--text-sub)' }}>HKDSE Classics RPG © 2024</p>
          <p className="mt-2 text-[10px] opacity-40 tracking-[2px]" style={{ color: 'var(--text-sub)' }}>版本 v{__APP_VERSION__}</p>
       </div>
-
-      <style>{`
-        input[type='range']::-webkit-slider-thumb {
-          -webkit-appearance: none;
-          height: 18px;
-          width: 18px;
-          border-radius: 50%;
-          background: #FFFFFF;
-          border: 2px solid var(--gold-accent);
-          box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-          cursor: pointer;
-        }
-      `}</style>
     </div>
   );
 };

@@ -139,8 +139,8 @@ export function collectBattleImages(level: LevelConfig): string[] {
   const hero = HERO_SCENES[portraitKey(level.bossImg)];
   if (hero) { out.add(hero.bg); if (hero.front) out.add(hero.front); }
   const base = import.meta.env.BASE_URL;
-  out.add(`${base}resources/effect/ink_splash.png`);
-  if ([...out].some(u => u.includes('/li_bai/'))) out.add(`${base}resources/avatar/li_bai/li_bai_shadow.png`);
+  out.add(`${base}resources/effect/ink_splash.webp`);
+  if ([...out].some(u => u.includes('/li_bai/'))) out.add(`${base}resources/avatar/li_bai/li_bai_shadow.webp`);
   return [...out];
 }
 

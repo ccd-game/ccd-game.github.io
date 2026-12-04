@@ -13,7 +13,7 @@ interface SlotsInterfaceProps {
   introStage?: string;
 }
 
-const SlotsInterface: React.FC<SlotsInterfaceProps> = React.memo(({ userInput, showUI, isFalling, isConverging, onSlotClear, lastImpactIndex, noExitAnim = false, introStage }) => {
+const SlotsInterface: React.FC<SlotsInterfaceProps> = React.memo(({ userInput, showUI, isFalling, isConverging, onSlotClear, lastImpactIndex, noExitAnim = false, introStage: _introStage }) => {
 
   const getSlotAnimationClass = (slot: UserInputSlot, idx: number) => {
     if (isConverging) return 'char-converge-active';
@@ -84,9 +84,9 @@ const SlotsInterface: React.FC<SlotsInterfaceProps> = React.memo(({ userInput, s
                   animationDelay: isConverging ? `${staggeredDelays[idx]}s` : undefined,
                   willChange: 'transform, opacity',
                   zIndex: 2,
-                  ['--tx' as any]: `${offsetX}px`,
-                  ['--ty' as any]: `${offsetY}px`
-                }}
+                  '--tx': `${offsetX}px`,
+                  '--ty': `${offsetY}px`,
+                } as React.CSSProperties}
               >
                 {slot.char}
                 {showUI && !isFalling && !isConverging && lastImpactIndex === idx && !slot.locked && (

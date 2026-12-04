@@ -73,7 +73,7 @@ const CharacterDetailView: React.FC<CharacterDetailProps> = ({ char, onBack }) =
   // stageH 跟 peek 聯動（＝H）；info 紙頂＝RECT（#14 marginTop=0）；height＝navTop−紙頂；禁 absolute 脫流
   useLayoutEffect(() => {
     const root = rootRef.current;
-    if (!root || typeof ResizeObserver === 'undefined') { setFit(null); setLayoutBox(null); return; }
+    if (!root || typeof ResizeObserver === 'undefined') return;
     const sync = () => {
       const nav = document.querySelector<HTMLElement>('.home-bar-bottom');
       const rootRect = root.getBoundingClientRect();

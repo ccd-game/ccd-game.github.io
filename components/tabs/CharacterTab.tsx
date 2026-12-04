@@ -2,10 +2,21 @@
 import React, { useMemo } from 'react';
 import { LevelConfig } from '../../types';
 import { portraitStyle } from '../../data/portraits';
+import type { CharacterDetailProps } from '../CharacterDetailView';
+
+export type CodexCharacter = CharacterDetailProps['char'] & {
+  weaponImg?: string;
+  bgObjectPosition?: string;
+  unlocked: boolean;
+  bgOpacity: number;
+  bgFilter: string;
+  mixBlendMode: React.CSSProperties['mixBlendMode'];
+  hasArt: boolean;
+};
 
 interface CharacterTabProps {
   levels: LevelConfig[];
-  onShowDetail: (char: any) => void;
+  onShowDetail: (char: CharacterDetailProps['char']) => void;
 }
 
 type CodexEntry = {
@@ -33,17 +44,17 @@ const AV = `${import.meta.env.BASE_URL}resources/avatar`;
 const BG = `${import.meta.env.BASE_URL}resources/background`;
 const CODEX_ENTRIES: CodexEntry[] = [
   { id: 1,  name: '藺相如', title: '《廉頗藺相如列傳》', levelId: 1,
-    img: `${AV}/lin_xiang_ru/lin_xiang_ru_character.png`,
-    weaponImg: `${AV}/lin_xiang_ru/lin_xiang_ru_weapon.png`,
+    img: `${AV}/lin_xiang_ru/lin_xiang_ru_character.webp`,
+    weaponImg: `${AV}/lin_xiang_ru/lin_xiang_ru_weapon.webp`,
     bgImg: `${BG}/lian_lin_bg.webp`,
     bgObjectPosition: '37.7% 45%' },  // faceX 482/1280 — 偏左景
   { id: 2,  name: '廉頗',   title: '《廉頗藺相如列傳》', levelId: 1,
-    img: `${AV}/lian_po/lian_po_character.png`,
-    weaponImg: `${AV}/lian_po/lian_po_weapon.png`,
+    img: `${AV}/lian_po/lian_po_character.webp`,
+    weaponImg: `${AV}/lian_po/lian_po_weapon.webp`,
     bgImg: `${BG}/lian_lin_bg.webp`,
     bgObjectPosition: '66.3% 45%' },  // faceX 848/1280 — 偏右景
   { id: 3,  name: '柳宗元', title: '《始得西山宴遊記》', levelId: 2,
-    img: `${AV}/liu_zong_yuan/liu_zong_yuan.png` },
+    img: `${AV}/liu_zong_yuan/liu_zong_yuan.webp` },
   { id: 4,  name: '范仲淹', title: '《岳陽樓記》', levelId: 3 },
   { id: 5,  name: '韓愈',   title: '《師說》', levelId: 4 },
   { id: 6,  name: '荀子',   title: '《勸學》', levelId: 5,
@@ -121,14 +132,14 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail }) => 
             `}
             style={{ 
               backgroundColor: 'var(--card-bg)', 
-              ['--card-bg' as any]: '#e8e2d5',
+              '--card-bg': '#e8e2d5',
               border: char.unlocked ? '1.5px solid #c5a059' : '1px solid #d1d1d1',
-            }}
+            } as React.CSSProperties}
           >
             {char.unlocked && char.bgImg && char.hasArt && (
               <div 
                 className="absolute inset-0 z-0 pointer-events-none"
-                style={{ opacity: char.bgOpacity, mixBlendMode: char.mixBlendMode as any }}
+                style={{ opacity: char.bgOpacity, mixBlendMode: char.mixBlendMode }}
               >
                 <img 
                   src={char.bgImg} 

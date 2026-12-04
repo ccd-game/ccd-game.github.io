@@ -63,7 +63,7 @@ export const SCROLL_ENTER_OPEN = `${import.meta.env.BASE_URL}resources/ui/scroll
 export const SCROLL_ENTER_CLOSED = `${import.meta.env.BASE_URL}resources/ui/scroll-enter/closed-axles-filled.webp`;
 /** 自 open.webp 裁：左軸 0–88／畫心 88–1026（938×631）／右軸 1026–1114；PNG 1:1 永不橫向拉伸。 */
 export const SCROLL_ENTER_AXLE_LEFT = `${import.meta.env.BASE_URL}resources/ui/scroll-enter/axle-left.png`;
-export const SCROLL_ENTER_PAPER = `${import.meta.env.BASE_URL}resources/ui/scroll-enter/paper.png`;
+export const SCROLL_ENTER_PAPER = `${import.meta.env.BASE_URL}resources/ui/scroll-enter/paper.webp`;
 export const SCROLL_ENTER_AXLE_RIGHT = `${import.meta.env.BASE_URL}resources/ui/scroll-enter/axle-right.png`;
 export const HERO_SCENES: Record<string, HeroScene> = {
   // 坐於岩上；靴底（人物層 975,633）落在岩丘頂 (948,429.5)；bgZoom 1.14 @ x995
@@ -86,11 +86,11 @@ export const HERO_SCENES: Record<string, HeroScene> = {
   // face-lock：figScale＝r2×(0.1949/0.126) 使內頁臉高隨外頁標註放大；figOy＝眼線鎖眼位；連動主頁
   // 同 lian_lin_bg、ax 分左右 → 可見窗不同裁（藺 vis≈左、廉 vis≈右）；禁同框同裁
   // 外頁頭框改動勿動此內頁基線（X:0.5／head:52.4／figScale:0.888）
-  lin_xiang_ru: { bg: `${BG}/lian_lin_bg.webp`, w: 1280, h: 720, fig: [0, 0, 1280, 720], ax: 482, X: 0.5, head: 52.4, foot: 600, k: 2.75, breathe: '37.7% 83%', figScale: 0.888, figOy: 168, fit: 'headTop', front: `${import.meta.env.BASE_URL}resources/avatar/lin_xiang_ru/lin_xiang_ru_weapon.png` },
-  lian_po: { bg: `${BG}/lian_lin_bg.webp`, w: 1280, h: 720, fig: [0, 0, 1280, 720], ax: 848, X: 0.5, head: 44.4, foot: 560, k: 2.75, breathe: '66.3% 78%', figScale: 0.737, figOy: 160, fit: 'headTop', front: `${import.meta.env.BASE_URL}resources/avatar/lian_po/lian_po_weapon.png` },
+  lin_xiang_ru: { bg: `${BG}/lian_lin_bg.webp`, w: 1280, h: 720, fig: [0, 0, 1280, 720], ax: 482, X: 0.5, head: 52.4, foot: 600, k: 2.75, breathe: '37.7% 83%', figScale: 0.888, figOy: 168, fit: 'headTop', front: `${import.meta.env.BASE_URL}resources/avatar/lin_xiang_ru/lin_xiang_ru_weapon.webp` },
+  lian_po: { bg: `${BG}/lian_lin_bg.webp`, w: 1280, h: 720, fig: [0, 0, 1280, 720], ax: 848, X: 0.5, head: 44.4, foot: 560, k: 2.75, breathe: '66.3% 78%', figScale: 0.737, figOy: 160, fit: 'headTop', front: `${import.meta.env.BASE_URL}resources/avatar/lian_po/lian_po_weapon.webp` },
   // 暫留：levels／主頁仍引用立繪；圖鑑外頁已無藝（完整刪檔待 levels／battle 同批）
-  zhu_ge_liang: { bg: `${BG}/bg_level_9.jpeg`, w: 1408, h: 768, fig: [860, 140, 320, 560], ax: 1020, X: 0.52, head: 152, foot: 712, k: 2.31, breathe: '50% 99%' },
-  li_bai: { bg: `${BG}/bg_level_11_1.png`, w: 2760, h: 1504, fig: [804, 270, 985, 900], ax: 1380, X: 0.5, head: 329, foot: 1200, k: 2.97, breathe: '50% 100%' },
+  zhu_ge_liang: { bg: `${BG}/bg_level_9.webp`, w: 1408, h: 768, fig: [860, 140, 320, 560], ax: 1020, X: 0.52, head: 152, foot: 712, k: 2.31, breathe: '50% 99%' },
+  li_bai: { bg: `${BG}/bg_level_11_1.webp`, w: 2760, h: 1504, fig: [804, 270, 985, 900], ax: 1380, X: 0.5, head: 329, foot: 1200, k: 2.97, breathe: '50% 100%' },
 };
 // 只做左右鏡射補滿；下方不鏡射、無墨黑淡出／wash（zoomout bg 直通）
 

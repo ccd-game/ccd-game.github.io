@@ -7,8 +7,8 @@ import { SurnameResolution } from './displayLabel';
 
 /**
  * 姓氏來源：
- * - han：由中文姓名取得　- auto：對照表自動對應
- * - chosen：學生在選項中選擇　- manual：學生自行輸入（包括 choose 視窗的「其他（自行輸入）」）
+ * - han：由中文姓名取得；- auto：對照表自動對應
+ * - chosen：學生在選項中選擇；- manual：學生自行輸入（包括 choose 視窗的「其他（自行輸入）」）
  * - pending：須由學生選擇／輸入，尚未完成（排行榜顯示「學校 同學」）
  * - none：學生選擇暫不顯示姓氏
  * chosen／manual／none 由學生決定，之後登入不會被覆寫。

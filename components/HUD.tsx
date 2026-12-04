@@ -26,10 +26,10 @@ const HUD: React.FC<HUDProps> = React.memo(({
   gameState, 
   introStage, 
   onPause, 
-  isTimerPulse, 
+  isTimerPulse: _isTimerPulse, 
   showInputPadUI,
   questionType,
-  isDemoMode = false,
+  isDemoMode: _isDemoMode = false,
   isAutoPlaying = false,
   speedMultiplier = 1,
   onSpeedToggle,
@@ -37,7 +37,7 @@ const HUD: React.FC<HUDProps> = React.memo(({
   onDebugVictory,
   onDebugGameOver,
   isDimmed = false,
-  theme
+  theme: _theme
 }) => {
   const timerColor = useMemo(() => {
     const t = gameState.timer;

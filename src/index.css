@@ -410,10 +410,10 @@
             src: url('/fonts/soukou-display.woff2') format('woff2');
             font-weight: 400; font-style: normal; font-display: swap;
         }
-        /* B fb：源雲明體 SB（完整 OTF；缺碼／空殼經 span.fb；face 宣告 600） */
+        /* B fb：源雲明體 SB（1,522 字精選子集 WOFF，615 KB 取代 22 MB 完整 OTF；缺碼／空殼經 span.fb；face 宣告 600） */
         @font-face {
             font-family: 'GenWan Mincho SB';
-            src: url('/fonts/GenWanMin2TC-SB.otf') format('opentype');
+            src: url('/fonts/genwan-fb.woff') format('woff');
             font-weight: 600; font-style: normal; font-display: swap;
         }
         /* 主頁朱印：王漢宗印篆體（GPL v2 自由字型子集）。 */
@@ -529,17 +529,12 @@
         .home-meter-label { font-family: var(--font-display); font-size: 10px; font-weight: 700; color: var(--home-accent); width: 26px; line-height: 1; }
         .home-meter-label.is-jade { color: #2f6f52; }
         .dark-mode .home-meter-label.is-jade { color: var(--jade); }
-        /* meter-liquid-r5b→r4：經驗暖金刷紋 bar14＋CSS 光掃；體力 sta-fill-bar14；禁 flow gif */
-        .home-meter-track { flex: 1; height: 7px; border-radius: 1px; overflow: hidden; background-color: transparent; background-repeat: repeat-x; background-position: left center; background-size: auto 100%; }
-        .home-meter:has(.home-meter-fill.is-exp) .home-meter-track { background-color: #3c2c14; background-image: url('/resources/ui/chrome/meters/exp-track-tile.png'); }
-        .home-meter:has(.home-meter-fill.is-stamina) .home-meter-track { background-color: #1c3330; background-image: url('/resources/ui/chrome/meters/sta-track-tile.png'); }
+        .home-meter-track { flex: 1; height: 7px; border-radius: 1px; overflow: hidden; background-color: transparent; }
+        .home-meter:has(.home-meter-fill.is-exp) .home-meter-track { background-color: #3c2c14; }
+        .home-meter:has(.home-meter-fill.is-stamina) .home-meter-track { background-color: #1c3330; }
         .home-meter-fill { height: 100%; border-radius: 1px; transition: width .6s ease; position: relative; overflow: hidden; }
         .home-meter-fill.is-exp {
-            background-color: transparent;
-            background-image: url('/resources/ui/chrome/meters/exp-fill-bar14.png');
-            background-repeat: repeat-x;
-            background-size: auto 100%;
-            background-position: left center;
+            background: linear-gradient(90deg, #b8860b, #f3d06b);
         }
         /* r3：純 CSS 反光光掃（linear-gradient）；禁 flow-exp.gif／禁紋理卷動 */
         .home-meter-fill.is-exp::after {
@@ -569,14 +564,8 @@
             0% { background-position: 120% 0; }
             100% { background-position: -40% 0; }
         }
-        /* 經驗不再疊 flow-exp.gif（雜色馬賽克源）；體力改 bar14 對齊經驗接法 */
-        /* r4：體力 fill 對齊經驗 bar14（repeat-x／auto 100%／left center）；滿格視覺頂到槽右緣 */
         .home-meter-fill.is-stamina {
-            background-color: transparent;
-            background-image: url('/resources/ui/chrome/meters/sta-fill-bar14.png');
-            background-repeat: repeat-x;
-            background-size: auto 100%;
-            background-position: left center;
+            background: linear-gradient(90deg, #2f6f52, #5fa585);
         }
         /* r4：主頁已刪 .home-stamina-sub（禁「體力已滿／下一點」）；不足視窗另用 STAMINA_COPY */
         .home-meter-val { font-size: 12px; font-weight: 700; color: var(--home-text); min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; line-height: 1; }
@@ -1377,4 +1366,131 @@ html[data-home-pause="1"] .home-hero, html[data-home-pause="1"] .home-hero * { a
     backdrop-filter: none !important;
     box-shadow: none;
 }
+
+/* ===================== 抽離元件內聯樣式 ===================== */
+@keyframes dynamicTabSlide {
+    from { transform: translateX(var(--slide-offset)); opacity: 0; filter: blur(4px); }
+    99% { transform: translateX(0); opacity: 1; filter: blur(0.01px); }
+    to { transform: translateX(0); opacity: 1; filter: none; }
+}
+.tab-slide-dynamic.is-settled { filter: none !important; }
+.tab-slide-dynamic {
+    animation: dynamicTabSlide 0.55s cubic-bezier(0.2, 1, 0.3, 1) forwards;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+@keyframes visualizer {
+    0%, 100% { transform: scaleY(0.25); }
+    50% { transform: scaleY(1); }
+}
+.animate-visualizer { animation: visualizer linear infinite; }
+
+input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    height: 18px;
+    width: 18px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 2px solid var(--gold-accent);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    cursor: pointer;
+}
+
+@keyframes login-fire-flicker {
+    0%, 100% { opacity: 0.4; transform: translate(-50%, -50%) scale(1); }
+    25% { opacity: 0.8; transform: translate(-50%, -50%) scale(1.2); }
+    50% { opacity: 0.5; transform: translate(-50%, -50%) scale(0.9); }
+    75% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.15); }
+}
+.login-fire-flicker {
+    animation-name: login-fire-flicker;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    will-change: transform, opacity;
+}
+
+.ink-master-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 20000;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.2s ease-in;
+    overflow: hidden;
+    mix-blend-mode: multiply;
+}
+.ink-master-layer.active { opacity: 1; }
+.ink-filter-wrapper {
+    position: absolute;
+    width: 150%;
+    height: 150%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.ink-particle, .ink-expansion-core {
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    will-change: transform, opacity;
+    filter: contrast(1.2) brightness(0.9);
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+    transform: translateZ(0);
+}
+.ink-particle {
+    position: absolute;
+    width: 650px;
+    height: 650px;
+    transform: translate3d(0, -100px, 0) scale(0);
+    opacity: 0;
+}
+.active .ink-particle {
+    animation: ink-particle-drop 1s cubic-bezier(0.2, 0, 0, 1) forwards !important;
+}
+.ink-expansion-core {
+    position: absolute;
+    width: 850px;
+    height: 850px;
+    opacity: 0;
+    z-index: 5;
+    transform: translate3d(0, 0, 0) scale(0.1);
+}
+.active .ink-expansion-core {
+    animation: ink-organic-grow 5.7s cubic-bezier(0.1, 0.9, 0.2, 1) forwards !important;
+    animation-delay: 0.6s !important;
+}
+.ink-final-shroud {
+    position: absolute;
+    inset: 0;
+    background: #000000;
+    opacity: 0;
+    z-index: 10;
+}
+.active .ink-final-shroud {
+    animation: shroud-fade-in 1.5s ease-in forwards !important;
+    animation-delay: 3.3s !important;
+}
+@keyframes ink-particle-drop {
+    0% { transform: translate3d(var(--tx), -150px, 0) scale(0); opacity: 0; }
+    40% { opacity: 1; transform: translate3d(var(--tx), var(--ty), 0) scale(var(--s)); }
+    100% { opacity: 1; transform: translate3d(var(--tx), var(--ty), 0) scale(calc(var(--s) * 0.9)); }
+}
+@keyframes ink-organic-grow {
+    0% { transform: translate3d(0,0,0) scale(0.1); opacity: 0; }
+    15% { transform: translate3d(0,0,0) scale(1.4); opacity: 1; }
+    45% { transform: translate3d(0,0,0) scale(3.2); opacity: 1; }
+    100% { transform: translate3d(0,0,0) scale(20); opacity: 1; }
+}
+@keyframes shroud-fade-in {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
 

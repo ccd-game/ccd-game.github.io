@@ -33,18 +33,15 @@ const RankTab: React.FC = () => {
   }), []);
 
   useEffect(() => {
-    if (isGuest) {
-      setLoading(false);
-      setRankingData([]);
-      return;
-    }
+    if (isGuest) return;
+    // 暫時僅顯示前 3 名（4–20 名依設計保留「虛位以待」至學生封測開放）；查詢上限取 3 以節省 Firestore 讀取次數
     const unsubscribe = subscribeToRanking(
       (data) => {
         setRankingData(data);
         setLoadError(false);
         setLoading(false);
       },
-      50,
+      3,
       () => {
         setLoadError(true);
         setLoading(false);
