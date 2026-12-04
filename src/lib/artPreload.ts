@@ -5,9 +5,82 @@
  */
 import type { LevelConfig } from '../../types';
 import { LAYERED_PORTRAITS } from '../../data/portraits';
-import { HERO_SCENES } from '../../components/home/heroScene';
+import {
+  HERO_SCENES,
+  HOME_SHANSHUI,
+  HOME_SHANSHUI_2X,
+  INK_WASH_MASK,
+  SCROLL_ENTER_AXLE_LEFT,
+  SCROLL_ENTER_AXLE_RIGHT,
+  SCROLL_ENTER_PAPER,
+} from '../../components/home/heroScene';
 
 const IMG_RE = /\.(png|jpe?g|webp)(\?.*)?$/i;
+
+/** 主頁五個標籤頁（豪杰／庙堂／江湖／殊遇／通习）與頂底欄共用的介面圖資與圖鑑立繪 */
+export function collectHomeTabArt(levels: LevelConfig[]): string[] {
+  const base = import.meta.env.BASE_URL;
+  const chrome = `${base}resources/ui/chrome`;
+  const nav = `${chrome}/nav-icons`;
+  const av = `${base}resources/avatar`;
+  const bg = `${base}resources/background`;
+  const out = new Set<string>([
+    // 頂欄 HUD 與底欄導覽殼／五鍵雙態圖示
+    `${chrome}/hud-vnext-orb-arc.webp`,
+    `${chrome}/hud-vnext-exp-trough-fill.webp`,
+    `${chrome}/hud-vnext-exp-trough-alpha.png`,
+    `${chrome}/hud-vnext-sta-short.webp`,
+    `${chrome}/hud-vnext-coin-short.webp`,
+    `${chrome}/bottom-bar-shell.webp`,
+    `${chrome}/nav-gold-frame.webp`,
+    `${nav}/codex.png`, `${nav}/codex-active.png`,
+    `${nav}/rank.png`, `${nav}/rank-active.png`,
+    `${nav}/dungeon.png`, `${nav}/dungeon-active.png`,
+    `${nav}/visit.png`, `${nav}/visit-active.png`,
+    `${nav}/settings.png`, `${nav}/settings-active.png`,
+    // 江湖（地城）分頁：宣紙山水底、水墨遮罩、入陣卷軸
+    typeof window !== 'undefined' && window.devicePixelRatio > 1 ? HOME_SHANSHUI_2X : HOME_SHANSHUI,
+    INK_WASH_MASK,
+    SCROLL_ENTER_AXLE_LEFT,
+    SCROLL_ENTER_PAPER,
+    SCROLL_ENTER_AXLE_RIGHT,
+    // 豪杰（圖鑑）分頁外頁卡片素材（含廉頗、藺相如、柳宗元、孔子）
+    `${av}/lin_xiang_ru/lin_xiang_ru_character.webp`,
+    `${av}/lin_xiang_ru/lin_xiang_ru_weapon.webp`,
+    `${av}/lian_po/lian_po_character.webp`,
+    `${av}/lian_po/lian_po_weapon.webp`,
+    `${bg}/lian_lin_bg.webp`,
+    `${av}/liu_zong_yuan/liu_zong_yuan.webp`,
+    `${av}/kong_zi/kong_zi_character.webp`,
+    `${bg}/kong_zi_bg.webp`,
+    `${bg}/bg_level_2.png`,
+  ]);
+
+  // 已開放關卡的英雄預覽圖、背景、分層與武器層
+  for (const url of collectAllArt(levels.filter(l => !l.locked))) {
+    out.add(url);
+  }
+  return [...out];
+}
+
+/** 在登入頁預載主頁五分頁會用到的所有自訂字型，避免進入主頁或切換分頁時字型閃爍 */
+let fontsWarmed = false;
+export function preloadHomeFonts(): Promise<void> {
+  if (fontsWarmed || typeof document === 'undefined' || !('fonts' in document)) {
+    return Promise.resolve();
+  }
+  fontsWarmed = true;
+  const specs = [
+    '400 18px "Soukou Mincho Display"',
+    '600 18px "GenWan Mincho SB"',
+    '400 14px "Aa MeiRen Zhuan"',
+    '600 24px "GenWanMin2 TC Display"',
+    '400 20px "Wang InJang Seal"',
+  ];
+  return Promise.all(
+    specs.map(s => document.fonts.load(s).catch(() => [])),
+  ).then(() => undefined);
+}
 
 /** 由關卡資料（含巢狀欄位）與分層立繪收集所有圖片網址（去重） */
 export function collectAllArt(levels: LevelConfig[], webp: ReadonlySet<string> = new Set()): string[] {
@@ -24,28 +97,20 @@ export function collectAllArt(levels: LevelConfig[], webp: ReadonlySet<string> =
   return [...out].map(u => { const w = u.replace(IMG_RE, '.webp'); return w !== u && webp.has(w) ? w : u; });
 }
 
-const held: HTMLImageElement[] = [];
-let started = false;
+const held = new Map<string, HTMLImageElement>();
 
-/** 低優先度、同時發出；只啟動一次。於瀏覽器閒置時執行以避免搶佔登入首屏頻寬 */
+/** 預載並解碼指定圖片（自動去重，已載入者不重複發請求；解碼結果留在記憶體避免切頁閃爍） */
 export function preloadAllArtInBackground(urls: string[]): Promise<void> {
-  if (started || typeof Image === 'undefined') return Promise.resolve();
-  started = true;
-  const run = () => Promise.all(urls.map(src => new Promise<void>(done => {
+  if (typeof Image === 'undefined') return Promise.resolve();
+  const pending = urls.filter(src => !held.has(src));
+  if (pending.length === 0) return Promise.resolve();
+  return Promise.all(pending.map(src => new Promise<void>(done => {
     const img = new Image();
     (img as HTMLImageElement & { fetchPriority?: string }).fetchPriority = 'low';
     img.decoding = 'async';
     img.src = src;
-    held.push(img); // 保留參照：解碼結果留在記憶體快取
+    held.set(src, img); // 保留參照：解碼結果留在記憶體快取
     if (typeof img.decode === 'function') img.decode().then(() => done(), () => done());
     else { img.onload = () => done(); img.onerror = () => done(); }
   }))).then(() => undefined);
-
-  if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-    return new Promise<void>(resolve => {
-      (window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number })
-        .requestIdleCallback(() => { void run().then(resolve); }, { timeout: 2000 });
-    });
-  }
-  return run();
 }

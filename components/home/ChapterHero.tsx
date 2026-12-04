@@ -41,9 +41,11 @@ interface ChapterHeroProps {
   activeId: number;
   onActiveChange: (id: number) => void;
   onEnter: (level: LevelConfig) => void;
+  /** 本分頁目前是否為前景顯示（背景保活時暫停陀螺儀與呼吸／飛劍動畫） */
+  isActive?: boolean;
 }
 
-const ChapterHero: React.FC<ChapterHeroProps> = ({ levels, featured, activeId, onActiveChange, onEnter }) => {
+const ChapterHero: React.FC<ChapterHeroProps> = ({ levels, featured, activeId, onActiveChange, onEnter, isActive = true }) => {
   const reduce = useReducedMotion();
   const idx = Math.max(0, featured.findIndex(l => l.id === activeId));
   const level = featured[idx];
@@ -60,17 +62,17 @@ const ChapterHero: React.FC<ChapterHeroProps> = ({ levels, featured, activeId, o
     { ref: figGyro, ...DEPTH.fig },
     { ref: emberGyro, ...DEPTH.embers },
   ], []);
-  useGyroParallax(heroRef, gyroLayers);
+  useGyroParallax(heroRef, gyroLayers, isActive);
 
-  // 分頁隱藏時暫停飛劍／呼吸（與圖鑑內頁相同）
+  // 分頁隱藏或切換到其他標籤頁時暫停飛劍／呼吸／火星（與圖鑑內頁相同）
   useEffect(() => {
     const el = heroRef.current;
     if (!el) return;
-    const sync = () => { el.dataset.hidden = document.hidden ? '1' : '0'; };
+    const sync = () => { el.dataset.hidden = (!isActive || document.hidden) ? '1' : '0'; };
     sync();
     document.addEventListener('visibilitychange', sync);
     return () => document.removeEventListener('visibilitychange', sync);
-  }, []);
+  }, [isActive]);
 
   // 地面線＝篇名區下緣：量一次（尺寸改變時再量），寫入 CSS 變數 --ui（英雄區底至篇名區下緣的距離）
   const titleBoxRef = useRef<HTMLDivElement>(null);

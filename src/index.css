@@ -137,11 +137,8 @@
 
         /* 原 max-width:600px 滿拉已移除：手機亦走 390×844 letterbox（滿屏時 scale≈1） */
 
-        @keyframes tabSlideIn {
-            from { transform: translateX(30px); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-        .tab-slide-active { animation: tabSlideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        /* 統一交由外層 .home-tab-pane 做單一 GPU 動畫，避免內外雙層同時滑動導致掉幀 */
+        .tab-slide-active { width: 100%; height: 100%; }
 
         @keyframes fadeIn {
             /* -webkit- 須寫在前：寫在後面時建置（lightningcss）只保留 -webkit- 版，Chrome 模糊失效 */
@@ -756,7 +753,8 @@
         .home-hero[data-hidden="1"] .home-scene-breathe,
         .home-hero[data-hidden="1"] .home-saber,
         .home-hero[data-hidden="1"] .home-saber-float,
-        .home-hero[data-hidden="1"] .home-saber-idle { animation-play-state: paused; }
+        .home-hero[data-hidden="1"] .home-saber-idle,
+        .home-hero[data-hidden="1"] .home-embers span { animation-play-state: paused; }
         .home-fig-stage { position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 39 / 47; max-height: 100%; }
         .home-hero-bg { filter: brightness(.62) saturate(.85) contrast(1.05); }
         /* 舊 wash／floor／scene-fade 徹銷；改用輕柔羽化（backdrop blur + 透明漸層） */
@@ -1367,19 +1365,49 @@ html[data-home-pause="1"] .home-hero, html[data-home-pause="1"] .home-hero * { a
     box-shadow: none;
 }
 
-/* ===================== 抽離元件內聯樣式 ===================== */
-@keyframes dynamicTabSlide {
-    from { transform: translateX(var(--slide-offset)); opacity: 0; filter: blur(4px); }
-    99% { transform: translateX(0); opacity: 1; filter: blur(0.01px); }
-    to { transform: translateX(0); opacity: 1; filter: none; }
-}
-.tab-slide-dynamic.is-settled { filter: none !important; }
-.tab-slide-dynamic {
-    animation: dynamicTabSlide 0.55s cubic-bezier(0.2, 1, 0.3, 1) forwards;
+/* ===================== 五分頁保活切換（純 GPU transform + opacity，去 blur 防卡頓） ===================== */
+.home-tab-pane {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     display: flex;
     flex-direction: column;
+    contain: layout style;
+}
+.home-tab-pane.is-inactive {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+.home-tab-pane.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 2;
+}
+@keyframes tabPaneFromRight {
+    from { transform: translate3d(24px, 0, 0); opacity: 0.01; }
+    to { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+@keyframes tabPaneFromLeft {
+    from { transform: translate3d(-24px, 0, 0); opacity: 0.01; }
+    to { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+.home-tab-pane.is-active.from-right {
+    animation: tabPaneFromRight 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
+}
+.home-tab-pane.is-active.from-left {
+    animation: tabPaneFromLeft 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+    .home-tab-pane.is-active.from-right,
+    .home-tab-pane.is-active.from-left {
+        animation: none;
+    }
 }
 
 @keyframes visualizer {

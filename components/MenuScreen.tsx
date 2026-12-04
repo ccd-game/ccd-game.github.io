@@ -3,6 +3,10 @@ import React, { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { LevelConfig } from '../types';
 import DungeonTab from './tabs/DungeonTab';
+import CharacterTab from './tabs/CharacterTab';
+import RankTab from './tabs/RankTab';
+import GachaTab from './tabs/GachaTab';
+import SettingsTab from './tabs/SettingsTab';
 import type { CharacterDetailProps } from './CharacterDetailView';
 import { subscribeToUser, TEST_USER_ID, UserData, watchAuthState } from '../src/lib/firebase';
 import { getRequiredExpForLevel, expIntoLevel } from '../src/lib/levelSystem';
@@ -30,11 +34,7 @@ import { SCHOOLS_BY_EMAIL_DOMAIN, schoolNameForEmail } from '../src/config/auth'
 import { shortLabelFor } from '../src/lib/displayLabel';
 import { wrapSoukouFbParts } from '../src/lib/wrapSoukouFb';
 
-// Default tab (dungeon) stays eager; other tabs + codex detail are lazy.
-const CharacterTab = lazy(() => import('./tabs/CharacterTab'));
-const RankTab = lazy(() => import('./tabs/RankTab'));
-const GachaTab = lazy(() => import('./tabs/GachaTab'));
-const SettingsTab = lazy(() => import('./tabs/SettingsTab'));
+// 五個主頁分頁直接隨 MenuScreen 一起在登入頁預載並保活，切換零閃爍；僅圖鑑內頁維持獨立分塊（同樣在登入頁預載）
 const CharacterDetailView = lazy(() => import('./CharacterDetailView'));
 
 const TabFallback: React.FC = () => (
@@ -152,6 +152,7 @@ const SoukouFb: React.FC<{ text: string }> = ({ text }) => (
 const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharacter, onShowCharacterDetail, onBackFromDetail, theme, onThemeToggle, bgmEnabled, onBgmToggle, bgmVolume, onVolumeChange, hudLive = true }) => {
   const [activeTab, setActiveTab] = useState<MenuTab>('dungeon');
   const [slideDirection, setSlideDirection] = useState<'right' | 'left'>('right');
+  const [hasSwitchedTab, setHasSwitchedTab] = useState(false);
   const [isSummoning, setIsSummoning] = useState(false);
   const reduceNav = useReducedMotion();
   const activeNavIndex = TABS.indexOf(activeTab);
@@ -224,6 +225,7 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
     const newIdx = TABS.indexOf(tab);
     if (newIdx !== oldIdx) {
       setSlideDirection(newIdx > oldIdx ? 'right' : 'left');
+      setHasSwitchedTab(true);
     }
     setActiveTab(tab);
   };
@@ -235,6 +237,7 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
     if (nextIndex >= TABS.length) nextIndex = 0;
     if (nextIndex < 0) nextIndex = TABS.length - 1;
     setSlideDirection(direction === 'next' ? 'right' : 'left');
+    setHasSwitchedTab(true);
     setActiveTab(TABS[nextIndex]);
   };
 
@@ -292,22 +295,47 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
     startY.current = null;
   };
 
-  const renderActiveTabContent = () => {
-    const style = { '--slide-offset': slideDirection === 'right' ? '40px' : '-40px' } as React.CSSProperties;
+  const paneClass = (tab: MenuTab) => {
+    const active = activeTab === tab && !viewingCharacter;
+    if (!active) return 'home-tab-pane is-inactive';
+    if (!hasSwitchedTab || reduceNav) return 'home-tab-pane is-active';
+    return `home-tab-pane is-active ${slideDirection === 'right' ? 'from-right' : 'from-left'}`;
+  };
+
+  const renderKeepAliveTabs = () => {
+    const showTabs = !viewingCharacter;
     return (
-      <div key={activeTab} className="w-full h-full tab-slide-dynamic" style={style} onAnimationEnd={(e) => { if (e.target === e.currentTarget) e.currentTarget.classList.add('is-settled'); }}>
-        <Suspense fallback={<TabFallback />}>
-        {(() => {
-          switch (activeTab) {
-            case 'character': return <CharacterTab levels={levels} onShowDetail={onShowCharacterDetail} />;
-            case 'rank': return <RankTab />;
-            case 'dungeon': return <DungeonTab levels={levels} onSelect={onSelect} theme={theme} />;
-            case 'gacha': return <GachaTab onIsSummoningChange={setIsSummoning} />;
-            case 'settings': return <SettingsTab theme={theme} onThemeToggle={onThemeToggle} bgmEnabled={bgmEnabled} onBgmToggle={onBgmToggle} bgmVolume={bgmVolume} onVolumeChange={onVolumeChange} />;
-            default: return null;
-          }
-        })()}
-        </Suspense>
+      <div className="relative w-full h-full">
+        <div className={paneClass('character')} aria-hidden={activeTab !== 'character' || !showTabs} inert={(activeTab !== 'character' || !showTabs) || undefined}>
+          <CharacterTab levels={levels} onShowDetail={onShowCharacterDetail} />
+        </div>
+        <div className={paneClass('rank')} aria-hidden={activeTab !== 'rank' || !showTabs} inert={(activeTab !== 'rank' || !showTabs) || undefined}>
+          <RankTab />
+        </div>
+        <div className={paneClass('dungeon')} aria-hidden={activeTab !== 'dungeon' || !showTabs} inert={(activeTab !== 'dungeon' || !showTabs) || undefined}>
+          <DungeonTab levels={levels} onSelect={onSelect} theme={theme} isActive={hudLive && showTabs && activeTab === 'dungeon'} />
+        </div>
+        <div className={paneClass('gacha')} aria-hidden={activeTab !== 'gacha' || !showTabs} inert={(activeTab !== 'gacha' || !showTabs) || undefined}>
+          <GachaTab onIsSummoningChange={setIsSummoning} isActive={hudLive && showTabs && activeTab === 'gacha'} />
+        </div>
+        <div className={paneClass('settings')} aria-hidden={activeTab !== 'settings' || !showTabs} inert={(activeTab !== 'settings' || !showTabs) || undefined}>
+          <SettingsTab
+            theme={theme}
+            onThemeToggle={onThemeToggle}
+            bgmEnabled={bgmEnabled}
+            onBgmToggle={onBgmToggle}
+            bgmVolume={bgmVolume}
+            onVolumeChange={onVolumeChange}
+            isActive={hudLive && showTabs && activeTab === 'settings'}
+          />
+        </div>
+        {viewingCharacter && (
+          <div className="absolute inset-0 z-20 flex flex-col">
+            <Suspense fallback={<TabFallback />}>
+              <CharacterDetailView char={viewingCharacter} onBack={onBackFromDetail} />
+            </Suspense>
+          </div>
+        )}
       </div>
     );
   };
@@ -486,13 +514,7 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
           overflow: 'hidden'
         }}
       >
-        {viewingCharacter ? (
-          <Suspense fallback={<TabFallback />}>
-            <CharacterDetailView char={viewingCharacter} onBack={onBackFromDetail} />
-          </Suspense>
-        ) : (
-          renderActiveTabContent()
-        )}
+        {renderKeepAliveTabs()}
       </main>
 
       {/* 底部導航欄 */}
@@ -510,26 +532,27 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
           <source srcSet={BOTTOM_SHELL_SRC.webp} type="image/webp" />
           <img src={BOTTOM_SHELL_SRC.png} alt="" draggable={false} />
         </picture>
-        {/* nav-icons-r4 + gold-ring-r1: keys 90%／金框在 keys-layer 內；標籤 美人篆 */}
+        {/* nav-icons-r4 + gold-ring-r1: keys 90%／金框在 keys-layer 內；GPU transform 滑動免觸發版面重排 */}
         <div className="home-nav-keys-layer">
           <motion.div
-            className="home-nav-gold-frame"
+            className="home-nav-gold-track"
             aria-hidden="true"
             initial={false}
             animate={{
-              /* 框寬 NAV_GOLD_FRAME_W；中心對準當前 tab 中心（相對 keys-layer） */
-              left: `calc(${((activeNavIndex + 0.5) / TABS.length) * 100}% - ${NAV_GOLD_FRAME_W / 2}px)`,
+              x: `${activeNavIndex * 100}%`,
             }}
             transition={
               reduceNav
                 ? { duration: 0 }
-                : { type: 'spring', stiffness: 380, damping: 32, mass: 0.85 }
+                : { type: 'spring', stiffness: 420, damping: 34, mass: 0.8 }
             }
           >
-            <picture>
-              <source srcSet={NAV_GOLD_FRAME_SRC.webp} type="image/webp" />
-              <img src={NAV_GOLD_FRAME_SRC.png} alt="" draggable={false} />
-            </picture>
+            <div className="home-nav-gold-frame" style={{ left: '50%', marginLeft: `${-NAV_GOLD_FRAME_W / 2}px` }}>
+              <picture>
+                <source srcSet={NAV_GOLD_FRAME_SRC.webp} type="image/webp" />
+                <img src={NAV_GOLD_FRAME_SRC.png} alt="" draggable={false} />
+              </picture>
+            </div>
           </motion.div>
           <NavButton label="豪杰" tab="character" active={activeTab === 'character'} onClick={() => handleNavClick('character')} />
           <NavButton label="庙堂" tab="rank" active={activeTab === 'rank'} onClick={() => handleNavClick('rank')} />

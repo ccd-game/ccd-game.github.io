@@ -252,4 +252,4 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail }) => 
   );
 };
 
-export default CharacterTab;
+export default React.memo(CharacterTab);

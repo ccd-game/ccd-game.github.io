@@ -247,6 +247,18 @@ html.is-standalone .home-chrome-shell-segs {
 }
 .home-nav-icon svg { display: none !important; }
 
+/* 選中金框軌道（寬＝單一分頁 20%）：以 GPU transform translateX(n*100%) 滑動，免動畫 left 觸發重排 */
+.home-nav-gold-track {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 20%;
+  z-index: 1;
+  pointer-events: none;
+  overflow: visible;
+  will-change: transform;
+}
 /* 選中金框：nav-gold-ring-r1 縮細（orbOD≈88.9≈shell×1.17）；金線頂緣鎖殼頂；禁頂緣下沉
    錨在 keys-layer 內（keys top:0／h:76）；standalone 時 keys 改 bottom:0 仍相對殼頂。 */
 .home-nav-gold-frame {
@@ -259,7 +271,6 @@ html.is-standalone .home-chrome-shell-segs {
   z-index: 1;
   pointer-events: none;
   overflow: visible;
-  will-change: left;
   /* 頂錨：縮小只往下收；等價 transform-origin: top center */
   transform-origin: top center;
 }

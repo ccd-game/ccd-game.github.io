@@ -11,6 +11,7 @@ interface SettingsTabProps {
   onBgmToggle: () => void;
   bgmVolume: number;
   onVolumeChange: (val: number) => void;
+  isActive?: boolean;
 }
 
 const AudioVisualizer = ({ active }: { active: boolean }) => (
@@ -36,7 +37,7 @@ const IconSpeaker = ({ active }: { active: boolean }) => (
   </svg>
 );
 
-const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnabled, onBgmToggle, bgmVolume, onVolumeChange }) => {
+const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnabled, onBgmToggle, bgmVolume, onVolumeChange, isActive = true }) => {
   const [accountEmail, setAccountEmail] = useState<string | null>(null);
   const [accountUid, setAccountUid] = useState<string | null>(null);
   const [isGuest, setIsGuest] = useState(false);
@@ -208,7 +209,7 @@ const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnab
                <div className="flex items-center gap-3">
                   <span className="text-lg font-black tracking-[2px]" style={{ color: 'var(--text-main)' }}>播放音樂</span>
                   <div className="mt-1">
-                    <AudioVisualizer active={bgmEnabled} />
+                    <AudioVisualizer active={bgmEnabled && isActive} />
                   </div>
                </div>
                
@@ -285,4 +286,4 @@ const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnab
   );
 };
 
-export default SettingsTab;
+export default React.memo(SettingsTab);

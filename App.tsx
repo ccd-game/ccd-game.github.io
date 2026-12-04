@@ -9,7 +9,7 @@ import { deriveCinematicActive, isBattleIntroStage, useCinematicAttribute } from
 import type { DamagePopupData } from './components/DamageMultiplierPopup';
 import type { CharacterDetailProps } from './components/CharacterDetailView';
 import { LEVELS_DATA } from './data/levels';
-import { collectAllArt, preloadAllArtInBackground } from './src/lib/artPreload';
+import { collectHomeTabArt, preloadAllArtInBackground, preloadHomeFonts } from './src/lib/artPreload';
 import { evaluateInput, editableCellCount } from './src/utils/answerMatch';
 import InkSplash from './components/InkSplash';
 import BootLoadingMask from './components/BootLoadingMask';
@@ -40,7 +40,8 @@ function preloadableLazy<P extends object>(factory: () => Promise<{ default: Rea
 }
 
 // Heavy screens / battle UI — code-split; LoginGate stays in this module for first paint.
-const MenuScreen = lazy(() => import('./components/MenuScreen'));
+// MenuScreen 改用 preloadableLazy：在登入頁預載完成後即可同步掛載，無 Suspense 黑屏閃爍
+const MenuScreen = preloadableLazy(() => import('./components/MenuScreen'));
 const BattleArea = preloadableLazy(() => import('./components/BattleArea'));
 const DamageMultiplierPopup = preloadableLazy(() => import('./components/DamageMultiplierPopup'));
 const SkillPanel = preloadableLazy(() => import('./components/SkillPanel'));
@@ -238,10 +239,13 @@ const App: React.FC = () => {
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
   }, []);
 
-  // 登入頁三張圖載完（開機遮罩結束）後，於閒置時預載已開放關卡的背景與人物圖（不擋登入按鈕，不浪費流量抓未解鎖關卡）
+  // 登入頁三張圖載完（開機遮罩結束）後，立即在背景預載主頁五個標籤頁的程式碼、圖資與字型（不擋登入按鈕）
   useEffect(() => {
     if (isBooting) return;
-    void preloadAllArtInBackground(collectAllArt(LEVELS_DATA.filter(l => !l.locked)));
+    void MenuScreen.preload();
+    void import('./components/CharacterDetailView').catch(() => undefined);
+    void preloadHomeFonts();
+    void preloadAllArtInBackground(collectHomeTabArt(LEVELS_DATA));
   }, [isBooting]);
 
   // Boot preload: login screen trio first (level art follows in the background after boot, low priority).

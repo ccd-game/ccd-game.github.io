@@ -180,4 +180,4 @@ const RankTab: React.FC = () => {
   );
 };
 
-export default RankTab;
+export default React.memo(RankTab);

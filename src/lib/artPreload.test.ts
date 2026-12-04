@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS_DATA } from '../../data/levels';
-import { collectAllArt } from './artPreload';
+import { collectAllArt, collectHomeTabArt } from './artPreload';
 
 describe('collectAllArt', () => {
   it('收集所有關卡背景、立繪與分層人物圖（去重）', () => {
@@ -20,5 +20,22 @@ describe('collectAllArt', () => {
     const urls = collectAllArt(LEVELS_DATA, new Set([webp]));
     expect(urls).toContain(webp);
     expect(urls).not.toContain(png);
+  });
+});
+
+describe('collectHomeTabArt', () => {
+  it('涵蓋主頁五個標籤頁與頂底欄所需圖資（去重）', () => {
+    const urls = collectHomeTabArt(LEVELS_DATA);
+    expect(new Set(urls).size).toBe(urls.length);
+    // 頂欄 HUD 與底欄五鍵
+    expect(urls.some(u => u.endsWith('hud-vnext-orb-arc.webp'))).toBe(true);
+    expect(urls.some(u => u.endsWith('bottom-bar-shell.webp'))).toBe(true);
+    expect(urls.some(u => u.endsWith('nav-icons/codex-active.png'))).toBe(true);
+    expect(urls.some(u => u.endsWith('nav-icons/settings-active.png'))).toBe(true);
+    // 江湖頁與豪杰（圖鑑）頁核心素材
+    expect(urls.some(u => u.includes('xuan-shanshui-page-bg'))).toBe(true);
+    expect(urls.some(u => u.endsWith('lin_xiang_ru_character.webp'))).toBe(true);
+    expect(urls.some(u => u.endsWith('lian_po_character.webp'))).toBe(true);
+    expect(urls.some(u => u.endsWith('kong_zi_character.webp'))).toBe(true);
   });
 });

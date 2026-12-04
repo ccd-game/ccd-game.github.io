@@ -37,9 +37,10 @@ const RARITY_COLORS = {
 
 interface GachaTabProps {
   onIsSummoningChange: (isSummoning: boolean) => void;
+  isActive?: boolean;
 }
 
-const GachaTab: React.FC<GachaTabProps> = ({ onIsSummoningChange }) => {
+const GachaTab: React.FC<GachaTabProps> = ({ onIsSummoningChange, isActive = true }) => {
   const [userData, setUserData] = useState<UserData | null>(null);
   const [isGuest, setIsGuest] = useState(false);
   const [isSummoning, setIsSummoning] = useState(false);
@@ -108,16 +109,16 @@ const GachaTab: React.FC<GachaTabProps> = ({ onIsSummoningChange }) => {
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center py-6 px-6 tab-slide-active relative overflow-hidden" style={{ backgroundColor: 'var(--app-bg)' }}>
-      {/* 背景裝飾法陣 */}
+      {/* 背景裝飾法陣（僅在本分頁顯示時運轉，背景保活零耗電） */}
       <div className="absolute inset-0 pointer-events-none flex items-center justify-center opacity-10">
         <motion.div 
-          animate={{ rotate: 360 }}
+          animate={isActive ? { rotate: 360 } : false}
           transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
           className="w-[600px] h-[600px] rounded-full border border-dashed"
           style={{ borderColor: 'var(--gold-accent)' }}
         />
         <motion.div 
-          animate={{ rotate: -360 }}
+          animate={isActive ? { rotate: -360 } : false}
           transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
           className="absolute w-[450px] h-[450px] rounded-full border border-double border-2"
           style={{ borderColor: 'var(--gold-accent)' }}
@@ -128,7 +129,7 @@ const GachaTab: React.FC<GachaTabProps> = ({ onIsSummoningChange }) => {
         {/* 召喚中心裝飾 */}
         <div className="w-56 h-56 relative mb-8 flex items-center justify-center">
             <motion.div 
-              animate={{ rotate: 360, scale: charging ? 1.2 : 1 }}
+              animate={isActive ? { rotate: 360, scale: charging ? 1.2 : 1 } : { scale: 1 }}
               transition={{ rotate: { duration: 15, repeat: Infinity, ease: "linear" }, scale: { duration: 0.5 } }}
               className="absolute inset-0 rounded-full border-2 flex items-center justify-center" 
               style={{ borderColor: 'var(--panel-border)', boxShadow: charging ? '0 0 50px var(--gold-accent)' : 'none' }}
@@ -149,7 +150,7 @@ const GachaTab: React.FC<GachaTabProps> = ({ onIsSummoningChange }) => {
 
             <div className="absolute inset-4 rounded-full shadow-inner flex items-center justify-center overflow-hidden" style={{ backgroundColor: 'var(--panel-bg)', border: '1px solid var(--panel-border)' }}>
                <motion.div 
-                 animate={{ opacity: [0.1, 0.3, 0.1], scale: [1, 1.1, 1] }}
+                 animate={isActive ? { opacity: [0.1, 0.3, 0.1], scale: [1, 1.1, 1] } : false}
                  transition={{ duration: 3, repeat: Infinity }}
                  className="absolute w-32 h-32 rounded-full blur-xl" 
                  style={{ backgroundColor: 'var(--gold-accent)' }}
@@ -320,4 +321,4 @@ const GachaTab: React.FC<GachaTabProps> = ({ onIsSummoningChange }) => {
   );
 };
 
-export default GachaTab;
+export default React.memo(GachaTab);
