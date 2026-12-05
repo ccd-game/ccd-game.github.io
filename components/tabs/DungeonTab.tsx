@@ -83,14 +83,14 @@ const DungeonTab: React.FC<DungeonTabProps> = ({ levels, onSelect, theme, onDraw
                 />
               )}
 
-              {/* 關主去背主體層（滿幅容器自然定位，絕不以窄框硬切或重羽化遮罩） */}
+              {/* 關主去背主體層（縮小比例至 faceH: 0.28，右側留白自然不壓迫文字） */}
               {level.bossImg && (
                 <div className="absolute inset-0 overflow-hidden pointer-events-none">
                   <img
                     src={level.bossImg}
                     alt=""
                     draggable={false}
-                    style={anchorStyle(level.bossImg, { faceH: 0.44, eyeY: 0.44, faceX: 0.28 })}
+                    style={anchorStyle(level.bossImg, { faceH: 0.28, eyeY: 0.42, faceX: 0.31 })}
                     className={open ? 'drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]' : 'opacity-45 grayscale brightness-[0.45]'}
                   />
                 </div>

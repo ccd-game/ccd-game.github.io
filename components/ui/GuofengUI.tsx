@@ -120,6 +120,7 @@ export const GuofengModalShell: React.FC<{
         aria-modal="true"
         aria-label={ariaLabel ?? title}
         className="gf-card gf-card--elevated relative w-full max-w-[366px] max-h-[85%] flex flex-col overflow-visible text-left"
+        style={{ fontFamily: 'var(--font-display)' }}
       >
         <div className="relative z-[4] px-2 pt-1 pb-2 flex flex-col items-center">
           <div className="gf-modal-banner">

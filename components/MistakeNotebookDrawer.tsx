@@ -71,7 +71,7 @@ const MistakeNotebookDrawer: React.FC<MistakeNotebookDrawerProps> = ({
   return (
     <div
       className="absolute inset-0 z-[100020] flex items-center justify-center px-4 py-6 bg-black/75 backdrop-blur-md animate-simpleFadeIn"
-      style={{ fontFamily: "'LXGW WenKai Mono TC', monospace" }}
+      style={{ fontFamily: 'var(--font-display)' }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

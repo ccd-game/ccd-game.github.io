@@ -1204,7 +1204,7 @@ const App: React.FC = () => {
                   </div>
                   <div
                     className="text-[11px] font-bold text-[#fde68a] tracking-wider mt-0.5 truncate"
-                    style={{ fontFamily: "'LXGW WenKai Mono TC', monospace" }}
+                    style={{ fontFamily: 'var(--font-display)' }}
                   >
                     ✦ {skillCastVfx.summary}
                   </div>
@@ -1318,7 +1318,7 @@ const App: React.FC = () => {
                 className="text-[15px] tracking-[3px] leading-[2.2] font-medium text-center whitespace-pre-wrap"
                 style={{
                   color: 'var(--text-main)',
-                  fontFamily: "'LXGW WenKai Mono TC', monospace",
+                  fontFamily: 'var(--font-display)',
                 }}
               >
                 {UI_STATIC_TEXT.PAUSE.quote}

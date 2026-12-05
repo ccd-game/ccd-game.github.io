@@ -32,7 +32,7 @@ import {
   type PartyState,
 } from '../../src/lib/partySystem';
 import { GuofengButton, GuofengCard } from '../ui/GuofengUI';
-import { HOME_SHANSHUI, HOME_SHANSHUI_NIGHT } from '../home/heroScene';
+import { anchorStyle } from '../home/heroUtils';
 
 interface PartyTabProps {
   theme: 'light' | 'dark';
@@ -406,47 +406,42 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
         className="mb-3 shrink-0"
         data-testid="party-hero-preview-stage"
       >
-        <div className="relative min-h-[296px] flex flex-col justify-between overflow-hidden">
-          {/* 移入自江湖預覽欄之日／夜全頁山水背景＋角色專屬場景疊層 */}
-          <img
-            src={isDark ? HOME_SHANSHUI_NIGHT : HOME_SHANSHUI}
-            alt=""
-            draggable={false}
-            className="absolute inset-0 w-full h-full object-cover object-center opacity-80 pointer-events-none"
-          />
-          {focusedEntry?.bg && (
-            <img
-              src={focusedEntry.bg}
-              alt=""
-              draggable={false}
-              className="absolute inset-0 w-full h-full object-cover opacity-42 mix-blend-soft-light pointer-events-none"
-              style={focusedEntry.bgPos ? { objectPosition: focusedEntry.bgPos } : undefined}
-            />
-          )}
-
-          {/* 中央大型呼吸立繪層（參照上一版預覽頁：貼底置中大比例立繪，不被小框壓縮） */}
-          <div className="absolute inset-x-0 bottom-[52px] top-1 z-[8] flex items-end justify-center pointer-events-none overflow-hidden">
+        <div
+          className="relative min-h-[296px] flex flex-col justify-between overflow-hidden"
+          style={{
+            background: isDark
+              ? 'radial-gradient(ellipse at 50% 32%, #1d322a 0%, #101e19 62%, #09120f 100%)'
+              : 'radial-gradient(ellipse at 50% 32%, #ebe5d6 0%, #dcd4c0 62%, #cfc5ae 100%)',
+          }}
+        >
+          {/* 中央大型呼吸立繪層（不疊加舊背景圖；以 anchorStyle 依各角色眼高／臉寬精準校準站位） */}
+          <div className="absolute inset-x-0 bottom-[52px] top-0 z-[8] pointer-events-none overflow-hidden">
             {focusedEntry ? (
               focusedEntry.avatar ? (
                 <img
                   src={focusedEntry.avatar}
                   alt={focusedEntry.name}
                   draggable={false}
-                  className="h-[236px] max-w-[82%] w-auto object-contain object-bottom drop-shadow-[0_14px_24px_rgba(0,0,0,0.72)] animate-[heroBreath_4.2s_ease-in-out_infinite]"
+                  style={anchorStyle(focusedEntry.avatar, { faceH: 0.16, eyeY: 0.30, faceX: 0 })}
+                  className="drop-shadow-[0_14px_24px_rgba(0,0,0,0.58)] animate-[heroBreath_4.2s_ease-in-out_infinite]"
                 />
               ) : (
-                <div className="mb-10 w-28 h-28 rounded-full border-2 border-[#d4af37]/65 bg-[#12261f]/85 flex flex-col items-center justify-center shadow-[0_0_24px_rgba(212,175,55,0.3)]">
-                  <span
-                    className="text-[42px] font-black text-[#f5e3ad] leading-none"
-                    style={{ fontFamily: 'var(--font-display)' }}
-                  >
-                    {focusedEntry.name.slice(0, 1)}
-                  </span>
-                  <span className="text-[9.5px] text-[#e5dcc5]/85 mt-1">{focusedEntry.tags[0] ?? '名士'}</span>
+                <div className="w-full h-full flex items-center justify-center">
+                  <div className="w-28 h-28 rounded-full border-2 border-[#d4af37]/65 bg-[#12261f]/85 flex flex-col items-center justify-center shadow-[0_0_24px_rgba(212,175,55,0.3)]">
+                    <span
+                      className="text-[42px] font-black text-[#f5e3ad] leading-none"
+                      style={{ fontFamily: 'var(--font-display)' }}
+                    >
+                      {focusedEntry.name.slice(0, 1)}
+                    </span>
+                    <span className="text-[9.5px] text-[#e5dcc5]/85 mt-1">{focusedEntry.tags[0] ?? '名士'}</span>
+                  </div>
                 </div>
               )
             ) : (
-              <div className="mb-16 text-xs text-[#e5dcc5]/75 text-center px-4">點擊下方隊伍格配置豪杰</div>
+              <div className="w-full h-full flex items-center justify-center text-xs text-[#e5dcc5]/75 text-center px-4">
+                點擊下方隊伍格配置豪杰
+              </div>
             )}
           </div>
 
@@ -454,8 +449,8 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
             className="absolute inset-0 z-[9] pointer-events-none"
             style={{
               background: isDark
-                ? 'linear-gradient(180deg, rgba(8,18,15,0.22) 0%, rgba(8,18,15,0.06) 52%, rgba(8,18,15,0.92) 100%)'
-                : 'linear-gradient(180deg, rgba(246,242,232,0.14) 0%, rgba(16,28,24,0.04) 55%, rgba(12,24,20,0.88) 100%)',
+                ? 'linear-gradient(180deg, transparent 0%, transparent 56%, rgba(8,18,15,0.92) 100%)'
+                : 'linear-gradient(180deg, transparent 0%, transparent 58%, rgba(16,28,23,0.86) 100%)',
             }}
             aria-hidden="true"
           />

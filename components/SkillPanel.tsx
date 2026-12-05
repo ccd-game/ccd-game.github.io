@@ -128,7 +128,7 @@ const SkillPanel: React.FC<SkillPanelProps> = ({
           </div>
           <p
             className="text-[10.5px] leading-snug text-[#efe6cf]/92 line-clamp-2"
-            style={{ fontFamily: "'LXGW WenKai Mono TC', monospace" }}
+            style={{ fontFamily: 'var(--font-display)' }}
           >
             {armedSlot.skillDesc}
           </p>
@@ -143,7 +143,7 @@ const SkillPanel: React.FC<SkillPanelProps> = ({
               key={activeToast.id}
               data-testid="skill-cast-toast"
               className="px-3 py-0.5 rounded-full bg-[#10201b]/95 border border-[#d4af37]/75 text-[11px] font-black tracking-wider text-[#f7e6ba] shadow-[0_4px_16px_rgba(0,0,0,0.65)] animate-simpleFadeIn whitespace-nowrap max-w-full truncate"
-              style={{ fontFamily: "'LXGW WenKai Mono TC', monospace" }}
+              style={{ fontFamily: 'var(--font-display)' }}
             >
               <span className="text-[#4ade80] mr-1">【{activeToast.caster}】</span>
               <span>{activeToast.skillName}</span>
@@ -153,7 +153,7 @@ const SkillPanel: React.FC<SkillPanelProps> = ({
             <div
               data-testid="skill-atk-buff"
               className="px-2.5 py-0.5 rounded-full bg-[#241b0d]/92 border border-[#facc15]/60 text-[10px] font-black tracking-widest text-[#fde047] shadow-[0_2px_10px_rgba(0,0,0,0.5)]"
-              style={{ fontFamily: "'LXGW WenKai Mono TC', monospace" }}
+              style={{ fontFamily: 'var(--font-display)' }}
             >
               文鋒 +{buffs.atkBonusPct}% · 餘 {buffs.atkBuffTurns} 回合
             </div>
