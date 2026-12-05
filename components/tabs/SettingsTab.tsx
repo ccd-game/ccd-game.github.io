@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { watchAuthState, signOutUser, exitGuestMode, watchSurnameState, setSurnameEditorOpen, SurnameState, applyAuthPersistence } from '../../src/lib/firebase';
 import { labelFor } from '../../src/lib/displayLabel';
 import { loadSettings, updateSettings, pushSettingsIfSynced } from '../../src/lib/settingsStore';
+import RankTab from './RankTab';
 
 interface SettingsTabProps {
   theme: 'light' | 'dark';
@@ -43,6 +44,7 @@ const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnab
   const [isGuest, setIsGuest] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [rememberMe, setRememberMe] = useState(() => loadSettings().rememberMe);
+  const [showRankPage, setShowRankPage] = useState(false);
 
   const [surname, setSurname] = useState<SurnameState | null>(null);
 
@@ -78,8 +80,59 @@ const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnab
     exitGuestMode();
   };
 
+  if (showRankPage) {
+    return <RankTab isActive={isActive} onBack={() => setShowRankPage(false)} />;
+  }
+
   return (
     <div className="flex-1 flex flex-col p-5 tab-slide-active overflow-y-auto custom-scrollbar" style={{ backgroundColor: 'transparent' }}>
+      {/* 排行榜獨立入口卡片（置於修煉環境上方，點擊跳轉至排行榜頁） */}
+      <button
+        type="button"
+        data-testid="settings-open-rank"
+        onClick={() => setShowRankPage(true)}
+        className="w-full mb-6 p-4 rounded-2xl border flex items-center justify-between gap-3 text-left transition-all active:scale-[0.985] hover:border-[var(--gold-accent)] group"
+        style={{
+          backgroundColor: 'var(--panel-bg)',
+          borderColor: 'var(--panel-border)',
+          boxShadow: theme === 'dark'
+            ? '0 10px 26px rgba(0, 0, 0, 0.36), inset 0 0 0 1px rgba(212, 175, 55, 0.14)'
+            : '0 6px 18px rgba(42, 34, 20, 0.08), inset 0 0 0 1px rgba(212, 175, 55, 0.16)',
+        }}
+      >
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div
+            className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border"
+            style={{
+              backgroundColor: theme === 'dark' ? 'rgba(22, 46, 37, 0.92)' : 'rgba(212, 175, 55, 0.14)',
+              borderColor: 'rgba(212, 175, 55, 0.45)',
+              color: 'var(--gold-accent)',
+            }}
+            aria-hidden="true"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7Z" />
+              <path d="M5 20h14" />
+            </svg>
+          </div>
+          <div className="flex flex-col gap-0.5 min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="text-base font-black tracking-[3px]" style={{ color: 'var(--text-main)' }}>全服修煉排行榜</span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded border font-bold tracking-wider" style={{ borderColor: 'rgba(212,175,55,0.45)', color: 'var(--gold-accent)' }}>金榜</span>
+            </div>
+            <span className="text-[11px] opacity-70 truncate" style={{ color: 'var(--text-sub)' }}>
+              查看全服修煉總分、等級與三甲排位
+            </span>
+          </div>
+        </div>
+        <div className="shrink-0 flex items-center gap-1 text-xs font-bold tracking-widest opacity-80 group-hover:translate-x-0.5 transition-transform" style={{ color: 'var(--gold-accent)' }}>
+          <span>入榜</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </div>
+      </button>
+
       {/* 統一標題樣式 */}
       <div className="flex items-center justify-between mb-6 px-1">
         <div className="flex items-center gap-3">

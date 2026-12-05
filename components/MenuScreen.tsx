@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { LevelConfig } from '../types';
 import DungeonTab from './tabs/DungeonTab';
 import CharacterTab from './tabs/CharacterTab';
-import RankTab from './tabs/RankTab';
+import PartyTab from './tabs/PartyTab';
 import GachaTab from './tabs/GachaTab';
 import SettingsTab from './tabs/SettingsTab';
 import type { CharacterDetailProps } from './CharacterDetailView';
@@ -330,7 +330,7 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
           <CharacterTab levels={levels} onShowDetail={onShowCharacterDetail} />
         </div>
         <div {...paneProps('rank', showTabs)}>
-          <RankTab isActive={hudLive && showTabs && activeTab === 'rank'} />
+          <PartyTab theme={theme} />
         </div>
         <div {...paneProps('dungeon', showTabs)}>
           <DungeonTab levels={levels} onSelect={onSelect} theme={theme} isActive={hudLive && showTabs && activeTab === 'dungeon'} onDrawerOpenChange={setDungeonDrawerOpen} />

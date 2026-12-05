@@ -594,7 +594,7 @@
             transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .home-nav-btn.is-active .home-nav-slot {
-            transform: translateY(-5.5px) scale(1.14);
+            transform: translateY(-7.5px) scale(1.10);
             gap: 0;
         }
         .home-nav-btn.is-active .home-nav-label {
