@@ -1291,7 +1291,10 @@ const App: React.FC = () => {
             />
             {isAutoPlaying && <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 px-6 py-2 bg-red-600 text-white text-[13px] font-black rounded-lg z-[110] animate-pulse border-2 border-white/40 shadow-[0_0_25px_red] tracking-[4px] uppercase">Auto Playing</div>}
           </div>
-          <div className="absolute left-0 w-full h-[42px] z-[100] flex flex-col items-center" style={{ bottom: "calc(40% + 82px)" }}>
+          <div className="absolute left-0 w-full z-[110] flex flex-col items-center" style={{ bottom: "calc(40% + 84px)" }}>
+             <QuestionBox question={currentQuestion} showUI={showSlotsUI && !isFatalDefeat} noExitAnim={suppressExitAnim} />
+          </div>
+          <div className="absolute left-0 w-full h-[42px] z-[100] flex flex-col items-center" style={{ bottom: "calc(40% + 138px)" }}>
              <SlotsInterface userInput={gameState.userInput} showUI={showSlotsUI && !isFatalDefeat} isFalling={isSlotsFalling} isConverging={isConverging} onSlotClear={idx => {
                 setGameState(p => {
                   const s = p.userInput[idx]; if (!s || !s.char || s.locked || p.isPaused) return p; // 預填格不能清除
@@ -1300,9 +1303,6 @@ const App: React.FC = () => {
                   return { ...p, userInput: nInput, usedIndices: nUsed };
                 });
              }} lastImpactIndex={lastImpactIndex} noExitAnim={suppressExitAnim} />
-          </div>
-          <div className="absolute left-0 w-full z-[110] flex flex-col items-center" style={{ bottom: "calc(40% + 124px)" }}>
-             <QuestionBox question={currentQuestion} showUI={showSlotsUI && !isFatalDefeat} noExitAnim={suppressExitAnim} />
           </div>
           <HUD gameState={gameState} introStage={introStage} onPause={() => setGameState(p => ({...p, isPaused: !p.isPaused}))} isTimerPulse={isTimerPulse} showInputPadUI={showInputPadUI && !isFatalDefeat} questionType={currentQuestion?.type} isDemoMode={isDemoMode} isAutoPlaying={isAutoPlaying} speedMultiplier={speedMultiplier} onAutoToggle={() => {
               if (!isAutoPlaying) { setIsAutoPlaying(true); setSpeedMultiplier(1); }
@@ -1405,15 +1405,6 @@ const App: React.FC = () => {
                 }}
               >
                 {UI_STATIC_TEXT.PAUSE.resume}
-              </GuofengButton>
-              <GuofengButton
-                variant="back"
-                size="md"
-                data-testid="pause-theme-toggle-btn"
-                className="w-full max-w-[210px]"
-                onClick={handleThemeToggle}
-              >
-                {theme === 'dark' ? '切換日間模式' : '切換黑夜模式'}
               </GuofengButton>
               <GuofengButton
                 variant="cancel"

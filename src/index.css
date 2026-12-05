@@ -1378,13 +1378,12 @@ html[data-home-pause="1"] .home-hero, html[data-home-pause="1"] .home-hero * { a
 /* frost-r6＋B fb 1000：圖鑑內頁＝装甲主字＋源雲 fallback；空殼須 span.fb；暫無描邊；禁動 HERO／chrome 佈局 */
 .codex-inner-desc,
 .codex-inner-desc * {
-    font-family: 'Soukou Mincho Display', 'GenWan Mincho SB', 'Source Han Serif TC', 'Noto Serif CJK TC', serif !important;
-    font-weight: 400 !important; /* 装甲 Regular；禁 Tailwind font-black 合成粗體；無描邊 */
-    font-synthesis: none;
+    font-family: 'Noto Serif TC', serif !important;
+    font-weight: 500 !important;
 }
 .codex-inner-desc .fb {
-    font-family: 'GenWan Mincho SB', 'Source Han Serif TC', 'Noto Serif CJK TC', serif !important;
-    font-weight: 600 !important;
+    font-family: 'Noto Serif TC', serif !important;
+    font-weight: 500 !important;
 }
 /* 豪杰外頁同步圖鑒主力（裝甲明朝）＋降級（源雲明體 SB .fb）雙字體棧 */
 .codex-outer .codex-outer-name,

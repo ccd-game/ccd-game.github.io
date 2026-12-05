@@ -391,7 +391,10 @@ textarea,
   font-family: var(--font-body);
 }
 
-.gf-btn,
+.gf-btn {
+  font-family: var(--font-body) !important;
+}
+
 .input-pad-btn--marble {
   font-family: var(--font-display) !important;
 }

@@ -92,43 +92,44 @@ const SkillPanel: React.FC<SkillPanelProps> = ({
         background: 'transparent',
       }}
     >
-      {/* 二段確認技能說明氣泡（首次點擊跳出提示，再點一次即發動） */}
+      {/* 二段確認技能說明氣泡（精準懸停於點擊的技能格正上方，顯示技能名與效果；再點一次發動） */}
       {armedSlot && activeArmedSlotIndex !== null && (
         <div
           data-testid="skill-confirm-tooltip"
           role="status"
-          className="gf-card gf-card--elevated absolute -top-[82px] left-1/2 -translate-x-1/2 w-[92%] max-w-[348px] px-3 py-2 z-[150] animate-simpleFadeIn"
+          className="gf-card gf-card--elevated absolute bottom-[calc(100%+10px)] -translate-x-1/2 w-[236px] px-3 py-2 z-[150] animate-simpleFadeIn"
           style={{
+            left: `clamp(124px, ${((activeArmedSlotIndex + 0.5) / Math.max(1, slots.length)) * 100}%, calc(100% - 124px))`,
             backgroundColor: 'rgba(13, 26, 21, 0.96)',
             boxShadow: '0 10px 26px rgba(0, 0, 0, 0.72), 0 0 18px rgba(212, 175, 55, 0.25)',
           }}
         >
           <div className="flex items-center justify-between gap-2 mb-0.5">
             <div className="flex items-center gap-1.5 min-w-0">
-              <span className="text-[11px] font-black text-[#4ade80] shrink-0">
-                【{armedSlot.name}】
+              <span className="text-[10.5px] font-bold text-[#4ade80] shrink-0">
+                {armedSlot.name}
               </span>
-              <span className="text-[12px] font-black text-[#fbf2d8] truncate tracking-wider">
+              <span className="text-[12px] font-bold text-[#fbf2d8] truncate tracking-wider">
                 {armedSlot.skillName}
               </span>
             </div>
             {armedReady ? (
-              <span className="shrink-0 px-2 py-0.5 rounded-full text-[9.5px] font-black tracking-widest bg-[#d4af37] text-[#141008] animate-pulse">
-                再點一次發動 ▸
+              <span className="shrink-0 px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider bg-[#d4af37] text-[#141008] animate-pulse">
+                再點發動
               </span>
             ) : (
-              <span className="shrink-0 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-black/55 border border-[#d4af37]/35 text-[#e6d7b0]">
+              <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-black/55 border border-[#d4af37]/35 text-[#e6d7b0]">
                 {armedExhausted
-                  ? '本場已用'
+                  ? '已用'
                   : armedStreakLocked
-                    ? `需連破 ${armedSlot.requiredStreak} 題`
-                    : `冷卻餘 ${armedSlot.currentCooldown} 回合`}
+                    ? `需${armedSlot.requiredStreak}連`
+                    : `冷卻${armedSlot.currentCooldown}`}
               </span>
             )}
           </div>
           <p
-            className="text-[10.5px] leading-snug text-[#efe6cf]/92 line-clamp-2"
-            style={{ fontFamily: 'var(--font-display)' }}
+            className="text-[10.5px] leading-snug text-[#efe6cf]/95 line-clamp-2"
+            style={{ fontFamily: 'var(--font-body)' }}
           >
             {armedSlot.skillDesc}
           </p>
@@ -245,48 +246,22 @@ const SkillPanel: React.FC<SkillPanelProps> = ({
                 style={slot.bgPos ? { objectPosition: slot.bgPos } : undefined}
               />
             )}
+            {/* 純頭像顯示（移除技能格內所有文字標籤，點擊時再於上方氣泡呈現） */}
             {slot.avatar ? (
               <img
                 src={slot.avatar}
                 alt={slot.name}
                 draggable={false}
-                className="relative z-10 w-full h-full object-cover object-top scale-[1.22] pointer-events-none"
+                className="relative z-10 w-full h-full object-cover object-top scale-[1.45] pointer-events-none"
               />
             ) : (
               <span
-                className="relative z-10 text-[18px] font-black text-[#f5e3ad] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] -mt-2 pointer-events-none"
+                className="relative z-10 text-[18px] font-bold text-[#f5e3ad] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] pointer-events-none"
                 style={{ fontFamily: 'var(--font-body)' }}
               >
                 {slot.name.slice(0, 1)}
               </span>
             )}
-
-            {/* 主將徽記 */}
-            {isLeader && (
-              <span className="absolute top-0.5 left-0.5 z-20 px-1 rounded bg-[#d4af37] text-[#0e1513] text-[7.5px] font-black leading-tight pointer-events-none">
-                隊
-              </span>
-            )}
-
-            {/* 待發動確認覆蓋提示 */}
-            {isArmed && canTap && (
-              <div className="absolute inset-0 z-25 bg-[#1a1304]/55 flex items-center justify-center pointer-events-none">
-                <span className="px-1 py-0.5 rounded bg-[#fde047] text-[#140e04] text-[9px] font-black tracking-wider shadow">
-                  發動
-                </span>
-              </div>
-            )}
-
-            {/* 底部技能名標籤 */}
-            <span
-              className="absolute bottom-0 left-0 right-0 z-20 py-0.5 text-[8.5px] font-black tracking-tight text-center truncate px-0.5 pointer-events-none"
-              style={{
-                background: 'linear-gradient(to top, rgba(6, 15, 12, 0.94) 65%, rgba(6, 15, 12, 0.45) 100%)',
-                color: canTap ? '#fef08a' : '#d6d0c0',
-              }}
-            >
-              {slot.skillName}
-            </span>
 
             {/* 冷卻中／連擊充能中／已用遮罩 */}
             {!ready && (
