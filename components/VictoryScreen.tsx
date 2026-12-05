@@ -45,7 +45,7 @@ const VictoryScreen: React.FC<VictoryScreenProps> = ({
     <div
       className="gf-shanshui-result-overlay absolute inset-[-2px] z-[99999] flex flex-col items-center justify-center p-6 text-center animate-[fadeIn_0.5s_forwards]"
       style={{
-        fontFamily: "'GenWan Mincho SB', serif",
+        fontFamily: 'var(--font-body)',
       }}
     >
       <div className="w-full max-w-[342px] flex flex-col items-center">
@@ -67,7 +67,7 @@ const VictoryScreen: React.FC<VictoryScreenProps> = ({
             className="text-white text-[16px] tracking-[4px] leading-[2.3] font-medium text-center"
             style={{
               textShadow: '0 0 20px rgba(255,255,255,0.4)',
-              fontFamily: "'GenWan Mincho SB', serif",
+              fontFamily: 'var(--font-body)',
               transform: 'translate(5px, 5px)',
             }}
           >

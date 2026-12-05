@@ -79,8 +79,9 @@ const SlotsInterface: React.FC<SlotsInterfaceProps> = React.memo(({ userInput, s
                     : 'bg-black/55 border-[#d4af37] text-[#f5efe0] [text-shadow:0_1px_2px_rgba(0,0,0,0.9)] shadow-[0_0_15px_rgba(212,175,55,0.4)]'}
                   ${animClass}
                 `}
-                style={{ 
-                  animation: fallAnim === 'none' ? undefined : fallAnim,
+                  style={{ 
+                    fontFamily: 'var(--font-display)',
+                    animation: fallAnim === 'none' ? undefined : fallAnim,
                   animationDelay: isConverging ? `${staggeredDelays[idx]}s` : undefined,
                   willChange: 'transform, opacity',
                   zIndex: 2,

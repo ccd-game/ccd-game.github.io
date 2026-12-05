@@ -28,22 +28,30 @@ const QuestionBox: React.FC<QuestionBoxProps> = React.memo(({ question, showUI, 
 
   return (
     <div className="w-full flex justify-center min-h-[40px] items-center pointer-events-none px-3">
-        <p className="text-center text-white font-bold tracking-[1px] max-w-full leading-snug line-clamp-2 break-words" 
-           style={{ 
-             fontSize: fontSize, 
-             fontFamily: 'var(--font-body)', 
-             textShadow: '0 0 4px rgba(0,0,0,1), 0 0 10px rgba(0,0,0,0.8), 0 0 18px rgba(0,0,0,0.6)',
-             willChange: 'transform, opacity, filter',
-             opacity: showUI ? 1 : 0,
-             filter: showUI ? 'blur(0px)' : 'blur(8px)',
-             transform: showUI 
-                ? 'translate3d(0, 0, 0)' 
-                : (noExitAnim ? 'translate3d(0, 0, 0)' : 'translate3d(0, 25px, 0)'),
-             transition: `opacity 0.5s ${easing}, transform 0.5s ${easing}, filter 0.5s ${easing}`,
-             pointerEvents: showUI ? 'auto' : 'none'
-           }}>
+      <div
+        className="px-4 py-1.5 rounded-xl border border-[#d4af37]/42 bg-[#0c1814]/72 backdrop-blur-[2px] shadow-[0_4px_14px_rgba(0,0,0,0.45),inset_0_0_0_1px_rgba(212,175,55,0.14)] max-w-full"
+        style={{
+          willChange: 'transform, opacity, filter',
+          opacity: showUI ? 1 : 0,
+          filter: showUI ? 'blur(0px)' : 'blur(8px)',
+          transform: showUI
+            ? 'translate3d(0, 0, 0)'
+            : (noExitAnim ? 'translate3d(0, 0, 0)' : 'translate3d(0, 25px, 0)'),
+          transition: `opacity 0.5s ${easing}, transform 0.5s ${easing}, filter 0.5s ${easing}`,
+          pointerEvents: showUI ? 'auto' : 'none',
+        }}
+      >
+        <p
+          className="text-center text-[#fbf6ea] font-bold tracking-[1.2px] max-w-full leading-snug line-clamp-2 break-words"
+          style={{
+            fontSize: fontSize,
+            fontFamily: 'var(--font-body)',
+            textShadow: '0 1px 3px rgba(0,0,0,0.95)',
+          }}
+        >
           {qText}
         </p>
+      </div>
     </div>
   );
 });

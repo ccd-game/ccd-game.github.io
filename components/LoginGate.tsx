@@ -176,7 +176,7 @@ const LoginGate: React.FC<LoginGateProps> = ({ onLogin, isExiting, authState }) 
                 onClick={handleEnter}
                 disabled={isActivating}
                 className="w-full py-4 bg-black/70 text-[#d4af37] border-2 border-[#d4af37]/40 rounded-full font-bold text-2xl tracking-[16px] indent-[16px] transition-all duration-300 active:scale-95 active:bg-black/90 shadow-[0_0_30px_rgba(0,0,0,0.6)] hover:border-[#d4af37] relative z-30"
-                style={{ fontFamily: "'GenWan Mincho SB', serif" }}
+                style={{ fontFamily: 'var(--font-body)' }}
               >
                 進入地城
               </button>
@@ -203,7 +203,7 @@ const LoginGate: React.FC<LoginGateProps> = ({ onLogin, isExiting, authState }) 
                 disabled={isSigningIn || authState.status === 'loading'}
                 data-testid="google-sign-in"
                 className="w-full py-4 px-4 bg-black/70 text-[#d4af37] border-2 border-[#d4af37]/40 rounded-full font-bold text-base tracking-[1px] whitespace-nowrap transition-all duration-300 active:scale-95 active:bg-black/90 shadow-[0_0_30px_rgba(0,0,0,0.6)] hover:border-[#d4af37] disabled:opacity-60 relative z-30 flex items-center justify-center gap-3"
-                style={{ fontFamily: "'GenWan Mincho SB', serif" }}
+                style={{ fontFamily: 'var(--font-body)' }}
               >
                 <span className="shrink-0 w-8 h-8 rounded-full bg-white flex items-center justify-center"><GoogleIcon /></span>
                 {authState.status === 'loading' ? '正在確認登入狀態…' : isSigningIn ? '登入中…' : '以學校 Google 帳戶登入'}

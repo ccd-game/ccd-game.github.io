@@ -1383,7 +1383,7 @@ const App: React.FC = () => {
                 className="text-[15px] tracking-[3px] leading-[2.2] font-medium text-center whitespace-pre-wrap"
                 style={{
                   color: 'var(--text-main)',
-                  fontFamily: "'GenWan Mincho SB', serif",
+                  fontFamily: 'var(--font-body)',
                 }}
               >
                 {UI_STATIC_TEXT.PAUSE.quote}
