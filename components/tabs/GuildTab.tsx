@@ -58,10 +58,9 @@ const MemberRow: React.FC<{ member: GuildMemberRecord; showSchool?: boolean }> =
   showSchool = false,
 }) => (
   <div
-    className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border"
+    className="gf-card flex items-center justify-between gap-2 px-3 py-2.5"
     style={{
-      borderColor: member.rank <= 3 ? 'rgba(212, 175, 55, 0.45)' : 'var(--gf-card-inner-border)',
-      backgroundColor: member.rank <= 3 ? 'rgba(212, 175, 55, 0.08)' : 'rgba(0, 0, 0, 0.08)',
+      borderColor: member.rank <= 3 ? 'rgba(212, 175, 55, 0.62)' : undefined,
     }}
   >
     <div className="flex items-center gap-2 min-w-0">

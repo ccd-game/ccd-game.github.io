@@ -83,30 +83,28 @@ const DungeonTab: React.FC<DungeonTabProps> = ({ levels, onSelect, theme, onDraw
                 />
               )}
 
-              {/* 右側關主頭像剪影 */}
+              {/* 關主去背主體層（滿幅容器自然定位，絕不以窄框硬切或重羽化遮罩） */}
               {level.bossImg && (
-                <div className="absolute right-0 bottom-0 w-[56%] h-[92%] overflow-hidden pointer-events-none">
+                <div className="absolute inset-0 overflow-hidden pointer-events-none">
                   <img
                     src={level.bossImg}
                     alt=""
                     draggable={false}
-                    style={anchorStyle(level.bossImg, { faceH: 0.36, eyeY: 0.36, faceX: 0.14 })}
-                    className={`w-full h-full object-contain ${
-                      open ? 'drop-shadow-[0_4px_10px_rgba(0,0,0,0.55)]' : 'opacity-40 grayscale brightness-[0.45]'
-                    }`}
+                    style={anchorStyle(level.bossImg, { faceH: 0.44, eyeY: 0.44, faceX: 0.28 })}
+                    className={open ? 'drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]' : 'opacity-45 grayscale brightness-[0.45]'}
                   />
                 </div>
               )}
 
-              {/* 日／夜可讀性漸層（未解鎖套用統一變暗遮罩） */}
+              {/* 清透左字可讀性漸層（未解鎖套用統一變暗遮罩；已解鎖僅輕薄提亮左側文字，絕不糊畫） */}
               <div
                 className="absolute inset-0 pointer-events-none"
                 style={{
                   background: !open
                     ? 'linear-gradient(135deg, rgba(10,14,12,0.72) 0%, rgba(10,14,12,0.58) 100%)'
                     : isDark
-                      ? 'linear-gradient(105deg, rgba(9,20,16,0.88) 0%, rgba(9,20,16,0.48) 58%, rgba(9,20,16,0.14) 100%)'
-                      : 'linear-gradient(105deg, rgba(248,244,235,0.92) 0%, rgba(248,244,235,0.58) 56%, rgba(248,244,235,0.12) 100%)',
+                      ? 'linear-gradient(95deg, rgba(9,20,16,0.74) 0%, rgba(9,20,16,0.22) 44%, transparent 68%)'
+                      : 'linear-gradient(95deg, rgba(248,244,235,0.72) 0%, rgba(248,244,235,0.20) 42%, transparent 64%)',
                 }}
                 aria-hidden="true"
               />

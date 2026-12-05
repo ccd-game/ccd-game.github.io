@@ -74,8 +74,7 @@ const CODEX_ENTRIES: CodexEntry[] = [
     img: `${AV}/liu_zong_yuan/liu_zong_yuan.webp` },
   { id: 4,  name: '范仲淹', title: '《岳陽樓記》', levelId: 3 },
   { id: 5,  name: '韓愈',   title: '《師說》', levelId: 4 },
-  { id: 6,  name: '荀子',   title: '《勸學》', levelId: 5,
-    img: `${AV}/kong_zi/kong_zi_character.webp` },
+  { id: 6,  name: '荀子',   title: '《勸學》', levelId: 5 },
   { id: 7,  name: '孔子',   title: '《論仁、論孝、論君子》', levelId: 6,
     img: `${AV}/kong_zi/kong_zi_character.webp` },
   { id: 8,  name: '孟子',   title: '《魚我所欲也》', levelId: 7 },
@@ -112,8 +111,8 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBac
     return CODEX_ENTRIES.map((entry) => {
       const levelData = levels.find(l => l.id === entry.levelId);
       const unlocked = isCodexUnlocked(entry.id, levels, isGuest);
-      // 諸葛／李白等無 img：不回落 DEFAULT，避免殘圖
-      const img = entry.img ?? (entry.id === 10 || entry.id === 13 ? undefined : (levelData?.bossImg || undefined));
+      // 僅顯示擁有專屬立繪之角色；其餘未有設計圖者一律顯示「敬請期待」，絕不回落暫代圖
+      const img = entry.img;
       return {
         id: entry.id,
         name: entry.name,
