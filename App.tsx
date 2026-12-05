@@ -20,6 +20,7 @@ import { useBattleRecorder } from './src/lib/useBattleRecorder';
 import { ENTER_EXIT_ITEM_MS, ENTER_EXIT_MS, ENTER_EXIT_STAGGER_MS, ENTER_REDUCED_FADE_MS, ENTER_REDUCED_SCENE_FADE_MS, ENTER_SCENE_FADE_MS, enterExitTotalMs, HomeSceneBox, measureHomeScene, preloadBattleImages, prefersReducedMotion, setEnterFreeze, setHomePause, syncHeroAnimations } from './src/lib/enterTransition';
 import EnterModeModal from './components/EnterModeModal';
 import StaminaModal from './components/StaminaModal';
+import { GuofengButton, GuofengCard } from './components/ui/GuofengUI';
 import { StaminaAttemptGuard } from './src/lib/stamina';
 import type { VictoryClear } from './src/lib/battleRecorder';
 import {
@@ -295,8 +296,10 @@ const App: React.FC = () => {
   const [skillBuffs, setSkillBuffs] = useState<BattleSkillBuffs>(() => emptyBattleBuffs());
   const skillBuffsRef = useRef<BattleSkillBuffs>(skillBuffs);
   const [skillToast, setSkillToast] = useState<SkillCastToast | null>(null);
+  const [skillCastVfx, setSkillCastVfx] = useState<(SkillCastToast & { avatar?: string }) | null>(null);
   const skillToastIdRef = useRef(0);
   const skillToastTimerRef = useRef<number | null>(null);
+  const skillVfxTimerRef = useRef<number | null>(null);
   /** 備援：若 VICTORY 時 session 尚未被 runVictorySequence 取走，仍寫入 */
   const handleVictoryClear = useCallback((clear: VictoryClear) => {
     recordLevelClear(clear)
@@ -337,9 +340,14 @@ const App: React.FC = () => {
     setSkillSlots(initSlots);
     setSkillBuffs(cleanBuffs);
     setSkillToast(null);
+    setSkillCastVfx(null);
     if (skillToastTimerRef.current != null) {
       window.clearTimeout(skillToastTimerRef.current);
       skillToastTimerRef.current = null;
+    }
+    if (skillVfxTimerRef.current != null) {
+      window.clearTimeout(skillVfxTimerRef.current);
+      skillVfxTimerRef.current = null;
     }
   }, []);
   const settleStamina = useCallback((outcome: 'victory' | 'defeat' | 'exit') => {
@@ -920,11 +928,17 @@ const App: React.FC = () => {
       setGameState(p => applySkillStateDelta(p, res.healAmount, res.timerBonusSec, TURN_TIME));
     }
     if (res.toast) {
+      const casterSlot = res.slots[slotIndex];
       setSkillToast(res.toast);
+      setSkillCastVfx({ ...res.toast, avatar: casterSlot?.avatar });
       if (skillToastTimerRef.current != null) window.clearTimeout(skillToastTimerRef.current);
       skillToastTimerRef.current = window.setTimeout(() => {
         setSkillToast(cur => (cur && cur.id === toastId ? null : cur));
-      }, 1900);
+      }, 2100);
+      if (skillVfxTimerRef.current != null) window.clearTimeout(skillVfxTimerRef.current);
+      skillVfxTimerRef.current = window.setTimeout(() => {
+        setSkillCastVfx(cur => (cur && cur.id === toastId ? null : cur));
+      }, 1200);
     }
   }, [shuffledOptions]);
 
@@ -1149,8 +1163,57 @@ const App: React.FC = () => {
         <>
           <BattleArea levelId={currentLevel?.id || 0} enemyAnim={enemyAnimState} isBossSlashActive={isBossSlashActive} isPlayerSlashActive={isPlayerSlashActive} introStage={introStage} bossName={currentLevel?.bossName || ""} bossImg={battleImg} bgImg={currentLevel?.bgImg} speedMultiplier={speedMultiplier} attackStyle={getBossAttackStyle(currentLevel)} weaponLayers={currentLevel?.weaponLayers} layout={battleLayout} scene={battleScene} sceneBox={battleSceneBox} bgDimmed={((enemyAnimState === 'attack' && currentLevel?.id !== 6) || isInputErrorDimmed || isSpeechDimmed)} bgDimDuration={bgDimDuration} holdScene={enterHold} inheritBreathOrigin={activeHomeBox?.breatheOrigin ?? null} />
           <DamageMultiplierPopup popup={damagePopup} timeScale={timeScale} />
+          {/* 主動技發動國風水墨鎏金特效（非阻擋覆蓋層，1.2 秒自動卸載） */}
+          {skillCastVfx && (
+            <div
+              key={skillCastVfx.id}
+              data-testid="skill-cast-vfx"
+              className="absolute inset-0 z-[9600] pointer-events-none overflow-hidden flex items-start justify-center pt-[19%]"
+              aria-hidden="true"
+            >
+              <div className="gf-skill-vfx-ring" />
+              <div
+                className="gf-skill-vfx-banner relative w-[92%] max-w-[356px] px-4 py-2.5 rounded-2xl border flex items-center gap-3"
+                style={{
+                  background: 'linear-gradient(90deg, rgba(8,19,15,0.22) 0%, rgba(12,28,22,0.94) 18%, rgba(18,38,30,0.96) 50%, rgba(12,28,22,0.94) 82%, rgba(8,19,15,0.22) 100%)',
+                  borderColor: 'rgba(240, 212, 132, 0.78)',
+                  boxShadow: '0 0 32px rgba(212, 175, 55, 0.45), inset 0 0 18px rgba(253, 224, 71, 0.22)',
+                }}
+              >
+                {skillCastVfx.avatar && (
+                  <div className="w-11 h-11 rounded-full overflow-hidden border-2 border-[#f0d484] shrink-0 bg-[#0d1c17] shadow-[0_0_14px_rgba(240,212,132,0.55)]">
+                    <img
+                      src={skillCastVfx.avatar}
+                      alt=""
+                      draggable={false}
+                      className="w-full h-full object-cover object-top scale-125"
+                    />
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#d4af37] text-[#141008] font-black tracking-widest">
+                      {skillCastVfx.caster}
+                    </span>
+                    <span
+                      className="text-[18px] font-black tracking-[0.16em] text-[#fef3c7] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] truncate"
+                      style={{ fontFamily: 'var(--font-display)' }}
+                    >
+                      {skillCastVfx.skillName}
+                    </span>
+                  </div>
+                  <div
+                    className="text-[11px] font-bold text-[#fde68a] tracking-wider mt-0.5 truncate"
+                    style={{ fontFamily: "'LXGW WenKai Mono TC', monospace" }}
+                  >
+                    ✦ {skillCastVfx.summary}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
           <div className="battle-input-zone absolute bottom-0 left-0 w-full z-[80] h-[40%] overflow-hidden" style={{ backgroundColor: 'var(--app-bg)' }}>
-            <InputPad options={shuffledOptions} usedIndices={gameState.usedIndices} eliminatedIndices={skillBuffs.eliminatedIndices} disabled={!gameState.isTurnActive || gameState.isPaused} onOptionClick={handleOptionClickAction} isEnemyAttacking={isInputErrorDimmed} showUI={showInputPadUI} isExiting={isInputPadExiting} suppressExitAnim={suppressExitAnim} />
+            <InputPad options={shuffledOptions} usedIndices={gameState.usedIndices} eliminatedIndices={skillBuffs.eliminatedIndices} disabled={!gameState.isTurnActive || gameState.isPaused} onOptionClick={handleOptionClickAction} isEnemyAttacking={isInputErrorDimmed} showUI={showInputPadUI} isExiting={isInputPadExiting} suppressExitAnim={suppressExitAnim} theme={theme} />
             <BossSpeech message={bossSpeechMsg} bossName={currentLevel?.bossName || ""} duration={isFatalDefeat ? 99999 : 2000 * timeScale} isFatal={isFatalDefeat} theme={theme} />
           </div>
           <div className="absolute left-0 w-full h-[10px] bg-black z-[90] transition-opacity duration-500" style={{ bottom: "calc(40% + 1px)" /* 頂緣 ≡ battlePlayerHpTopY（綠線三角） */, opacity: ['player_hp','input_pad','ready','playing'].includes(introStage) && !isFatalDefeat ? 1 : 0 }}>
@@ -1244,15 +1307,51 @@ const App: React.FC = () => {
 
       {isLoggedIn && gameState.isPaused && (
         <div className={`pause-overlay ${isPauseExiting ? 'animate-fadeOut' : 'show-pause'}`}>
-          <div className="w-full flex flex-col items-center relative">
-            <div className="relative inline-block px-10 mb-12">
-              <span className="absolute top-[-26px] left-[-15px] text-[3.5rem] text-[#d4af37] leading-none opacity-60 select-none pointer-events-none" style={{ fontFamily: 'serif' }}>「</span>
-              <p className="text-white text-[16px] tracking-[4px] leading-[2.4] font-medium text-center whitespace-pre-wrap" style={{ textShadow: '0 0 20px rgba(255,255,255,0.4)', fontFamily: "'LXGW WenKai Mono TC', monospace", transform: 'translate(5px, 5px)' }}>{UI_STATIC_TEXT.PAUSE.quote}</p>
-              <span className="absolute bottom-[-26px] right-[-15px] text-[3.5rem] text-[#d4af37] leading-none opacity-60 select-none pointer-events-none" style={{ fontFamily: 'serif' }}>」</span>
+          <GuofengCard
+            variant="elevated"
+            className="w-[86%] max-w-[332px] px-6 py-7 flex flex-col items-center relative"
+            data-testid="pause-modal-card"
+          >
+            <div className="relative inline-block px-6 mb-7">
+              <span className="absolute top-[-20px] left-[-6px] text-[2.8rem] text-[#d4af37] leading-none opacity-65 select-none pointer-events-none" style={{ fontFamily: 'serif' }}>「</span>
+              <p
+                className="text-[15px] tracking-[3px] leading-[2.2] font-medium text-center whitespace-pre-wrap"
+                style={{
+                  color: 'var(--text-main)',
+                  fontFamily: "'LXGW WenKai Mono TC', monospace",
+                }}
+              >
+                {UI_STATIC_TEXT.PAUSE.quote}
+              </p>
+              <span className="absolute bottom-[-20px] right-[-6px] text-[2.8rem] text-[#d4af37] leading-none opacity-65 select-none pointer-events-none" style={{ fontFamily: 'serif' }}>」</span>
             </div>
-            <button className="modern-glass-btn active:scale-95 !bg-[#d4af37] !text-black !border-[#d4af37] shadow-[0_0_20px_rgba(212,175,55,0.3)] mb-6" onClick={() => { setIsPauseExiting(true); setTimeout(() => { setGameState(p => ({ ...p, isPaused: false })); setIsPauseExiting(false); }, 400); }}>{UI_STATIC_TEXT.PAUSE.resume}</button>
-            <button className="modern-glass-btn active:scale-95 !bg-white/10 !border-white/20 !text-white" onClick={resetToStart}>{UI_STATIC_TEXT.PAUSE.quit}</button>
-          </div>
+            <div className="w-full flex flex-col items-center gap-3">
+              <GuofengButton
+                variant="confirm"
+                size="lg"
+                data-testid="pause-resume-btn"
+                className="w-full max-w-[230px]"
+                onClick={() => {
+                  setIsPauseExiting(true);
+                  setTimeout(() => {
+                    setGameState(p => ({ ...p, isPaused: false }));
+                    setIsPauseExiting(false);
+                  }, 400);
+                }}
+              >
+                {UI_STATIC_TEXT.PAUSE.resume}
+              </GuofengButton>
+              <GuofengButton
+                variant="cancel"
+                size="md"
+                data-testid="pause-quit-btn"
+                className="w-full max-w-[210px]"
+                onClick={resetToStart}
+              >
+                {UI_STATIC_TEXT.PAUSE.quit}
+              </GuofengButton>
+            </div>
+          </GuofengCard>
         </div>
       )}
     </div>

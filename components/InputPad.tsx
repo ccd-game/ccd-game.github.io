@@ -12,6 +12,8 @@ interface InputPadProps {
   suppressExitAnim?: boolean;
   /** 主動技「排偽」本回合排除的干擾字索引 */
   eliminatedIndices?: readonly number[];
+  /** 日／夜主題：切換白色雲石／黑夜雲石字塊 */
+  theme?: 'light' | 'dark';
 }
 
 const InputPad: React.FC<InputPadProps> = React.memo(({ 
@@ -24,6 +26,7 @@ const InputPad: React.FC<InputPadProps> = React.memo(({
   isExiting, 
   suppressExitAnim = false,
   eliminatedIndices = [],
+  theme,
 }) => {
   const eliminatedSet = useMemo(() => new Set(eliminatedIndices), [eliminatedIndices]);
   const delays = useMemo(() => {
@@ -33,6 +36,12 @@ const InputPad: React.FC<InputPadProps> = React.memo(({
       return (col * 0.04) + (row * 0.06);
     });
   }, [options]);
+
+  const marbleThemeClass = theme === 'dark'
+    ? 'input-pad-btn--marble-night'
+    : theme === 'light'
+      ? 'input-pad-btn--marble-day'
+      : '';
 
   return (
     <div 
@@ -57,25 +66,17 @@ const InputPad: React.FC<InputPadProps> = React.memo(({
             disabled={disabled || isUsed || isEliminated || isEnemyAttacking || isExiting}
             onClick={() => onOptionClick(char, index)}
             className={`
-              input-pad-btn text-[1.4rem] font-bold
+              input-pad-btn input-pad-btn--marble ${marbleThemeClass} text-[1.4rem] font-bold
               ${isUsed 
                 ? 'opacity-0 pointer-events-none' 
                 : isEliminated
                   ? 'opacity-15 pointer-events-none scale-90 line-through'
-                  : 'active:brightness-75'}
+                  : 'active:scale-[0.94] active:brightness-90'}
               ${shouldAnimateIn && !isUsed && !isEliminated ? 'card-enter-active' : ''}
               ${shouldAnimateOut ? 'card-exit-active' : ''}
               ${!shouldAnimateIn && !shouldAnimateOut && !isUsed && !isEliminated ? 'opacity-100' : ''}
             `}
             style={{
-              backgroundColor: 'transparent',
-              backgroundImage: `url(${import.meta.env.BASE_URL}resources/ui/kit/battle-tile.webp)`,
-              backgroundSize: '100% 100%',
-              backgroundRepeat: 'no-repeat',
-              color: '#fbf5e4',
-              textShadow: '0 1px 3px rgba(6, 18, 14, 0.92)',
-              borderColor: 'transparent',
-              borderWidth: '0px',
               animationDelay: shouldAnimateIn ? `${delays[index]}s` : (shouldAnimateOut ? `${delays[index] * 0.4}s` : '0s'),
               visibility: isUsed ? 'hidden' : 'visible',
             }}

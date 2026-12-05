@@ -431,10 +431,11 @@
             font-weight: 400 900;
             font-display: swap;
         }
-        /* 主頁底欄：美人篆 Regular（僅常規字重；禁假粗）。 */
+        /* 主頁底欄：美人篆 Regular（僅常規字重；禁假粗；含全六格「豪杰行阵庙堂江湖殊遇通习」子集）。 */
         @font-face {
             font-family: 'Aa MeiRen Zhuan';
-            src: url('/fonts/aa-meiren-zhuan.woff2') format('woff2');
+            src: url('/fonts/aa-meiren-zhuan.woff') format('woff'),
+                 url('/fonts/aa-meiren-zhuan.woff2') format('woff2');
             font-weight: 400;
             font-style: normal;
             font-display: swap;
