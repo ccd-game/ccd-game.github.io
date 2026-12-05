@@ -97,17 +97,21 @@ const SkillPanel: React.FC<SkillPanelProps> = ({
         <div
           data-testid="skill-confirm-tooltip"
           role="status"
-          className="gf-card gf-card--elevated absolute bottom-[calc(100%+10px)] -translate-x-1/2 w-[236px] px-3 py-2 z-[150] animate-simpleFadeIn"
+          className="rounded-xl border border-[#d4af37]/75 px-3 py-2 z-[150] animate-simpleFadeIn pointer-events-none"
           style={{
-            left: `clamp(124px, ${((activeArmedSlotIndex + 0.5) / Math.max(1, slots.length)) * 100}%, calc(100% - 124px))`,
+            position: 'absolute',
+            bottom: 'calc(100% + 10px)',
+            left: `clamp(132px, ${((activeArmedSlotIndex + 0.5) / Math.max(1, slots.length)) * 100}%, calc(100% - 132px))`,
+            transform: 'translateX(-50%)',
+            width: '248px',
             backgroundColor: 'rgba(13, 26, 21, 0.96)',
-            boxShadow: '0 10px 26px rgba(0, 0, 0, 0.72), 0 0 18px rgba(212, 175, 55, 0.25)',
+            boxShadow: '0 10px 26px rgba(0, 0, 0, 0.78), 0 0 18px rgba(212, 175, 55, 0.28)',
           }}
         >
           <div className="flex items-center justify-between gap-2 mb-0.5">
             <div className="flex items-center gap-1.5 min-w-0">
               <span className="text-[10.5px] font-bold text-[#4ade80] shrink-0">
-                {armedSlot.name}
+                【{armedSlot.name}】
               </span>
               <span className="text-[12px] font-bold text-[#fbf2d8] truncate tracking-wider">
                 {armedSlot.skillName}
