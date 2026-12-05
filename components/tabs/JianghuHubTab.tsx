@@ -55,7 +55,7 @@ const JianghuHubTab: React.FC<JianghuHubTabProps> = ({
   if (inCampaign) {
     return (
       <div className="flex-1 flex flex-col min-h-0 relative" data-testid="jianghu-campaign-view">
-        <div className="shrink-0 px-3.5 pt-2 pb-1.5 flex items-center justify-between gap-2 z-[35]">
+        <div className="shrink-0 px-3.5 pt-2 pb-1.5 flex items-center justify-start gap-2 z-[35]">
           <GuofengButton
             variant="back"
             data-testid="campaign-back-to-hub"
@@ -63,16 +63,6 @@ const JianghuHubTab: React.FC<JianghuHubTabProps> = ({
           >
             返回江湖
           </GuofengButton>
-          <span
-            className="text-[11px] font-black tracking-[0.22em] px-2.5 py-1 rounded-full border"
-            style={{
-              backgroundColor: 'var(--gf-back-bg)',
-              borderColor: 'var(--gf-card-border)',
-              color: 'var(--gf-gold-bright)',
-            }}
-          >
-            闖關・十二篇章
-          </span>
         </div>
         <div className="flex-1 min-h-0 flex flex-col">
           <DungeonTab

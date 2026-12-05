@@ -243,16 +243,10 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
         data-testid="miaotang-global-view"
         style={{ backgroundColor: 'transparent' }}
       >
-        <div className="mb-3 flex items-center justify-between gap-2 shrink-0">
+        <div className="mb-3 flex items-center justify-start gap-2 shrink-0">
           <GuofengButton variant="back" data-testid="miaotang-back-hub" onClick={() => setView({ kind: 'hub' })}>
             返回廟堂
           </GuofengButton>
-          <span
-            className="text-[10.5px] font-black px-2.5 py-1 rounded-full border"
-            style={{ borderColor: 'var(--gf-card-border)', color: 'var(--gf-gold-bright)', backgroundColor: 'var(--gf-back-bg)' }}
-          >
-            全服・全港前 50 名
-          </span>
         </div>
 
         <GuofengSectionHeader title="全服金榜" tag="全港玩家" className="mb-2.5 shrink-0" />
@@ -276,16 +270,10 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
         data-testid="miaotang-district-view"
         style={{ backgroundColor: 'transparent' }}
       >
-        <div className="mb-3 flex items-center justify-between gap-2 shrink-0">
+        <div className="mb-3 flex items-center justify-start gap-2 shrink-0">
           <GuofengButton variant="back" data-testid="miaotang-back-hub" onClick={() => setView({ kind: 'hub' })}>
             返回廟堂
           </GuofengButton>
-          <span
-            className="text-[10.5px] font-black px-2.5 py-1 rounded-full border"
-            style={{ borderColor: 'var(--gf-card-border)', color: 'var(--gf-gold-bright)', backgroundColor: 'var(--gf-back-bg)' }}
-          >
-            全區・十八區中學
-          </span>
         </div>
 
         {/* 十八區橫向篩選列 */}
@@ -391,7 +379,7 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
         data-testid="guild-school-detail"
         style={{ backgroundColor: 'transparent' }}
       >
-        <div className="mb-3 flex items-center justify-between gap-2 shrink-0">
+        <div className="mb-3 flex items-center justify-start gap-2 shrink-0">
           <GuofengButton
             variant="back"
             data-testid="guild-back-to-list"
@@ -399,12 +387,6 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
           >
             {view.returnTo === 'district' ? '返回十八區' : '返回廟堂'}
           </GuofengButton>
-          <span
-            className="text-[10.5px] font-black px-2.5 py-1 rounded-full border"
-            style={{ borderColor: 'var(--gf-card-border)', color: 'var(--gf-gold-bright)', backgroundColor: 'var(--gf-back-bg)' }}
-          >
-            {inspectedSchool.isOwnSchool ? '本校前 50 名' : '該校前 50 名'}
-          </span>
         </div>
 
         <GuofengCard variant="elevated" className="p-3.5 mb-3 shrink-0">
