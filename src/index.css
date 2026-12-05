@@ -460,7 +460,7 @@
             --home-track: rgba(42, 36, 28, 0.12);
             /* Font stacks also in design-tokens.css; keep aliases here for cascade safety */
             --font-display: 'Soukou Mincho Display', 'GenWan Mincho SB', 'Noto Serif TC', serif;
-            --font-body: 'GenWan Mincho SB', 'Noto Serif TC', serif;
+            --font-body: 'Noto Serif TC', serif;
             --font-serif-title: var(--font-display);
             --font-sans-ui: var(--font-body);
             --font-enter-cta: var(--font-display);
