@@ -3,6 +3,7 @@ import { STAMINA_COPY } from '../src/config/staminaCopy';
 import { getLevelEndCopy } from '../src/config/levelEndCopy';
 import type { BattleMistakeItem } from '../src/lib/mistakeNotebook';
 import MistakeNotebookDrawer, { type MistakeDisplayItem } from './MistakeNotebookDrawer';
+import { GuofengButton } from './ui/GuofengUI';
 
 interface GameOverScreenProps {
   onRestart: () => void;
@@ -92,22 +93,24 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({
         {/* 按鈕容器 */}
         <div className="flex flex-col items-center gap-3.5 w-full">
           {mistakes.length > 0 && (
-            <button
-              type="button"
+            <GuofengButton
+              variant="confirm"
+              size="md"
               data-testid="gameover-mistakes-btn"
               onClick={() => setNotebookOpen(true)}
-              className="modern-glass-btn active:scale-95 !bg-[#16241f]/90 !border-[#d4af37]/55 !text-[#f0d484]"
+              className="w-full max-w-[230px]"
             >
               查閱錯題正解（{mistakes.length} 題）
-            </button>
+            </GuofengButton>
           )}
-          <button
-            type="button"
+          <GuofengButton
+            variant="back"
+            size="md"
             onClick={onRestart}
-            className="modern-glass-btn active:scale-95 !bg-white/10 !border-white/20 !text-white"
+            className="w-full max-w-[230px]"
           >
             孰能無惑
-          </button>
+          </GuofengButton>
         </div>
       </div>
 

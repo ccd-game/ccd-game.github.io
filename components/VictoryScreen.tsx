@@ -3,6 +3,7 @@ import { EXP_PER_CLEAR } from '../src/lib/scoring';
 import { getLevelEndCopy } from '../src/config/levelEndCopy';
 import { calcAccuracyPct, formatDurationSec, type BattleSummary } from '../src/lib/mistakeNotebook';
 import MistakeNotebookDrawer, { type MistakeDisplayItem } from './MistakeNotebookDrawer';
+import { GuofengButton } from './ui/GuofengUI';
 
 interface VictoryScreenProps {
   onRestart: () => void;
@@ -148,22 +149,24 @@ const VictoryScreen: React.FC<VictoryScreenProps> = ({
         {/* 按鈕容器 */}
         <div className="flex flex-col items-center gap-3 w-full">
           {mistakeCount > 0 && (
-            <button
-              type="button"
+            <GuofengButton
+              variant="confirm"
+              size="md"
               data-testid="victory-mistakes-btn"
               onClick={() => setNotebookOpen(true)}
-              className="modern-glass-btn active:scale-95 !bg-[#16241f]/90 !border-[#d4af37]/50 !text-[#f0d484]"
+              className="w-full max-w-[230px]"
             >
               溫故手札（{mistakeCount} 題）
-            </button>
+            </GuofengButton>
           )}
-          <button
-            type="button"
+          <GuofengButton
+            variant="back"
+            size="md"
             onClick={onRestart}
-            className="modern-glass-btn active:scale-95 !bg-white/10 !border-white/20 !text-white"
+            className="w-full max-w-[230px]"
           >
             還於舊都
-          </button>
+          </GuofengButton>
         </div>
       </div>
 
