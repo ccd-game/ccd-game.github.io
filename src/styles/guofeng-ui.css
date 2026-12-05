@@ -298,3 +298,42 @@
 .gf-skill-vfx-banner {
   animation: gfSkillBannerSweep 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+/* ── 江湖日／夜宣紙山水底圖複用層（戰鬥選字盤、殊遇尋訪結算、凱旋頁統一延續山水氣韻） ── */
+.gf-shanshui-battle-tray {
+  background-color: #f4f0e8;
+  background-image:
+    linear-gradient(180deg, rgba(244, 240, 232, 0.42) 0%, rgba(244, 240, 232, 0.16) 45%, rgba(244, 240, 232, 0.34) 100%),
+    image-set(
+      url('/resources/background/xuan-shanshui-page-bg-r11-full844.png') 1x,
+      url('/resources/background/xuan-shanshui-page-bg-r11-full844@2x.png') 2x
+    );
+  background-size: 100% 100%, 100% auto;
+  background-position: center, center bottom;
+  background-repeat: no-repeat;
+}
+.dark-mode .gf-shanshui-battle-tray {
+  background-color: #0c1512;
+  background-image:
+    linear-gradient(180deg, rgba(10, 19, 16, 0.56) 0%, rgba(10, 19, 16, 0.28) 50%, rgba(10, 19, 16, 0.48) 100%),
+    image-set(
+      url('/resources/background/xuan-shanshui-page-bg-night-full844.png') 1x,
+      url('/resources/background/xuan-shanshui-page-bg-night-full844@2x.png') 2x
+    );
+  background-size: 100% 100%, 100% auto;
+  background-position: center, center bottom;
+  background-repeat: no-repeat;
+}
+
+.gf-shanshui-night-overlay {
+  background-color: #091410;
+  background-image:
+    linear-gradient(180deg, rgba(7, 18, 14, 0.80) 0%, rgba(7, 22, 16, 0.72) 50%, rgba(7, 16, 13, 0.86) 100%),
+    image-set(
+      url('/resources/background/xuan-shanshui-page-bg-night-full844.png') 1x,
+      url('/resources/background/xuan-shanshui-page-bg-night-full844@2x.png') 2x
+    );
+  background-size: 100% 100%, cover;
+  background-position: center, center;
+  background-repeat: no-repeat;
+}

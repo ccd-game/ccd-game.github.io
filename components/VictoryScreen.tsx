@@ -42,11 +42,8 @@ const VictoryScreen: React.FC<VictoryScreenProps> = ({
 
   return (
     <div
-      className="absolute inset-[-2px] z-[99999] flex flex-col items-center justify-center p-6 text-center animate-[fadeIn_0.5s_forwards]"
+      className="gf-shanshui-night-overlay absolute inset-[-2px] z-[99999] flex flex-col items-center justify-center p-6 text-center animate-[fadeIn_0.5s_forwards]"
       style={{
-        background: 'rgba(7, 30, 18, 0.90)',
-        backdropFilter: 'blur(24px)',
-        WebkitBackdropFilter: 'blur(24px)',
         fontFamily: "'LXGW WenKai Mono TC', monospace",
       }}
     >

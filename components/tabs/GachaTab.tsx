@@ -211,7 +211,7 @@ const GachaTab: React.FC<GachaTabProps> = ({ onIsSummoningChange, isActive = tru
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 z-[1000] flex flex-col items-center justify-center p-4 bg-black/95"
+              className="gf-shanshui-night-overlay absolute inset-0 z-[1000] flex flex-col items-center justify-center p-4"
             >
               <motion.h4 
                 initial={{ y: -20, opacity: 0 }}

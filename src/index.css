@@ -1103,14 +1103,14 @@
             backdrop-filter: none;
         }
         .home-drawer.is-peek { transform: translate3d(0, calc(100% - var(--peek-h)), 0); }
-        /* 拉上（open）態改為實心米色宣紙（與其他頁 --app-bg 一致），不透出底層山水與人物；收起（peek）才透出山水 */
+        /* 拉上（open）態透出 .home-menu-shell 全頁山水，讓十二篇章竹簡與六大分頁統一承載青綠宋韻山水底圖 */
         .home-drawer.is-open {
             transform: translate3d(0, 0, 0);
-            background: var(--app-bg);
+            background: transparent;
             box-shadow: none;
         }
         .dark-mode .home-drawer.is-open {
-            background: var(--app-bg);
+            background: transparent;
         }
         .home-drawer.is-open .home-drawer-list .home-slip { background: var(--home-slip); }
         .home-drawer.is-open .home-drawer-list .home-slip.is-open,
@@ -1426,12 +1426,12 @@ html[data-home-pause="1"] .home-hero, html[data-home-pause="1"] .home-hero * { a
     box-shadow: none;
 }
 
-/* ===================== 五分頁無縫產品級切換（底紙固定不動，內容雙層 GPU 交疊微移） ===================== */
+/* ===================== 六分頁無縫產品級切換（全分頁統一透出 .home-menu-shell 江湖山水底圖） ===================== */
 .home-tab-paper-backdrop {
     position: absolute;
     inset: 0;
     z-index: 0;
-    background-color: var(--app-bg);
+    background-color: transparent;
     pointer-events: none;
     transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color var(--theme-transition);
 }

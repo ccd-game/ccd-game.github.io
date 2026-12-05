@@ -1212,7 +1212,7 @@ const App: React.FC = () => {
               </div>
             </div>
           )}
-          <div className="battle-input-zone absolute bottom-0 left-0 w-full z-[80] h-[40%] overflow-hidden" style={{ backgroundColor: 'var(--app-bg)' }}>
+          <div className="battle-input-zone gf-shanshui-battle-tray absolute bottom-0 left-0 w-full z-[80] h-[40%] overflow-hidden">
             <InputPad options={shuffledOptions} usedIndices={gameState.usedIndices} eliminatedIndices={skillBuffs.eliminatedIndices} disabled={!gameState.isTurnActive || gameState.isPaused} onOptionClick={handleOptionClickAction} isEnemyAttacking={isInputErrorDimmed} showUI={showInputPadUI} isExiting={isInputPadExiting} suppressExitAnim={suppressExitAnim} theme={theme} />
             <BossSpeech message={bossSpeechMsg} bossName={currentLevel?.bossName || ""} duration={isFatalDefeat ? 99999 : 2000 * timeScale} isFatal={isFatalDefeat} theme={theme} />
           </div>
