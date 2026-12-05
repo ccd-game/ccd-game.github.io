@@ -25,8 +25,12 @@ export const CoopBossPreviewModal: React.FC<{ onClose: () => void }> = ({ onClos
 
   const simDamage = Math.round((season.schoolTotalDamage * simContributionPct) / 100);
   const dividend = useMemo(
-    () => computeBossDividend(simDamage, season.schoolTotalDamage, season.rewardPoolJiyuan),
-    [simDamage, season.schoolTotalDamage, season.rewardPoolJiyuan],
+    () =>
+      computeBossDividend(simDamage, season.schoolTotalDamage, season.rewardPoolJiyuan, undefined, {
+        bossMaxHp: season.maxHp,
+        participantsCount: season.participantsCount,
+      }),
+    [simDamage, season.schoolTotalDamage, season.rewardPoolJiyuan, season.maxHp, season.participantsCount],
   );
 
   return (
@@ -121,12 +125,18 @@ export const CoopBossPreviewModal: React.FC<{ onClose: () => void }> = ({ onClos
             <input
               type="range"
               min={1}
-              max={40}
+              max={100}
               value={simContributionPct}
               onChange={(e) => setSimContributionPct(Number(e.target.value))}
               aria-label="試算個人輸出貢獻百分比"
               className="w-full accent-[#d4af37]"
             />
+            <div className="text-[9.5px] opacity-75" style={{ color: 'var(--text-sub)' }}>
+              已套防獨吞安全鎖：單人分紅上限 25%・滿 8 人解鎖全額獎池・達 1% 血量獲保底
+              {dividend.cappedByPlayerLimit && (
+                <span className="ml-1 text-amber-400 font-bold">（已觸發 25% 封頂）</span>
+              )}
+            </div>
           </div>
           <div className="grid grid-cols-3 gap-1.5 pt-1 text-center">
             <div className="rounded-lg bg-black/20 p-1.5 border border-[#d4af37]/20">
@@ -309,18 +319,25 @@ export const GuildWarPreviewModal: React.FC<{ onClose: () => void }> = ({ onClos
             aria-label="試算己方本次挑戰分數"
             className="w-full accent-[#d4af37]"
           />
-          <div className="rounded-lg border px-2.5 py-2 text-[11px]" style={{ borderColor: 'var(--gf-card-border)' }}>
+          <div className="rounded-lg border px-2.5 py-2 text-[11px] space-y-1" style={{ borderColor: 'var(--gf-card-border)' }}>
             {simResult.outcome === 'win' ? (
-              <span className="font-bold text-emerald-400">
-                ★ 判定勝出！超越對手紀錄 → 敵方駐防歸零，且可直接【連續挑戰】下一格！
-              </span>
+              <div className="font-bold text-emerald-400">
+                ★ 判定勝出！超越對手紀錄 → 拔除該格駐防，並可【連續挑戰】下一格（連戰仍耗 1 次進攻次數）！
+              </div>
+            ) : simResult.damagePct === 0 ? (
+              <div className="text-amber-300">
+                ⚔ 未達 25% 有效傷害門檻（無效刮痧），敵方血量維持 {simResult.remainingHpPct}%。
+              </div>
             ) : (
-              <span style={{ color: 'var(--text-main)' }}>
-                ⚔ 消耗扣血：分數低於對手最優紀錄 → 按比例扣減敵方{' '}
-                <strong style={{ color: 'var(--gf-gold-bright)' }}>{simResult.damagePct}%</strong> 血量（剩餘{' '}
+              <div style={{ color: 'var(--text-main)' }}>
+                ⚔ 消耗扣血：按「己方分數 ÷ 敵方最優分」扣減{' '}
+                <strong style={{ color: 'var(--gf-gold-bright)' }}>{simResult.damagePct}%</strong> 血量（單次上限 85%，剩餘{' '}
                 <strong>{simResult.remainingHpPct}%</strong>）。
-              </span>
+              </div>
             )}
+            <div className="text-[9.5px] opacity-70" style={{ color: 'var(--text-sub)' }}>
+              規則摘要：超越最優＝拔城且可連戰（仍耗 1 次）｜未超越＝比例扣血（25% 起效、單擊上限 85%）｜空城＝佔領不可連戰
+            </div>
           </div>
         </GuofengCard>
       </div>

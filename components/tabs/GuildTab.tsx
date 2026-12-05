@@ -80,7 +80,7 @@ const MemberRow: React.FC<{ member: GuildMemberRecord }> = ({ member }) => (
     </div>
 
     <div className="shrink-0 flex flex-col items-end gap-0.5">
-      <span className="text-[8.5px] opacity-60" style={{ color: 'var(--text-sub)' }}>常用隊伍</span>
+      <span className="text-[8.5px] opacity-60" style={{ color: 'var(--text-sub)' }}>示範隊伍</span>
       <MiniPartyRow party={member.favoriteParty} />
     </div>
   </div>
@@ -93,7 +93,7 @@ const MemberRow: React.FC<{ member: GuildMemberRecord }> = ({ member }) => (
  * - 其他學校可查閱前 3 名代表玩家名稱與常用五人隊伍
  * - 內建「共鬥・公會首領戰」與「週末公會戰・七校據點戰」預覽入口
  */
-const GuildTab: React.FC<GuildTabProps> = ({ ownSchoolName, ownSchoolDomain }) => {
+const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDomain }) => {
   const [liveUsers, setLiveUsers] = useState<(UserData & { id: string })[]>([]);
   const [isGuest, setIsGuest] = useState(false);
   const [inspectSchoolId, setInspectSchoolId] = useState<string | null>(null);
@@ -166,7 +166,10 @@ const GuildTab: React.FC<GuildTabProps> = ({ ownSchoolName, ownSchoolDomain }) =
                 )}
               </div>
               <div className="text-[11px] opacity-75 mt-0.5" style={{ color: 'var(--text-sub)' }}>
-                全港校際排位第 {inspectedGuild.rank} 名・校內修煉 {inspectedGuild.memberCount} 人
+                本戰區排位第 {inspectedGuild.rank} 名（示範）・校內修煉 {inspectedGuild.memberCount} 人
+              </div>
+              <div className="text-[9.5px] opacity-70 mt-1" style={{ color: theme === 'dark' ? '#f0d484' : '#9a7218' }}>
+                ※ 預覽階段含示範名單與示範隊伍，正式公會開放後將全面改接實時校內榜。
               </div>
             </div>
             <div className="text-right shrink-0">
@@ -290,7 +293,7 @@ const GuildTab: React.FC<GuildTabProps> = ({ ownSchoolName, ownSchoolDomain }) =
 
       {/* ── 各校公會積分榜（本校可看前 50 名，他校可看前 3 名） ── */}
       <GuofengSectionHeader
-        title="全港學府積分榜"
+        title="本戰區學府榜（示範）"
         tag={`共 ${schools.length} 校`}
         className="mb-2.5 shrink-0"
       />

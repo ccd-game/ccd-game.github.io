@@ -11,6 +11,7 @@ import {
   getOwnedPartyRoster,
   loadPartyState,
   promoteToLeader,
+  ratedCombatStat,
   resetActivePreset,
   savePartyState,
   setActivePreset,
@@ -139,5 +140,9 @@ describe('partySystem（豪杰五人隊伍、四件裝備與突破系統）', ()
 
     state = resetActivePreset(state);
     expect(state.presets[0].slots).toEqual([3, 1, 2, 7, 10]);
+
+    // 共鬥／公會戰軟頂換算（0.5 裝備 / 0.5 突破 / 1.6x 基礎封頂）
+    expect(ratedCombatStat(1200, 480, 615)).toBe(1747);
+    expect(ratedCombatStat(100, 500, 500)).toBe(160);
   });
 });

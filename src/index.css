@@ -966,7 +966,8 @@
             color: #fff3d2;
             text-shadow: 0 1px 4px rgba(4, 15, 11, 0.92), 0 0 16px rgba(235, 200, 108, 0.52);
         }
-        .home-cta:active { transform: scale(.98); }
+        /* 按下亦只動文字亮度，避免整組 scale 導致三層卷軸接縫 1px 偏移 */
+        .home-cta:active .home-cta-label { opacity: 0.78; }
         .home-cta:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; border-radius: 8px; }
 
         /* 篇章列（竹簡） */

@@ -28,7 +28,6 @@ import {
   setSlotCharacter,
   swapPartySlots,
   unequipSlotForCharacter,
-  upgradeBreakthrough,
   type PartyRosterEntry,
   type PartyState,
 } from '../../src/lib/partySystem';
@@ -512,16 +511,16 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
                   <button
                     type="button"
                     data-testid="hero-breakthrough-btn"
-                    disabled={focusedBt >= MAX_BREAKTHROUGH}
-                    onClick={() => focusedCharId != null && commitState((prev) => upgradeBreakthrough(prev, focusedCharId))}
-                    className="px-2 py-0.5 rounded-full text-[9.5px] font-black border transition-all active:scale-95 disabled:opacity-45"
+                    disabled
+                    title="突破系統將於正式版開放（1–5 破消耗機緣，不影響闖關 12 秒計分）"
+                    className="px-2 py-0.5 rounded-full text-[9.5px] font-black border opacity-70 cursor-not-allowed"
                     style={{
-                      backgroundColor: focusedBt >= MAX_BREAKTHROUGH ? 'rgba(16, 185, 129, 0.25)' : 'rgba(212, 175, 55, 0.22)',
-                      borderColor: focusedBt >= MAX_BREAKTHROUGH ? '#34d399' : '#f0d484',
-                      color: focusedBt >= MAX_BREAKTHROUGH ? '#6ee7b7' : '#f7e6ba',
+                      backgroundColor: 'rgba(18, 32, 27, 0.78)',
+                      borderColor: 'rgba(212, 175, 55, 0.42)',
+                      color: '#d9ccb0',
                     }}
                   >
-                    {focusedBt >= MAX_BREAKTHROUGH ? '滿破（5/5）' : `突破 ${focusedBt}/${MAX_BREAKTHROUGH} +`}
+                    突破 {focusedBt}/{MAX_BREAKTHROUGH}（暫未開放）
                   </button>
                 </div>
               </div>

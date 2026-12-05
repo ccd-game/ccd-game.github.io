@@ -63,13 +63,16 @@ describe('主頁日／夜美術與硬鎖回歸契約（reply-004 / decision-004�
     expect(speeches).toContain('箇');
   });
 
-  it('裝備典庫四槽無稀有度倒掛（每槽最弱絕品 ≥ 該槽最強珍品 ATK／HP）', () => {
+  it('裝備典庫四槽無稀有度倒掛（每槽最弱絕品 ≥ 該槽最強珍品 ATK 與 HP）', () => {
     for (const slot of ['helm', 'armor', 'weapon', 'relic'] as const) {
       const rares = EQUIPMENT_CATALOG.filter((i) => i.slot === slot && i.rarity === 'rare');
       const epics = EQUIPMENT_CATALOG.filter((i) => i.slot === slot && i.rarity === 'epic');
       const maxRareAtk = Math.max(...rares.map((i) => i.atkBonus));
       const minEpicAtk = Math.min(...epics.map((i) => i.atkBonus));
+      const maxRareHp = Math.max(...rares.map((i) => i.hpBonus));
+      const minEpicHp = Math.min(...epics.map((i) => i.hpBonus));
       expect(minEpicAtk, `${slot} 絕品 ATK 不應低於珍品`).toBeGreaterThanOrEqual(maxRareAtk);
+      expect(minEpicHp, `${slot} 絕品 HP 不應低於珍品`).toBeGreaterThanOrEqual(maxRareHp);
     }
   });
 });

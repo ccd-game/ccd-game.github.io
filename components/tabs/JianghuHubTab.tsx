@@ -92,9 +92,9 @@ const JianghuHubTab: React.FC<JianghuHubTabProps> = ({
   const modeCards: ModeCardMeta[] = [
     {
       id: 'campaign',
-      title: '闖 關',
+      title: '闖關',
       subtitle: '十二篇章・文言地城歷練',
-      badge: `已啟 ${openLevelsCount}/${levels.length} 篇`,
+      badge: `已解鎖 ${openLevelsCount}/${levels.length}`,
       available: true,
       detailLine: '單人破陣闖關，解鎖十二篇範文考題與溫故手札',
       artWebp: `${MODES_BASE}/mode-campaign.webp`,
@@ -103,7 +103,7 @@ const JianghuHubTab: React.FC<JianghuHubTabProps> = ({
     },
     {
       id: 'coop-boss',
-      title: '共 鬥',
+      title: '共鬥',
       subtitle: '公會首領戰・全校共討',
       badge: '暫未開放',
       available: false,
@@ -114,7 +114,7 @@ const JianghuHubTab: React.FC<JianghuHubTabProps> = ({
     },
     {
       id: 'guild-war',
-      title: '公 會 戰',
+      title: '公會戰',
       subtitle: '七校總體戰・戰國據點攻防',
       badge: '暫未開放',
       available: false,
@@ -167,6 +167,18 @@ const JianghuHubTab: React.FC<JianghuHubTabProps> = ({
               />
             </picture>
 
+            {/* 暗色可讀性保護漸層（兼顧日夜高對比） */}
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  theme === 'dark'
+                    ? 'linear-gradient(90deg, rgba(6,14,11,0.58) 0%, rgba(6,14,11,0.22) 58%, rgba(6,14,11,0.08) 100%)'
+                    : 'linear-gradient(90deg, rgba(10,20,16,0.52) 0%, rgba(10,20,16,0.18) 58%, transparent 100%)',
+              }}
+              aria-hidden="true"
+            />
+
             {/* 內細金框與四隅回紋角飾 */}
             <span className="gf-card-inner-frame" aria-hidden="true" />
             <span className="gf-corner gf-corner--tl" aria-hidden="true" />
@@ -180,7 +192,7 @@ const JianghuHubTab: React.FC<JianghuHubTabProps> = ({
                 <div>
                   <div className="flex items-center gap-2">
                     <h2
-                      className="text-[24px] leading-none font-black tracking-[0.22em] drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]"
+                      className="text-[24px] leading-none font-black tracking-[0.14em] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
                       style={{ fontFamily: 'var(--font-display)', color: '#fbf2d8' }}
                     >
                       {mode.title}

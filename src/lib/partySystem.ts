@@ -15,6 +15,20 @@ export const PARTY_SIZE = 5;
 export const PRESET_COUNT = 3;
 export const MAX_BREAKTHROUGH = 5;
 export const BREAKTHROUGH_STEP_PCT = 0.08;
+/** 正式開放後 1–5 破消耗機緣階梯（對齊通關水龍頭節奏） */
+export const BREAKTHROUGH_COSTS_JIYUAN = [20, 50, 100, 200, 400] as const;
+/** 共鬥／公會戰入場數值軟頂換算係數（防滿破＋四絕品膨脹） */
+export const PVP_GEAR_FACTOR = 0.5;
+export const PVP_BREAK_FACTOR = 0.5;
+export const PVP_STAT_SOFTCAP_MULT = 1.6;
+
+export function ratedCombatStat(base: number, breakBonus: number, gearBonus: number): number {
+  const raw =
+    base +
+    Math.floor(Math.max(0, breakBonus) * PVP_BREAK_FACTOR) +
+    Math.floor(Math.max(0, gearBonus) * PVP_GEAR_FACTOR);
+  return Math.min(raw, Math.round(base * PVP_STAT_SOFTCAP_MULT));
+}
 
 export interface PartyRosterEntry {
   id: number;

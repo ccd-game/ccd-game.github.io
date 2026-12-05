@@ -168,7 +168,7 @@ export const EQUIPMENT_CATALOG: readonly EquipmentItem[] = [
     name: '青蓮酒劍',
     slot: 'weapon',
     rarity: 'epic',
-    hpBonus: 60,
+    hpBonus: 72,
     atkBonus: 34,
     flavor: '舉杯邀明月，劍氣映清輝，鋒芒最銳。',
     sourceChapter: '《月下獨酌》',
