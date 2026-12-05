@@ -145,7 +145,7 @@ const JianghuHubTab: React.FC<JianghuHubTabProps> = ({
             onClick={() => handleCardClick(mode)}
             className="gf-card gf-card--banner group relative w-full min-h-[148px] flex-1 max-h-[180px] text-left transition-transform active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37]"
           >
-            {/* 模式專屬宋韻清透底圖（日間保留宣紙青綠原色，夜間微調月夜墨翠氛圍） */}
+            {/* 模式專屬宋韻清透底圖（未解鎖卡片套用變暗遮罩以明確區分） */}
             <picture className="absolute inset-0 block w-full h-full pointer-events-none">
               <source srcSet={mode.artWebp} type="image/webp" />
               <img
@@ -153,46 +153,47 @@ const JianghuHubTab: React.FC<JianghuHubTabProps> = ({
                 alt=""
                 draggable={false}
                 className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${
-                  theme === 'dark'
-                    ? mode.available
+                  !mode.available
+                    ? 'brightness-[0.52] saturate-[0.65]'
+                    : theme === 'dark'
                       ? 'brightness-[0.68] contrast-[1.08] saturate-[0.90]'
-                      : 'brightness-[0.58] contrast-[1.06] saturate-[0.76]'
-                    : mode.available
-                      ? ''
-                      : 'saturate-[0.86] brightness-[0.96]'
+                      : ''
                 }`}
               />
             </picture>
 
-            {/* 日／夜自適應極輕左霧（日間宣紙淡霧配墨字，夜間玄墨淡霧配鎏金字，絕不以厚黑幕破壞宋畫） */}
-            <div
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                background:
-                  theme === 'dark'
-                    ? 'linear-gradient(90deg, rgba(6,15,12,0.72) 0%, rgba(6,15,12,0.28) 46%, rgba(6,15,12,0.06) 100%)'
-                    : 'linear-gradient(90deg, rgba(250,247,239,0.70) 0%, rgba(250,247,239,0.22) 38%, transparent 60%)',
-              }}
-              aria-hidden="true"
-            />
+            {/* 未解鎖卡片統一變暗遮罩（清楚區分已解鎖／未開放） */}
+            {!mode.available ? (
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background: 'linear-gradient(90deg, rgba(8,14,12,0.68) 0%, rgba(8,14,12,0.46) 55%, rgba(8,14,12,0.36) 100%)',
+                }}
+                aria-hidden="true"
+              />
+            ) : (
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    theme === 'dark'
+                      ? 'linear-gradient(90deg, rgba(6,15,12,0.72) 0%, rgba(6,15,12,0.28) 46%, rgba(6,15,12,0.06) 100%)'
+                      : 'linear-gradient(90deg, rgba(250,247,239,0.70) 0%, rgba(250,247,239,0.22) 38%, transparent 60%)',
+                }}
+                aria-hidden="true"
+              />
+            )}
 
-            {/* 內細金框與四隅回紋角飾 */}
-            <span className="gf-card-inner-frame" aria-hidden="true" />
-            <span className="gf-corner gf-corner--tl" aria-hidden="true" />
-            <span className="gf-corner gf-corner--tr" aria-hidden="true" />
-            <span className="gf-corner gf-corner--bl" aria-hidden="true" />
-            <span className="gf-corner gf-corner--br" aria-hidden="true" />
-
-            {/* 卡片內容層：極簡呈現，僅保留標題、必要狀態（已解鎖／暫未開放）與入口小鍵，完全不遮擋主畫 */}
+            {/* 卡片內容層：極簡呈現，僅保留標題與必要狀態，取消入陣／預覽字眼 */}
             <div className="relative z-[3] h-full p-4 flex flex-col justify-between">
-              <div className="flex items-center gap-2.5 flex-wrap max-w-[68%]">
+              <div className="flex items-center gap-2.5 flex-wrap max-w-[72%]">
                 <h2
                   className="text-[26px] leading-none font-black tracking-[0.16em]"
                   style={{
                     fontFamily: 'var(--font-display)',
-                    color: theme === 'dark' ? '#fbf2d8' : '#1b2620',
+                    color: !mode.available || theme === 'dark' ? '#fbf2d8' : '#1b2620',
                     textShadow:
-                      theme === 'dark'
+                      !mode.available || theme === 'dark'
                         ? '0 2px 10px rgba(0, 0, 0, 0.88)'
                         : '0 1px 10px rgba(252, 249, 240, 0.95)',
                   }}
@@ -203,26 +204,10 @@ const JianghuHubTab: React.FC<JianghuHubTabProps> = ({
                   className={`shrink-0 px-2 py-0.5 rounded-full text-[9.5px] font-black tracking-[0.12em] border backdrop-blur-sm ${
                     mode.available
                       ? 'bg-[#183329]/90 border-[#c99e3c]/80 text-[#f8ecc8]'
-                      : 'bg-[#23211d]/80 border-[#b68a28]/45 text-[#efe5cf]'
+                      : 'bg-black/65 border-white/25 text-[#e5dcc5]'
                   }`}
                 >
                   {mode.badge}
-                </span>
-              </div>
-
-              <div className="flex items-end justify-end pt-3">
-                <span
-                  className="shrink-0 inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10.5px] font-black tracking-widest border transition-transform group-hover:translate-x-0.5"
-                  style={{
-                    background: mode.available
-                      ? 'var(--gf-gold-metal)'
-                      : 'rgba(16, 26, 23, 0.82)',
-                    color: mode.available ? '#14110b' : mode.accentHex,
-                    borderColor: mode.available ? '#f7e3a1' : 'rgba(212, 175, 55, 0.45)',
-                  }}
-                >
-                  {mode.available ? '入陣' : '預覽'}
-                  <span aria-hidden="true">▸</span>
                 </span>
               </div>
             </div>

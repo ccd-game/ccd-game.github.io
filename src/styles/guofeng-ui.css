@@ -39,32 +39,29 @@
   --gf-card-frame-img: url('/resources/ui/kit/card-frame-night.webp');
 }
 
-/* ── 纖細宋韻 V2 實繪卡片框（2.1% 雙層細描金＋四隅小回紋九宮格，日／夜幾何同構） ── */
+/* ── 統一清透宋韻卡片框（日：溫潤宣紙細金｜夜：月夜墨翠細金；徹底移除易在夜態／彈窗破圖的 border-image 拉伸） ── */
 .gf-card {
   position: relative;
-  border-radius: 6px;
-  border: 2px solid transparent;
-  background-color: var(--gf-card-bg);
-  border-image-source: var(--gf-card-frame-img);
-  border-image-slice: 46 fill;
-  border-image-width: 14px;
-  border-image-outset: 0;
-  border-image-repeat: round;
-  box-shadow: var(--gf-card-shadow);
+  border-radius: 12px;
+  border: 1px solid var(--gf-card-border);
+  background: var(--gf-card-bg);
+  box-shadow: var(--gf-card-shadow), inset 0 0 0 1px var(--gf-card-inner-border);
   overflow: hidden;
 }
 
 .gf-card--elevated {
-  border-image-source: var(--gf-card-frame-img);
-  border-image-slice: 46 fill;
-  border-image-width: 16px;
-  box-shadow: var(--gf-card-shadow), 0 0 0 1px rgba(212, 175, 55, 0.24);
+  background: var(--gf-card-elevated-bg);
+  border-color: rgba(196, 158, 68, 0.58);
+  box-shadow: var(--gf-card-shadow), inset 0 0 0 1px rgba(240, 212, 132, 0.20);
+}
+.dark-mode .gf-card--elevated {
+  border-color: rgba(212, 175, 55, 0.50);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.58), inset 0 0 0 1px rgba(240, 212, 132, 0.14);
 }
 
 /* 橫幅底圖大卡（江湖三卡／廟堂三卡）：滿版清透宋韻工筆畫＋纖細雙金線，絕不以厚框遮畫 */
 .gf-card--banner {
   border: 1.5px solid rgba(196, 158, 68, 0.72);
-  border-image: none;
   border-radius: 14px;
   background-color: #f3efe4;
   box-shadow: var(--gf-card-shadow), inset 0 0 0 1px rgba(247, 230, 186, 0.28);
@@ -87,20 +84,19 @@
 }
 
 .gf-card--inset {
-  border: 1px solid var(--gf-card-border);
-  border-image: none;
-  border-radius: 12px;
+  border: 1px solid var(--gf-card-inner-border);
+  border-radius: 10px;
   background: var(--gf-card-inset-bg);
-  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.18);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
-/* 實繪九宮格金框上線後，隱藏舊版純 CSS 裝飾角線，杜絕雙框干擾 */
+/* 隱藏舊版純 CSS 裝飾角線，維持簡約雅緻 */
 .gf-card-inner-frame,
 .gf-corner {
   display: none !important;
 }
 
-/* ── 產品級實繪國風按鈕（確認／取消／玄玉／返回上頁） ── */
+/* ── 統一簡約宋韻按鈕（日／夜色調嚴格對齊各自方案；待 ticket-013 極簡實繪組件獲批後再升級） ── */
 .gf-btn {
   position: relative;
   display: inline-flex;
@@ -108,13 +104,10 @@
   justify-content: center;
   gap: 5px;
   font-weight: 900;
-  letter-spacing: 0.16em;
-  border: 0;
-  background-color: transparent;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 100% 100%;
-  transition: transform 0.15s ease, opacity 0.15s ease, filter 0.15s ease;
+  letter-spacing: 0.14em;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: transform 0.15s ease, opacity 0.15s ease, filter 0.15s ease, background-color 0.15s ease;
   cursor: pointer;
   user-select: none;
   white-space: nowrap;
@@ -127,68 +120,88 @@
   cursor: not-allowed;
 }
 
-/* 鎏金雙龍牌匾確認鈕 */
+/* 主確認鈕（日：溫潤鎏金宣玉｜夜：沉穩古銅鎏金） */
 .gf-btn--confirm {
-  background-image: var(--gf-btn-confirm-img);
-  color: #1c1205;
-  text-shadow: 0 1px 0 rgba(255, 245, 210, 0.72);
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.32));
+  background: linear-gradient(180deg, #ecd389 0%, #cfa43a 100%);
+  border-color: rgba(154, 114, 24, 0.65);
+  color: #1f1709;
+  box-shadow: 0 3px 10px rgba(154, 114, 24, 0.24), inset 0 1px 0 rgba(255, 250, 232, 0.72);
 }
-.gf-btn--confirm.gf-btn--sm { min-height: 36px; padding: 6px 26px; font-size: 11.5px; }
-.gf-btn--confirm.gf-btn--md { min-height: 44px; padding: 8px 34px; font-size: 13.5px; }
-.gf-btn--confirm.gf-btn--lg { min-height: 52px; padding: 10px 42px; font-size: 15px; }
+.dark-mode .gf-btn--confirm {
+  background: linear-gradient(180deg, #dfc067 0%, #ad8422 100%);
+  border-color: rgba(245, 222, 148, 0.55);
+  color: #140f05;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 244, 200, 0.55);
+}
+.gf-btn--confirm.gf-btn--sm { min-height: 30px; padding: 5px 14px; font-size: 11px; }
+.gf-btn--confirm.gf-btn--md { min-height: 38px; padding: 7px 22px; font-size: 13px; }
+.gf-btn--confirm.gf-btn--lg { min-height: 44px; padding: 9px 28px; font-size: 14px; }
 
-/* 玄墨翠玉牌匾次要／取消鈕 */
+/* 次要／取消／玄玉鈕（日：清雅青瓷宣玉｜夜：深墨青翠細金） */
 .gf-btn--cancel,
 .gf-btn--jade {
-  background-image: var(--gf-btn-cancel-img);
-  color: #f7e6ba;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.30));
+  background: rgba(247, 243, 234, 0.90);
+  border-color: rgba(176, 140, 58, 0.52);
+  color: #26332c;
+  box-shadow: 0 2px 6px rgba(24, 20, 12, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+.dark-mode .gf-btn--cancel,
+.dark-mode .gf-btn--jade {
+  background: rgba(18, 36, 29, 0.90);
+  border-color: rgba(212, 175, 55, 0.44);
+  color: #efe2be;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(240, 212, 132, 0.14);
 }
 .gf-btn--cancel.gf-btn--sm,
-.gf-btn--jade.gf-btn--sm { min-height: 32px; padding: 5px 18px; font-size: 11px; }
+.gf-btn--jade.gf-btn--sm { min-height: 30px; padding: 5px 13px; font-size: 11px; }
 .gf-btn--cancel.gf-btn--md,
-.gf-btn--jade.gf-btn--md { min-height: 40px; padding: 7px 26px; font-size: 13px; }
+.gf-btn--jade.gf-btn--md { min-height: 38px; padding: 7px 20px; font-size: 13px; }
 .gf-btn--cancel.gf-btn--lg,
-.gf-btn--jade.gf-btn--lg { min-height: 48px; padding: 9px 34px; font-size: 14.5px; }
+.gf-btn--jade.gf-btn--lg { min-height: 44px; padding: 9px 26px; font-size: 14px; }
 
-/* 卷耳雲紋返回上頁鈕（左端已有實繪金箭紋，右側平齊疊放文字） */
+/* 返回上頁鈕（日／夜統一簡約細金膠囊） */
 .gf-btn--back {
-  background-image: var(--gf-btn-back-img);
-  color: #f7e6ba;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.88);
-  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.32));
-  min-height: 34px;
-  padding: 5px 18px 5px 30px;
-  font-size: 12px;
-  letter-spacing: 0.14em;
+  background: rgba(247, 243, 234, 0.92);
+  border-color: rgba(176, 140, 58, 0.56);
+  color: #243029;
+  min-height: 32px;
+  padding: 5px 14px;
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  box-shadow: 0 2px 8px rgba(24, 20, 12, 0.12);
+}
+.dark-mode .gf-btn--back {
+  background: rgba(16, 32, 26, 0.92);
+  border-color: rgba(212, 175, 55, 0.48);
+  color: #f3e4bc;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
+}
+.gf-btn--back::before {
+  content: '‹';
+  font-size: 15px;
+  line-height: 1;
+  margin-right: 2px;
 }
 
 .gf-btn--danger {
-  background: linear-gradient(180deg, rgba(138, 36, 36, 0.94) 0%, rgba(92, 22, 22, 0.96) 100%);
+  background: rgba(142, 42, 42, 0.90);
   color: #fde8e8;
-  border: 1px solid rgba(248, 113, 113, 0.58);
-  border-radius: 999px;
-  padding: 7px 18px;
-  font-size: 12px;
-  box-shadow: 0 4px 12px rgba(92, 22, 22, 0.32);
+  border: 1px solid rgba(248, 113, 113, 0.52);
+  padding: 5px 14px;
+  font-size: 11px;
+  box-shadow: 0 2px 8px rgba(92, 22, 22, 0.24);
 }
 
-/* 彈窗頂部實繪翠玉蓮花卷軸橫樑 */
+/* 彈窗頂部簡約日／夜統一標題帶（取代厚重破圖橫樑） */
 .gf-modal-banner {
   position: relative;
-  width: calc(100% + 16px);
-  margin: -10px -8px 4px;
-  min-height: 52px;
+  width: 100%;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-image: url('/resources/ui/kit/modal-header-ornament.webp');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  background-position: center;
-  padding: 8px 46px;
+  border-bottom: 1px solid var(--gf-card-inner-border);
+  padding: 8px 38px;
 }
 
 /* ── 清單 D 實繪升級元件：圖鑒內頁技能卡＋隊／主八角印章＋十二篇章竹簡條 ── */

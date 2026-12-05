@@ -417,7 +417,7 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
               aria-hidden="true"
             />
 
-            <div className="relative z-[3] h-full p-4 flex flex-col justify-between">
+            <div className="relative z-[3] h-full p-4 flex flex-col justify-start">
               <h2
                 className="text-[26px] leading-none font-black tracking-[0.18em]"
                 style={{
@@ -431,19 +431,6 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
               >
                 {card.title}
               </h2>
-
-              <div className="flex items-end justify-end pt-3">
-                <span
-                  className="shrink-0 inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10.5px] font-black tracking-widest border transition-transform group-hover:translate-x-0.5"
-                  style={{
-                    background: 'var(--gf-gold-metal)',
-                    color: '#14110b',
-                    borderColor: '#f7e3a1',
-                  }}
-                >
-                  查閱 <span aria-hidden="true">▸</span>
-                </span>
-              </div>
             </div>
           </button>
         ))}

@@ -406,7 +406,7 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
         className="mb-3 shrink-0"
         data-testid="party-hero-preview-stage"
       >
-        <div className="relative min-h-[258px] flex flex-col justify-between overflow-hidden">
+        <div className="relative min-h-[296px] flex flex-col justify-between overflow-hidden">
           {/* 移入自江湖預覽欄之日／夜全頁山水背景＋角色專屬場景疊層 */}
           <img
             src={isDark ? HOME_SHANSHUI_NIGHT : HOME_SHANSHUI}
@@ -423,61 +423,63 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
               style={focusedEntry.bgPos ? { objectPosition: focusedEntry.bgPos } : undefined}
             />
           )}
+
+          {/* 中央大型呼吸立繪層（參照上一版預覽頁：貼底置中大比例立繪，不被小框壓縮） */}
+          <div className="absolute inset-x-0 bottom-[52px] top-1 z-[8] flex items-end justify-center pointer-events-none overflow-hidden">
+            {focusedEntry ? (
+              focusedEntry.avatar ? (
+                <img
+                  src={focusedEntry.avatar}
+                  alt={focusedEntry.name}
+                  draggable={false}
+                  className="h-[236px] max-w-[82%] w-auto object-contain object-bottom drop-shadow-[0_14px_24px_rgba(0,0,0,0.72)] animate-[heroBreath_4.2s_ease-in-out_infinite]"
+                />
+              ) : (
+                <div className="mb-10 w-28 h-28 rounded-full border-2 border-[#d4af37]/65 bg-[#12261f]/85 flex flex-col items-center justify-center shadow-[0_0_24px_rgba(212,175,55,0.3)]">
+                  <span
+                    className="text-[42px] font-black text-[#f5e3ad] leading-none"
+                    style={{ fontFamily: 'var(--font-display)' }}
+                  >
+                    {focusedEntry.name.slice(0, 1)}
+                  </span>
+                  <span className="text-[9.5px] text-[#e5dcc5]/85 mt-1">{focusedEntry.tags[0] ?? '名士'}</span>
+                </div>
+              )
+            ) : (
+              <div className="mb-16 text-xs text-[#e5dcc5]/75 text-center px-4">點擊下方隊伍格配置豪杰</div>
+            )}
+          </div>
+
           <div
-            className="absolute inset-0 pointer-events-none"
+            className="absolute inset-0 z-[9] pointer-events-none"
             style={{
               background: isDark
-                ? 'linear-gradient(180deg, rgba(8,18,15,0.34) 0%, rgba(8,18,15,0.16) 44%, rgba(8,18,15,0.92) 100%)'
-                : 'linear-gradient(180deg, rgba(246,242,232,0.22) 0%, rgba(16,28,24,0.12) 48%, rgba(12,24,20,0.88) 100%)',
+                ? 'linear-gradient(180deg, rgba(8,18,15,0.22) 0%, rgba(8,18,15,0.06) 52%, rgba(8,18,15,0.92) 100%)'
+                : 'linear-gradient(180deg, rgba(246,242,232,0.14) 0%, rgba(16,28,24,0.04) 55%, rgba(12,24,20,0.88) 100%)',
             }}
             aria-hidden="true"
           />
 
-          {/* 預覽主體：左（帽／衣）＋ 中央大型呼吸立繪與左右切將箭頭 ＋ 右（武／寶） */}
-          <div className="relative z-10 px-2.5 pt-3 pb-1 flex items-center justify-between gap-1.5">
+          {/* 預覽主體控制層：左（帽／衣）＋ 左右切將箭頭 ＋ 右（武／寶） */}
+          <div className="relative z-10 px-2.5 pt-3 pb-2 flex-1 flex items-center justify-between gap-1.5">
             <div className="flex flex-col gap-2 z-20">
               {LEFT_EQUIP_SLOTS.map(renderEquipPill)}
             </div>
 
-            {/* 中央立繪聚焦區（含原江湖預覽左右切將箭頭） */}
-            <div className="flex-1 flex items-center justify-center min-h-[168px] relative">
+            <div className="flex-1 flex items-center justify-between px-0.5 pointer-events-none">
               <button
                 type="button"
                 aria-label="上一位隊員"
                 onClick={() => setFocusedSlot((s) => (s + PARTY_SIZE - 1) % PARTY_SIZE)}
-                className="home-arrow home-focus absolute left-0 top-1/2 -translate-y-1/2 z-20 !w-7 !h-7"
+                className="home-arrow home-focus pointer-events-auto !w-7 !h-7"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
               </button>
-
-              {focusedEntry ? (
-                focusedEntry.avatar ? (
-                  <img
-                    src={focusedEntry.avatar}
-                    alt={focusedEntry.name}
-                    draggable={false}
-                    className="h-[166px] w-auto object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.78)] animate-[heroBreath_4.2s_ease-in-out_infinite] pointer-events-none"
-                  />
-                ) : (
-                  <div className="w-28 h-28 rounded-full border-2 border-[#d4af37]/65 bg-[#12261f]/85 flex flex-col items-center justify-center shadow-[0_0_24px_rgba(212,175,55,0.3)]">
-                    <span
-                      className="text-[42px] font-black text-[#f5e3ad] leading-none"
-                      style={{ fontFamily: 'var(--font-display)' }}
-                    >
-                      {focusedEntry.name.slice(0, 1)}
-                    </span>
-                    <span className="text-[9.5px] text-[#e5dcc5]/85 mt-1">{focusedEntry.tags[0] ?? '名士'}</span>
-                  </div>
-                )
-              ) : (
-                <div className="text-xs text-[#e5dcc5]/75 text-center px-4">點擊下方隊伍格配置豪杰</div>
-              )}
-
               <button
                 type="button"
                 aria-label="下一位隊員"
                 onClick={() => setFocusedSlot((s) => (s + 1) % PARTY_SIZE)}
-                className="home-arrow home-focus absolute right-0 top-1/2 -translate-y-1/2 z-20 !w-7 !h-7"
+                className="home-arrow home-focus pointer-events-auto !w-7 !h-7"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
               </button>

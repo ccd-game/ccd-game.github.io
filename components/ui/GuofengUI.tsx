@@ -123,15 +123,18 @@ export const GuofengModalShell: React.FC<{
       >
         <div className="relative z-[4] px-2 pt-1 pb-2 flex flex-col items-center">
           <div className="gf-modal-banner">
-            <h3 className="text-[15px] font-black tracking-[0.16em] text-[#fbf2d8] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] truncate">
+            <h3
+              className="text-[15px] font-black tracking-[0.16em] truncate"
+              style={{ color: 'var(--text-main)', fontFamily: 'var(--font-display)' }}
+            >
               {title}
             </h3>
             <button
               type="button"
               onClick={onClose}
               aria-label="關閉"
-              className="absolute right-7 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full border flex items-center justify-center text-[11px] font-bold active:scale-90 bg-black/45"
-              style={{ borderColor: 'rgba(240,212,132,0.55)', color: '#f7e6ba' }}
+              className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full border flex items-center justify-center text-[11px] font-bold active:scale-90"
+              style={{ borderColor: 'var(--gf-card-border)', color: 'var(--text-sub)', backgroundColor: 'var(--gf-back-bg)' }}
             >
               ✕
             </button>
