@@ -167,16 +167,13 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBac
               }
             }}
             className={`
-              aspect-[3/4.6] relative rounded-lg transition-all duration-700 overflow-hidden home-focus
+              gf-card aspect-[3/4.6] relative transition-all duration-700 home-focus
               ${char.unlocked 
                 ? 'shadow-[0_15px_35px_rgba(0,0,0,0.2)] active:scale-[0.98] cursor-pointer' 
                 : 'grayscale-[0.8] opacity-100 shadow-sm'} 
             `}
             style={{ 
-              backgroundColor: 'var(--gf-card-bg)', 
               '--card-bg': 'var(--gf-card-bg)',
-              border: '1px solid var(--gf-card-border)',
-              boxShadow: 'var(--gf-card-shadow), inset 0 0 0 1px var(--gf-card-inner-border)',
             } as React.CSSProperties}
           >
             {char.unlocked && char.bgImg && char.hasArt && (
@@ -195,11 +192,6 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBac
                 />
               </div>
             )}
-            {/* 統一採用全站日／夜細金內線，與其餘分頁卡片色調完全一致 */}
-            <div
-              className="absolute inset-[6px] pointer-events-none rounded-sm z-10 border"
-              style={{ borderColor: 'var(--gf-card-inner-border)' }}
-            />
 
             <div 
               className={`absolute top-1 left-1 z-30 flex items-center justify-center transition-opacity duration-500`}

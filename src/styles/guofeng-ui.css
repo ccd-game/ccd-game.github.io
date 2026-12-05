@@ -39,27 +39,42 @@
   --gf-card-frame-img: url('/resources/ui/kit/card-frame-night.webp');
 }
 
-/* ── 統一清透宋韻卡片框（日：溫潤宣紙細金｜夜：月夜墨翠細金；徹底移除易在夜態／彈窗破圖的 border-image 拉伸） ── */
+/* ── 統一清透宋韻雙層金線卡片框（全站江湖／廟堂／行陣／豪杰／通習均採外金框＋內縮 4px 細金內框） ── */
 .gf-card {
   position: relative;
-  border-radius: 12px;
-  border: 1px solid var(--gf-card-border);
+  border-radius: 14px;
+  border: 1.5px solid rgba(196, 158, 68, 0.68);
   background: var(--gf-card-bg);
-  box-shadow: var(--gf-card-shadow), inset 0 0 0 1px var(--gf-card-inner-border);
+  box-shadow: var(--gf-card-shadow), inset 0 0 0 1px rgba(247, 230, 186, 0.18);
   overflow: hidden;
+}
+.dark-mode .gf-card {
+  border-color: rgba(212, 175, 55, 0.52);
+}
+.gf-card::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: 10px;
+  border: 1px solid rgba(196, 158, 68, 0.32);
+}
+.dark-mode .gf-card::after {
+  border-color: rgba(240, 212, 132, 0.22);
 }
 
 .gf-card--elevated {
   background: var(--gf-card-elevated-bg);
-  border-color: rgba(196, 158, 68, 0.58);
-  box-shadow: var(--gf-card-shadow), inset 0 0 0 1px rgba(240, 212, 132, 0.20);
+  border-color: rgba(196, 158, 68, 0.72);
+  box-shadow: var(--gf-card-shadow), inset 0 0 0 1px rgba(240, 212, 132, 0.22);
 }
 .dark-mode .gf-card--elevated {
-  border-color: rgba(212, 175, 55, 0.50);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.58), inset 0 0 0 1px rgba(240, 212, 132, 0.14);
+  border-color: rgba(212, 175, 55, 0.56);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.58), inset 0 0 0 1px rgba(240, 212, 132, 0.16);
 }
 
-/* 橫幅底圖大卡（江湖三卡／廟堂三卡）：滿版清透宋韻工筆畫＋纖細雙金線，絕不以厚框遮畫 */
+/* 橫幅底圖大卡（江湖三卡／廟堂三卡）：滿版清透宋韻工筆畫＋同款雙層細金線 */
 .gf-card--banner {
   border: 1.5px solid rgba(196, 158, 68, 0.72);
   border-radius: 14px;
@@ -70,24 +85,15 @@
   border-color: rgba(212, 175, 55, 0.56);
   background-color: #0b1814;
 }
-.gf-card--banner::after {
-  content: '';
-  position: absolute;
-  inset: 4px;
-  z-index: 4;
-  pointer-events: none;
-  border-radius: 10px;
-  border: 1px solid rgba(196, 158, 68, 0.34);
-}
-.dark-mode .gf-card--banner::after {
-  border-color: rgba(240, 212, 132, 0.22);
-}
 
 .gf-card--inset {
   border: 1px solid var(--gf-card-inner-border);
   border-radius: 10px;
   background: var(--gf-card-inset-bg);
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+.gf-card--inset::after {
+  display: none;
 }
 
 /* 隱藏舊版純 CSS 裝飾角線，維持簡約雅緻 */

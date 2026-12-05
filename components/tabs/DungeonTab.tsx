@@ -3,7 +3,7 @@ import { LevelConfig } from '../../types';
 import { anchorStyle } from '../home/heroUtils';
 
 const IconLock = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
     <rect width="14" height="10" x="5" y="11" rx="2" />
     <path d="M8 11V7a4 4 0 0 1 8 0v4" />
   </svg>
@@ -23,10 +23,9 @@ interface DungeonTabProps {
 }
 
 /**
- * 江湖區・十二篇章（清爽無抽屜雙欄卷軸卡片）：
- * - 上半區完整展現關卡底景與去背關主，零文字疊壓；
- * - 下半區獨立宣紙／墨翠書籤底帶，單行清晰顯示篇名與作者，高對比零模糊；
- * - 未解鎖篇章統一覆蓋變暗遮罩與鎖章。
+ * 江湖區・十二篇章（全幅雙欄卷軸卡片）：
+ * - 保留滿版背景與右側去背關主立繪，強化左側文字區可讀性保護；
+ * - 篇名固定單行顯示，「第X篇」標記，未解鎖統一變暗遮罩。
  */
 const DungeonTab: React.FC<DungeonTabProps> = ({ levels, onSelect, theme, onDrawerOpenChange }) => {
   const featured = levels.filter((l) => !l.locked);
@@ -64,7 +63,7 @@ const DungeonTab: React.FC<DungeonTabProps> = ({ levels, onSelect, theme, onDraw
               data-testid={`campaign-chapter-${level.id}`}
               aria-label={`${label} ${level.title} ${level.subTitle}${open ? '' : '（未開放）'}`}
               onClick={() => open && pick(level)}
-              className={`gf-card group relative h-[132px] flex flex-col text-left transition-transform ${
+              className={`gf-card group relative h-[126px] text-left transition-transform ${
                 open ? 'cursor-pointer active:scale-[0.97]' : 'cursor-not-allowed'
               }`}
               style={{
@@ -72,89 +71,91 @@ const DungeonTab: React.FC<DungeonTabProps> = ({ levels, onSelect, theme, onDraw
                 boxShadow: open && isActive ? '0 6px 18px rgba(212, 175, 55, 0.25)' : undefined,
               }}
             >
-              {/* 上半畫幅區：純淨展現底景與去背人物，無文字重疊 */}
-              <div className="relative flex-1 w-full overflow-hidden">
-                {level.bgImg && (
+              {/* 篇章背景圖 */}
+              {level.bgImg && (
+                <img
+                  src={level.bgImg}
+                  alt=""
+                  draggable={false}
+                  className={`absolute inset-0 w-full h-full object-cover transition-transform duration-500 ${
+                    open ? 'group-hover:scale-[1.04] opacity-78' : 'opacity-45 grayscale-[0.55] brightness-[0.45]'
+                  }`}
+                />
+              )}
+
+              {/* 關主去背主體層（右側自然置放） */}
+              {level.bossImg && (
+                <div className="absolute inset-0 overflow-hidden pointer-events-none">
                   <img
-                    src={level.bgImg}
+                    src={level.bossImg}
                     alt=""
                     draggable={false}
-                    className={`absolute inset-0 w-full h-full object-cover transition-transform duration-500 ${
-                      open ? 'group-hover:scale-[1.04]' : 'grayscale-[0.6] brightness-[0.42]'
-                    }`}
+                    style={anchorStyle(level.bossImg, { faceH: 0.28, eyeY: 0.42, faceX: 0.31 })}
+                    className={open ? 'drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]' : 'opacity-45 grayscale brightness-[0.42]'}
                   />
-                )}
+                </div>
+              )}
 
-                {level.bossImg && (
-                  <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                    <img
-                      src={level.bossImg}
-                      alt=""
-                      draggable={false}
-                      style={anchorStyle(level.bossImg, { faceH: 0.34, eyeY: 0.44, faceX: 0.22 })}
-                      className={open ? 'drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]' : 'opacity-45 grayscale brightness-[0.42]'}
-                    />
-                  </div>
-                )}
+              {/* 強化左側＋底部文字可讀性漸層（未解鎖套用統一變暗遮罩；已解鎖保持右側主體清晰） */}
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background: !open
+                    ? 'linear-gradient(135deg, rgba(10,14,12,0.74) 0%, rgba(10,14,12,0.60) 100%)'
+                    : isDark
+                      ? 'linear-gradient(180deg, rgba(8,18,15,0.22) 0%, rgba(8,18,15,0.48) 54%, rgba(6,15,12,0.90) 100%)'
+                      : 'linear-gradient(180deg, rgba(248,244,235,0.16) 0%, rgba(248,244,235,0.52) 54%, rgba(248,244,235,0.92) 100%)',
+                }}
+                aria-hidden="true"
+              />
 
-                {/* 未解鎖統一暗幕 */}
-                {!open && (
-                  <div className="absolute inset-0 bg-black/52 pointer-events-none" aria-hidden="true" />
-                )}
-
-                {/* 左上角「第X篇」小章 ＋ 未解鎖鎖頭 */}
-                <div className="relative z-[3] p-2 flex items-center justify-between gap-1">
+              {/* 文字與狀態層 */}
+              <div className="relative z-[3] h-full p-2.5 flex flex-col justify-between">
+                <div className="flex items-center justify-between gap-1">
                   <span
-                    className="text-[9px] font-black tracking-[0.14em] px-1.5 py-0.5 rounded border"
+                    className="text-[9.5px] font-black tracking-[0.14em] px-1.5 py-0.5 rounded border"
                     style={{
                       backgroundColor: !open
-                        ? 'rgba(0, 0, 0, 0.56)'
+                        ? 'rgba(0, 0, 0, 0.52)'
                         : isDark
-                          ? 'rgba(13, 27, 22, 0.88)'
-                          : 'rgba(250, 247, 239, 0.90)',
-                      borderColor: open ? 'rgba(196, 158, 68, 0.58)' : 'rgba(255, 255, 255, 0.22)',
+                          ? 'rgba(14, 29, 23, 0.88)'
+                          : 'rgba(255, 252, 245, 0.90)',
+                      borderColor: open ? 'rgba(196, 158, 68, 0.62)' : 'rgba(255, 255, 255, 0.2)',
                       color: open ? 'var(--gf-gold-bright)' : 'rgba(230, 222, 205, 0.72)',
                     }}
                   >
                     {label}
                   </span>
                   {!open && (
-                    <span className="text-[#e6dec8]/75" aria-hidden="true">
+                    <span className="text-[#e6dec8]/72" aria-hidden="true">
                       <IconLock />
                     </span>
                   )}
                 </div>
-              </div>
 
-              {/* 底部獨立高對比標題條：單行篇名 ＋ 作者，徹底解決文字疊圖不清 */}
-              <div
-                className="relative z-[4] shrink-0 px-2.5 py-1.5 border-t"
-                style={{
-                  backgroundColor: !open
-                    ? 'rgba(18, 20, 19, 0.92)'
-                    : isDark
-                      ? 'rgba(12, 25, 20, 0.96)'
-                      : 'rgba(249, 246, 238, 0.96)',
-                  borderColor: open ? 'var(--gf-card-inner-border)' : 'rgba(255, 255, 255, 0.08)',
-                }}
-              >
-                <div
-                  className="text-[12.5px] leading-tight font-black tracking-[0.02em] whitespace-nowrap truncate"
-                  style={{
-                    fontFamily: 'var(--font-display)',
-                    color: !open ? 'rgba(225, 218, 204, 0.65)' : 'var(--text-main)',
-                  }}
-                  title={title}
-                >
-                  {title}
-                </div>
-                <div
-                  className="text-[9.5px] font-bold leading-tight mt-0.5 whitespace-nowrap truncate"
-                  style={{
-                    color: !open ? 'rgba(200, 194, 180, 0.45)' : 'var(--text-sub)',
-                  }}
-                >
-                  {author}
+                <div className="w-full pr-1">
+                  <div
+                    className="text-[13.5px] leading-tight font-black tracking-[0.02em] whitespace-nowrap truncate"
+                    style={{
+                      fontFamily: 'var(--font-display)',
+                      color: !open ? 'rgba(235, 228, 212, 0.72)' : isDark ? '#fbf2d8' : '#16201b',
+                      textShadow: !open || isDark
+                        ? '0 1px 4px rgba(0,0,0,0.95), 0 0 8px rgba(0,0,0,0.65)'
+                        : '0 1px 3px rgba(255,252,244,0.98), 0 0 8px rgba(255,252,244,0.85)',
+                    }}
+                    title={title}
+                  >
+                    {title}
+                  </div>
+                  <div
+                    className="text-[10px] font-bold mt-0.5 whitespace-nowrap truncate"
+                    style={{
+                      color: !open ? 'rgba(215, 208, 192, 0.56)' : isDark ? 'rgba(240, 230, 204, 0.86)' : 'rgba(32, 44, 38, 0.86)',
+                      textShadow: !open || isDark ? '0 1px 3px rgba(0,0,0,0.85)' : '0 1px 2px rgba(255,252,244,0.9)',
+                    }}
+                  >
+                    {author}
+                  </div>
                 </div>
               </div>
             </button>
