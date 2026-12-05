@@ -25,14 +25,18 @@ export function collectHomeTabArt(levels: LevelConfig[]): string[] {
   const av = `${base}resources/avatar`;
   const bg = `${base}resources/background`;
   const out = new Set<string>([
-    // 頂欄 HUD 與底欄導覽殼／五鍵雙態圖示
-    `${chrome}/hud-vnext-orb-arc.webp`,
-    `${chrome}/hud-vnext-exp-trough-fill.webp`,
-    `${chrome}/hud-vnext-exp-trough-alpha.png`,
-    `${chrome}/hud-vnext-sta-short.webp`,
-    `${chrome}/hud-vnext-coin-short.webp`,
+    // 頂欄方案三（日／夜雙版）HUD 與底欄導覽殼／1920px 無縫金環／五鍵雙態圖示
+    `${chrome}/hud-s3-orb-day.webp`,
+    `${chrome}/hud-s3-orb-night.webp`,
+    `${chrome}/hud-s3-exp-fill-day.webp`,
+    `${chrome}/hud-s3-exp-fill-night.webp`,
+    `${chrome}/hud-s3-exp-alpha.png`,
+    `${chrome}/hud-s3-sta-day.webp`,
+    `${chrome}/hud-s3-sta-night.webp`,
+    `${chrome}/hud-s3-coin-day.webp`,
+    `${chrome}/hud-s3-coin-night.webp`,
     `${chrome}/bottom-bar-shell.webp`,
-    `${chrome}/nav-gold-frame.webp`,
+    `${chrome}/nav-gold-frame-1920.webp`,
     `${nav}/codex.png`, `${nav}/codex-active.png`,
     `${nav}/rank.png`, `${nav}/rank-active.png`,
     `${nav}/dungeon.png`, `${nav}/dungeon-active.png`,

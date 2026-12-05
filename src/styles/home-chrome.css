@@ -259,20 +259,23 @@ html.is-standalone .home-chrome-shell-segs {
   overflow: visible;
   will-change: transform;
 }
-/* 選中金框：nav-gold-ring-r1 縮細（orbOD≈88.9≈shell×1.17）；金線頂緣鎖殼頂；禁頂緣下沉
-   錨在 keys-layer 內（keys top:0／h:76）；standalone 時 keys 改 bottom:0 仍相對殼頂。 */
+/* 選中金框：1920×383 無縫延展軌道（寬 1022px；orbOD 鎖定 88.9px；左右最外側不露斷頭） */
 .home-nav-gold-frame {
   position: absolute;
-  /* asset 1264×383；相對 r5 W754→673（0.893×）；金線資產 y≈59 → top -31（頂緣 Y 不變） */
-  width: 673px;
+  width: 1022px;
   height: auto;
-  aspect-ratio: 1264 / 383;
+  aspect-ratio: 1920 / 383;
   top: -31px; /* 橫金線頂緣對齊底欄殼頂（隨寬等比，禁因縮放下沉） */
   z-index: 1;
   pointer-events: none;
   overflow: visible;
   /* 頂錨：縮小只往下收；等價 transform-origin: top center */
   transform-origin: top center;
+}
+/* 暗黑模式暫套深翠調色，待全新次世代黑夜底欄定稿後直換獨立圖檔 */
+.dark-mode .home-chrome-shell--bottom img,
+.dark-mode .home-nav-gold-frame img {
+  filter: brightness(0.78) contrast(1.08) saturate(0.92);
 }
 .home-nav-gold-frame picture,
 .home-nav-gold-frame img {
@@ -365,10 +368,10 @@ html.is-standalone .home-chrome-shell-segs {
   position: absolute;
   left: 53.8px;
   top: 59.5px;
-  width: 78px;
+  width: 80px;
   height: auto;
-  aspect-ratio: 690 / 634;
-  transform: translate(-50%, -42%);
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -46%);
   margin: 0;
   z-index: 3;
   overflow: visible;
@@ -377,7 +380,7 @@ html.is-standalone .home-chrome-shell-segs {
   position: relative;
   width: 100%;
   height: 100%;
-  aspect-ratio: 690 / 634;
+  aspect-ratio: 1 / 1;
 }
 .home-hud-vnext-orb-img,
 .home-hud-vnext-arc-fill {
@@ -520,32 +523,35 @@ html.is-standalone .home-chrome-shell-segs {
 .home-hud-vnext-orb-text {
   position: absolute;
   left: 50%;
-  top: 40%;
-  /* 等級／1 下移 5px；珠圖／弧／fill 不動 */
-  transform: translate(-50%, calc(-50% + 5px));
+  top: 47.5%;
+  /* 方案三翡翠玉牌圓心置中 */
+  transform: translate(-50%, -50%);
   z-index: 4;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  color: #2a2418;
+  color: #f9eed2;
+  text-shadow: 0 1px 2.5px rgba(6, 22, 16, 0.78);
   width: 58%;
   pointer-events: none;
   font-family: var(--hud-vnext-font) !important;
 }
 .home-hud-vnext-lv-label {
-  font-size: 7px;
+  font-size: 7.5px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.8px;
-  opacity: 0.92;
+  color: #ead39c;
+  opacity: 0.96;
 }
 .home-hud-vnext-lv-num {
   font-weight: 900;
-  font-size: 16px;
+  font-size: 16.5px;
   line-height: 1.05;
-  margin-top: 0;
+  margin-top: 1px;
+  color: #fff6dc;
 }
 /* EXP：textPath 在弧槽外緣之下 */
 .home-hud-vnext-exp-svg {
@@ -563,11 +569,15 @@ html.is-standalone .home-chrome-shell-segs {
   font-size: 8.5px; /* exp-name-tighten-r3 */
   font-weight: 700;
   letter-spacing: 0.4px;
-  fill: #3a3228;
+  fill: #2f3b34;
   font-family: var(--hud-vnext-font) !important;
   filter: drop-shadow(0 0 1.5px rgba(255,255,255,0.95));
-  /* r4：8.5px 維持；間隙≈0.3–0.5；試 -6.85→0.79／-7.2→0.54／-7.35→0.43(但50%觸邊)，定 -7.25；path/dy／名／校／匣／zone 不動 */
-  transform: translateY(-7.25px);
+  /* 方案三 690×690 弧槽底緣緊貼微調 */
+  transform: translateY(-4.5px);
+}
+.dark-mode .home-hud-vnext-exp-text {
+  fill: #ecd79d;
+  filter: drop-shadow(0 1px 2px rgba(6, 14, 11, 0.92));
 }
 
 .home-hud-vnext-mid {
@@ -671,11 +681,29 @@ html.is-standalone .home-chrome-shell-segs {
   font-variant-numeric: normal;
   /* nums-tracking-r1：全形數字收緊；對準 approved-r2/02 trough；禁改匣尺寸 */
   letter-spacing: 0; /* nums-halfwidth-qijic-r1 A：半形 100/100；＠zone-lock 實測 pad≥2、／Δx≈-0.18 */
-  color: #2a2418;
+  color: #1f2b25;
   text-align: right; /* meter-num-right-align-r1：匣內數字右齊（取代 center＋hright tx） */
   line-height: 1;
   pointer-events: none;
   white-space: nowrap;
   font-family: var(--hud-vnext-font) !important;
+}
+/* 方案三暗黑模式（玄翠夜月鎏金）：溫潤鎏金／象牙文字 */
+.dark-mode .home-hud-vnext-name {
+  color: #f4ebd4;
+  text-shadow: 0 1px 4px rgba(6, 15, 12, 0.92);
+}
+.dark-mode .home-hud-vnext-school {
+  color: #d3c9b2;
+  opacity: 0.92;
+  text-shadow: 0 1px 3px rgba(6, 15, 12, 0.88);
+}
+.dark-mode .home-hud-vnext-row-label {
+  color: #e6d19a;
+  text-shadow: 0 1px 3px rgba(6, 15, 12, 0.92);
+}
+.dark-mode .home-hud-vnext-box-val {
+  color: #f5e5ba;
+  text-shadow: 0 1px 2px rgba(6, 15, 12, 0.82);
 }
 /* meter-num-right-align-r1：刪 sta-coin-hright-r2 的 translate(X,-50%) 硬推（字寬不穩） */

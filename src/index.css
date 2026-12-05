@@ -46,22 +46,23 @@
             }
         }
 
+        /* 方案一暗黑模式：玄漆翠墨描金 × 月夜山水 */
         .dark-mode {
-            --app-bg: #0f0f0f; 
-            --panel-bg: rgba(24, 24, 24, 0.9);
-            --panel-border: rgba(184, 134, 11, 0.2);
-            --text-main: #e0e0e0;
-            --text-sub: #999999;
-            --gold-accent: #b8860b;
-            --hud-bg: rgba(15, 15, 15, 0.85);
-            --hud-border: rgba(184, 134, 11, 0.15);
-            --divider-color: #b8860b;
-            --input-btn-bg: #1e1e1e;
-            --input-btn-text: #e0e0e0;
-            --input-btn-border: #333333;
-            --slot-bg: rgba(255, 255, 255, 0.03);
-            --reflection-tint: rgba(255, 255, 255, 0.05);
-            --header-bg: rgba(0, 0, 0, 0.4);
+            --app-bg: #0e1513;
+            --panel-bg: rgba(20, 31, 27, 0.90);
+            --panel-border: rgba(212, 175, 55, 0.28);
+            --text-main: #ede6d6;
+            --text-sub: #a6b2aa;
+            --gold-accent: #d4af37;
+            --hud-bg: rgba(14, 21, 19, 0.86);
+            --hud-border: rgba(212, 175, 55, 0.22);
+            --divider-color: #d4af37;
+            --input-btn-bg: #17231f;
+            --input-btn-text: #ede6d6;
+            --input-btn-border: rgba(212, 175, 55, 0.24);
+            --slot-bg: rgba(212, 175, 55, 0.05);
+            --reflection-tint: rgba(235, 224, 195, 0.07);
+            --header-bg: rgba(14, 21, 19, 0.5);
         }
 
         /* Reset 置於 base layer：Tailwind v4 utilities 在 @layer utilities，
@@ -467,15 +468,15 @@
             --vt-ls: 0.12; /* 直書篇名字距（em，無單位） */
         }
         .dark-mode {
-            --home-surface: var(--ink);
-            --home-text: var(--paper);
-            --home-muted: #a39a88;
+            --home-surface: #0e1513;
+            --home-text: #ede6d6;
+            --home-muted: #9ca9a0;
             --home-accent: var(--gilt);
-            --home-line: rgba(212, 175, 55, 0.3);
-            --home-slip: #14110e;
-            --home-slip-open: var(--smoke);
-            --home-bar: rgba(13, 11, 9, 0.94);
-            --home-track: rgba(237, 228, 208, 0.1);
+            --home-line: rgba(212, 175, 55, 0.34);
+            --home-slip: #141f1b;
+            --home-slip-open: #1b2a24;
+            --home-bar: rgba(14, 21, 19, 0.94);
+            --home-track: rgba(237, 228, 208, 0.12);
         }
         .home-surface { background-color: var(--home-surface); color: var(--home-text); }
         /* home-xuan-r11-tryfit：主頁殼已鋪宣紙全頁圖，子面改透以免再蓋死白底 */
@@ -583,26 +584,25 @@
             padding: 0; margin: 0; color: var(--home-muted); transition: color .25s; border-radius: 10px;
         }
         .home-nav-btn.is-active { color: var(--home-accent); }
-        /* r9: 圖示＋標籤共槽，水平完全置中於按鈕／金圓軸（地城 slot cx=195） */
+        /* r9 + 選中居中放大：圖示＋標籤共槽，對齊選中玉環中心並平滑放大 1.14× */
         .home-nav-slot {
             position: relative; z-index: 2;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             width: 100%; max-width: 72px; margin-inline: auto;
-            /* icon+label 水平中心 ≡ 按鈕軸 ≡ orb cx（地城 195）；Y 由 is-active 分支調 */
-            transform: translateY(0);
+            transform: translateY(-2px) scale(1);
+            transform-origin: center center;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .home-nav-btn.is-active .home-nav-slot {
-            /* hotfix2-min: 金圓定稿原大；僅上移／字級置中 icon+「地城」 */
-            transform: translateY(-2px);
+            transform: translateY(-5.5px) scale(1.14);
             gap: 0;
         }
         .home-nav-btn.is-active .home-nav-label {
             margin-top: 0;
-            font-size: 12px; /* 美人篆 Regular 維持 */
+            font-size: 12px; /* 美人篆 Regular 維持，由外層 slot 等比縮放 */
         }
-        /* 非選中槽略下，標貼殼頂金線下；選中靠上進 orb */
         .home-nav-btn:not(.is-active) .home-nav-slot {
-            transform: translateY(2px);
+            transform: translateY(-1px) scale(1);
         }
         .home-nav-icon {
             display: flex; align-items: center; justify-content: center;
@@ -667,6 +667,10 @@
             pointer-events: none;
             user-select: none;
             -webkit-user-drag: none;
+        }
+        .dark-mode .home-shanshui img {
+            /* 方案一：月夜山水濾鏡，保留遠山墨韻並轉為玄翠月夜調性 */
+            filter: invert(0.92) hue-rotate(155deg) brightness(0.46) contrast(1.15) saturate(0.85);
         }
         /* 舊山景瓦片／水墨遮罩：真隱藏視覺（DOM 仍在供錨，但不可見） */
         .home-scene--bg-replaced .home-scene-bg,
@@ -1011,7 +1015,10 @@
             background-repeat: no-repeat;
         }
         .dark-mode .home-menu-shell {
-            background-image: none;
+            background-color: #0e1513;
+            background-image:
+                radial-gradient(ellipse 85% 42% at 50% 10%, rgba(44, 92, 74, 0.26) 0%, rgba(14, 21, 19, 0.08) 58%, transparent 100%),
+                linear-gradient(180deg, #111c18 0%, #0e1513 55%, #0a100e 100%);
         }
 
         /* hud-drawer-zone-lock-r1：鎖區佔位（viewport top:0；pointer-events:none；debug outline 可開） */
@@ -1072,7 +1079,7 @@
             touch-action: pan-y;
         }
         .dark-mode .home-drawer {
-            background: rgba(13, 11, 9, 0.88);
+            background: rgba(14, 21, 19, 0.88);
             -webkit-backdrop-filter: none;
             backdrop-filter: none;
         }
@@ -1122,9 +1129,9 @@
         }
         .home-drawer-list .home-slip.is-open { background: rgba(251, 248, 241, 0.59); background-image: none; }
         .home-drawer-list .home-slip.is-active { background: rgba(251, 248, 241, 0.72); background-image: none; }
-        .dark-mode .home-drawer-list .home-slip { background: rgba(20, 17, 14, 0.46); background-image: none; }
+        .dark-mode .home-drawer-list .home-slip { background: rgba(20, 31, 27, 0.56); background-image: none; }
         .dark-mode .home-drawer-list .home-slip.is-open,
-        .dark-mode .home-drawer-list .home-slip.is-active { background: rgba(30, 26, 22, 0.67); background-image: none; }
+        .dark-mode .home-drawer-list .home-slip.is-active { background: rgba(28, 44, 38, 0.78); background-image: none; }
         /*
          * 單行篇名＋作者：永不截斷／省略號。十二篇共用同一字級，隨抽屜內容區寬（cqw）縮放，
          * 使最長項（《廉頗藺相如列傳》（節錄）司馬遷）在窄屏仍一行內完整顯示。
@@ -1333,7 +1340,7 @@ html[data-home-pause="1"] .home-hero, html[data-home-pause="1"] .home-hero * { a
     box-shadow: inset 0 -1px 0 var(--home-line);
 }
 .dark-mode .codex-inner-top-frost {
-    background: rgba(13, 11, 9, 0.48);
+    background: rgba(14, 21, 19, 0.52);
 }
 /* 舞台層保持 z，蓋在頁底之上；描述紙 z20，α 透殼層山水。
    #14：overflow:hidden 禁場景／立繪捅進紙頂；紙從 RECT 起密封（見 codexDetailBand）。 */
@@ -1376,7 +1383,7 @@ html[data-home-pause="1"] .home-hero, html[data-home-pause="1"] .home-hero * { a
     box-shadow: inset 0 1px 0 var(--home-line);
 }
 .dark-mode .codex-inner-desc.peek-sheet {
-    background: rgba(13, 11, 9, 0.935);
+    background: rgba(14, 21, 19, 0.935);
 }
 /* frost-r5：技能卡禁再叠實白／blur 盖死山水（父層已有 frost） */
 .codex-inner-desc-frost [data-testid="codex-skill-block"] > div {

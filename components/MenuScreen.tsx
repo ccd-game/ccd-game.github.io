@@ -72,14 +72,23 @@ const NavIconImg: React.FC<{ tab: MenuTab; active: boolean }> = ({ tab, active }
 /** 主頁圖殼資產（v1.3.15 r10b＋standalone-black-sat：browser／standalone 皆整圖匾殼＋獨立玉佩 PNG） */
 const CHROME_BASE = `${import.meta.env.BASE_URL}resources/ui/chrome`;
 /* r4：頂欄素殼已移除（懸浮 HUD） */
-/** hud-vnext-hollow-home-r9：懸浮；真刪素殼；量測 r2；短匣；單字族＋全形數值；EXP 弧下間隙 */
-const HUD_VNEXT_ORB_ARC = `${CHROME_BASE}/hud-vnext-orb-arc.webp`;
-/** exp-west-east-r1：材質×trough（無玉框）；runtime conic 西→東 clip */
-const HUD_VNEXT_TROUGH_FILL = `${CHROME_BASE}/hud-vnext-exp-trough-fill.webp`;
-/** tip-mask-r4：弧槽 α（裁至 orb 690×634）；sheen／tip 對齊遮罩 */
-const HUD_VNEXT_TROUGH_ALPHA = `${CHROME_BASE}/hud-vnext-exp-trough-alpha.png`;
-const HUD_VNEXT_STA_SHORT = `${CHROME_BASE}/hud-vnext-sta-short.webp`;
-const HUD_VNEXT_COIN_SHORT = `${CHROME_BASE}/hud-vnext-coin-short.webp`;
+/** 方案三 Retina 頂部 HUD（日／夜雙版 690×690 玉珠＋1380×400 體力／銅錢牌） */
+const HUD_S3_ASSETS = {
+  light: {
+    orb: `${CHROME_BASE}/hud-s3-orb-day.webp`,
+    expFill: `${CHROME_BASE}/hud-s3-exp-fill-day.webp`,
+    sta: `${CHROME_BASE}/hud-s3-sta-day.webp`,
+    coin: `${CHROME_BASE}/hud-s3-coin-day.webp`,
+  },
+  dark: {
+    orb: `${CHROME_BASE}/hud-s3-orb-night.webp`,
+    expFill: `${CHROME_BASE}/hud-s3-exp-fill-night.webp`,
+    sta: `${CHROME_BASE}/hud-s3-sta-night.webp`,
+    coin: `${CHROME_BASE}/hud-s3-coin-night.webp`,
+  },
+} as const;
+/** 方案三弧槽 α（690×690，日夜共用幾何）；sheen 光掃遮罩 */
+const HUD_S3_EXP_ALPHA = `${CHROME_BASE}/hud-s3-exp-alpha.png`;
 /** r9：數值用全形數字，與「歐陽同學」同 face 明體字形（禁半形拉丁數字視覺異體） */
 const fwDigits = (n: number | string) =>
   String(n).replace(/[0-9]/g, (d) => String.fromCharCode(0xff10 + Number(d)));
@@ -113,11 +122,11 @@ const BOTTOM_SHELL_SRC = {
   png: `${CHROME_BASE}/bottom-bar-shell.png`,
 };
 const NAV_GOLD_FRAME_SRC = {
-  webp: `${CHROME_BASE}/nav-gold-frame.webp`,
-  png: `${CHROME_BASE}/nav-gold-frame.png`,
+  webp: `${CHROME_BASE}/nav-gold-frame-1920.webp`,
+  png: `${CHROME_BASE}/nav-gold-frame-1920.png`,
 };
-/** nav-gold-ring-r1：asset 1264 × (orbOD 88.9 / assetOD 167) ≈ 673；相對 r5 754＝0.893×；金線頂緣貼殼頂 */
-const NAV_GOLD_FRAME_W = 673;
+/** 1920×383 無縫延展金線軌道：等比縮放至 1022px（維持玉環外徑 88.9px 與 top:-31px 鎖定，左右最外側不露斷頭） */
+const NAV_GOLD_FRAME_W = 1022;
 
 interface MenuScreenProps {
   levels: LevelConfig[];
@@ -409,6 +418,7 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
 
   const expArcMask = expArcConicMaskImage(expRatio);
   const displayLevel = displayExp.level;
+  const hudAssets = HUD_S3_ASSETS[theme];
 
   return (
     <div
@@ -427,14 +437,14 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
         <div className="home-hud-vnext" data-testid="home-hud-vnext">
           <div className="home-hud-vnext-orb" aria-label={`等級 ${displayLevel}`}>
             <div className="home-hud-vnext-orb-stack" aria-hidden="true">
-              <img className="home-hud-vnext-orb-img" src={HUD_VNEXT_ORB_ARC} alt="" draggable={false} width={690} height={634} />
+              <img className="home-hud-vnext-orb-img" src={hudAssets.orb} alt="" draggable={false} width={690} height={690} />
               <img
                 className="home-hud-vnext-arc-fill"
-                src={HUD_VNEXT_TROUGH_FILL}
+                src={hudAssets.expFill}
                 alt=""
                 draggable={false}
                 width={690}
-                height={634}
+                height={690}
                 data-testid="hud-exp-arc-fill"
                 style={{
                   opacity: expRatio <= 0 ? 0 : 1,
@@ -448,8 +458,8 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
                 aria-hidden="true"
                 data-testid="hud-exp-sheen"
                 style={{
-                  WebkitMaskImage: `url(${HUD_VNEXT_TROUGH_ALPHA})`,
-                  maskImage: `url(${HUD_VNEXT_TROUGH_ALPHA})`,
+                  WebkitMaskImage: `url(${HUD_S3_EXP_ALPHA})`,
+                  maskImage: `url(${HUD_S3_EXP_ALPHA})`,
                   ['--exp-arc-cx' as string]: `${EXP_ARC_CENTER_X_PCT}%`,
                   ['--exp-arc-cy' as string]: `${EXP_ARC_CENTER_Y_PCT}%`,
                   ['--hud-sheen-from' as string]: `${pillowToCssConicDeg(EXP_ARC_END_PILLOW_DEG)}deg`,
@@ -485,14 +495,14 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
           <div className="home-hud-vnext-row home-hud-vnext-row--sta">
             <span className="home-hud-vnext-row-label">體力</span>
             <div className="home-hud-vnext-box home-hud-vnext-box--sta" aria-label={`體力 ${staminaView.stamina}／${playerData.maxStamina}`}>
-              <img className="home-hud-vnext-short" src={HUD_VNEXT_STA_SHORT} alt="" draggable={false} />
+              <img className="home-hud-vnext-short" src={hudAssets.sta} alt="" draggable={false} />
               <span className="home-hud-vnext-box-val" data-testid="stamina-val">{staminaView.stamina}/{playerData.maxStamina}</span>
             </div>
           </div>
           <div className="home-hud-vnext-row home-hud-vnext-row--coin">
             <span className="home-hud-vnext-row-label">銅錢</span>
             <div className="home-hud-vnext-box home-hud-vnext-box--coin" aria-label={`銅錢 ${playerData.jiyuan}`}>
-              <img className="home-hud-vnext-short" src={HUD_VNEXT_COIN_SHORT} alt="" draggable={false} />
+              <img className="home-hud-vnext-short" src={hudAssets.coin} alt="" draggable={false} />
               <span className="home-hud-vnext-box-val">{playerData.jiyuan}</span>
             </div>
           </div>

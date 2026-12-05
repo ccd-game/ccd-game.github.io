@@ -27,9 +27,11 @@ describe('collectHomeTabArt', () => {
   it('涵蓋主頁五個標籤頁與頂底欄所需圖資（去重）', () => {
     const urls = collectHomeTabArt(LEVELS_DATA);
     expect(new Set(urls).size).toBe(urls.length);
-    // 頂欄 HUD 與底欄五鍵
-    expect(urls.some(u => u.endsWith('hud-vnext-orb-arc.webp'))).toBe(true);
+    // 頂欄方案三（日／夜雙版）HUD 與底欄五鍵
+    expect(urls.some(u => u.endsWith('hud-s3-orb-day.webp'))).toBe(true);
+    expect(urls.some(u => u.endsWith('hud-s3-orb-night.webp'))).toBe(true);
     expect(urls.some(u => u.endsWith('bottom-bar-shell.webp'))).toBe(true);
+    expect(urls.some(u => u.endsWith('nav-gold-frame-1920.webp'))).toBe(true);
     expect(urls.some(u => u.endsWith('nav-icons/codex-active.png'))).toBe(true);
     expect(urls.some(u => u.endsWith('nav-icons/settings-active.png'))).toBe(true);
     // 江湖頁與豪杰（圖鑑）頁核心素材
