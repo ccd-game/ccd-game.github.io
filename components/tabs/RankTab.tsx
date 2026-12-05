@@ -22,7 +22,7 @@ const RankName: React.FC<{ label: string; className: string }> = ({ label, class
   );
 };
 
-const RankTab: React.FC = () => {
+const RankTab: React.FC<{ isActive?: boolean }> = ({ isActive = true }) => {
   const [rankingData, setRankingData] = useState<(UserData & { id: string })[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -121,12 +121,12 @@ const RankTab: React.FC = () => {
       </div>
       <p className="text-[11px] leading-relaxed opacity-90 px-1 -mt-3 mb-2" style={{ color: 'var(--text-sub)' }} data-testid="rank-score-note">每一關會按你的通關時間計分，用時愈短，得分愈高。每關只計你最好的一次成績，把各關的最高分加起來，再加上經驗值的三成，就是你的總分。</p>
 
-      <div className="flex items-end justify-center gap-2 mb-8 mt-4 h-48">
+      <div className="flex items-end justify-center gap-2 mb-8 mt-4 pt-7">
         <div className="flex flex-col items-center w-1/3">
-           <div className="w-12 h-12 rounded-full border-2 border-slate-400 flex items-center justify-center bg-black/10 mb-2">
+           <div className="w-12 h-12 rounded-full border-2 border-slate-400 flex items-center justify-center mb-2" style={{ backgroundColor: 'var(--panel-bg)' }}>
              <span className="text-slate-400 font-black">2</span>
            </div>
-           <div className="w-full h-24 bg-gradient-to-t from-black/20 to-transparent border-t border-white/20 rounded-t-lg flex flex-col items-center p-2">
+           <div className="w-full h-24 border border-b-0 rounded-t-lg flex flex-col items-center p-2" style={{ backgroundColor: 'var(--panel-bg)', borderColor: 'var(--panel-border)' }}>
              <RankName label={top3[1].name} className="text-[10px] font-bold" />
              <div className="flex flex-col items-center">
                <span className="text-[9px] font-bold" style={{ color: 'var(--gold-accent)' }}>{top3[1].score} pt</span>
@@ -135,13 +135,13 @@ const RankTab: React.FC = () => {
            </div>
         </div>
         <div className="flex flex-col items-center w-1/3">
-           <div className="w-16 h-16 rounded-full border-2 border-gold flex items-center justify-center bg-black/10 mb-2 shadow-lg relative" style={{ borderColor: 'var(--gold-accent)' }}>
+           <div className="w-16 h-16 rounded-full border-2 flex items-center justify-center mb-2 shadow-lg relative" style={{ backgroundColor: 'var(--panel-bg)', borderColor: 'var(--gold-accent)' }}>
              <span className="font-black text-xl" style={{ color: 'var(--gold-accent)' }}>1</span>
-             <div className="absolute -top-6 animate-bounce" style={{ color: 'var(--gold-accent)' }}>
+             <div className={`absolute -top-6 ${isActive ? 'animate-bounce' : ''}`} style={{ color: 'var(--gold-accent)' }}>
                <IconCrown />
              </div>
            </div>
-           <div className="w-full h-32 bg-gradient-to-t from-black/20 to-transparent border-t border-[#d4af37]/40 rounded-t-lg flex flex-col items-center p-2">
+           <div className="w-full h-32 border border-b-0 rounded-t-lg flex flex-col items-center p-2" style={{ backgroundColor: 'var(--panel-bg)', borderColor: 'var(--gold-accent)' }}>
              <RankName label={top3[0].name} className="text-[12px] font-black" />
              <div className="flex flex-col items-center">
                <span className="text-[10px] font-bold" style={{ color: 'var(--gold-accent)' }}>{top3[0].score} pt</span>
@@ -150,10 +150,10 @@ const RankTab: React.FC = () => {
            </div>
         </div>
         <div className="flex flex-col items-center w-1/3">
-           <div className="w-12 h-12 rounded-full border-2 border-[#cd7f32] flex items-center justify-center bg-black/10 mb-2">
+           <div className="w-12 h-12 rounded-full border-2 border-[#cd7f32] flex items-center justify-center mb-2" style={{ backgroundColor: 'var(--panel-bg)' }}>
              <span className="text-[#cd7f32] font-black">3</span>
            </div>
-           <div className="w-full h-20 bg-gradient-to-t from-black/20 to-transparent border-t border-white/20 rounded-t-lg flex flex-col items-center p-2">
+           <div className="w-full h-20 border border-b-0 rounded-t-lg flex flex-col items-center p-2" style={{ backgroundColor: 'var(--panel-bg)', borderColor: 'var(--panel-border)' }}>
              <RankName label={top3[2].name} className="text-[10px] font-bold" />
              <div className="flex flex-col items-center">
                <span className="text-[9px] font-bold" style={{ color: 'var(--gold-accent)' }}>{top3[2].score} pt</span>

@@ -27,8 +27,8 @@ const QuestionBox: React.FC<QuestionBoxProps> = React.memo(({ question, showUI, 
   const easing = showUI ? 'cubic-bezier(0.16, 1, 0.3, 1)' : 'cubic-bezier(0.33, 0, 0.67, 0)';
 
   return (
-    <div className="w-full flex justify-center min-h-[40px] items-center pointer-events-none">
-        <p className="text-center text-white font-bold tracking-[1px] whitespace-nowrap px-4" 
+    <div className="w-full flex justify-center min-h-[40px] items-center pointer-events-none px-3">
+        <p className="text-center text-white font-bold tracking-[1px] max-w-full leading-snug line-clamp-2 break-words" 
            style={{ 
              fontSize: fontSize, 
              fontFamily: "'LXGW WenKai Mono TC', monospace", 

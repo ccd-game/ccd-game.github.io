@@ -514,6 +514,27 @@ html.is-standalone .home-chrome-shell-segs {
     opacity: 0;
   }
 }
+.home-hud-vnext[data-hud-live="0"] .home-hud-vnext-sheen-band {
+  animation-play-state: paused !important;
+}
+.dark-mode .home-hud-vnext-orb-img {
+  filter: drop-shadow(0 2px 5px rgba(2, 10, 8, 0.65));
+}
+.dark-mode .home-hud-vnext-sheen {
+  mix-blend-mode: screen;
+}
+.dark-mode .home-hud-vnext-sheen-band::before {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 214, 122, 0) 0%,
+    rgba(255, 214, 122, 0.08) 12%,
+    rgba(255, 224, 146, 0.24) 26%,
+    rgba(255, 234, 174, 0.42) 50%,
+    rgba(255, 224, 146, 0.22) 74%,
+    rgba(255, 214, 122, 0.06) 88%,
+    rgba(255, 214, 122, 0) 100%
+  );
+}
 @media (prefers-reduced-motion: reduce) {
   .home-hud-vnext-sheen-band {
     animation: none !important;

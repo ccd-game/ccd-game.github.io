@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { GachaItem, pullGacha, Rarity } from '../../src/lib/gachaSystem';
 import { subscribeToUser, CURRENT_USER, updateUserJiyuan, spendUserJiyuan, watchAuthState, UserData } from '../../src/lib/firebase';
@@ -186,8 +187,8 @@ const GachaTab: React.FC<GachaTabProps> = ({ onIsSummoningChange, isActive = tru
           <button 
             onClick={() => handleSummon(1)}
             disabled={isSummoning}
-            className="flex-1 h-16 rounded-xl border border-white/10 flex flex-col items-center justify-center relative overflow-hidden active:scale-95 transition-all disabled:opacity-60 disabled:scale-100"
-            style={{ backgroundColor: 'var(--panel-bg)' }}
+            className="flex-1 h-16 rounded-xl border flex flex-col items-center justify-center relative overflow-hidden active:scale-95 transition-all disabled:opacity-60 disabled:scale-100"
+            style={{ backgroundColor: 'var(--panel-bg)', borderColor: 'var(--panel-border)' }}
           >
             <span className="text-[15px] font-bold relative z-10" style={{ color: 'var(--text-main)' }}>{hasEnoughOne ? '探索一次' : '測試召喚'}</span>
             <span className={`text-[11px] font-medium mt-0.5 relative z-10 ${!hasEnoughOne ? 'opacity-50 line-through' : ''}`} style={{ color: 'var(--gold-accent)' }}>✨ 10 機緣</span>
@@ -205,13 +206,14 @@ const GachaTab: React.FC<GachaTabProps> = ({ onIsSummoningChange, isActive = tru
         </div>
       </div>
 
-      <AnimatePresence>
-        {results && (
+      {typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
+          {results && (
             <motion.div 
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[1000] flex flex-col items-center justify-center p-4 bg-black/98 backdrop-blur-2xl"
+              className="absolute inset-0 z-[1000] flex flex-col items-center justify-center p-4 bg-black/95"
             >
               <motion.h4 
                 initial={{ y: -20, opacity: 0 }}
@@ -231,7 +233,7 @@ const GachaTab: React.FC<GachaTabProps> = ({ onIsSummoningChange, isActive = tru
                     WebkitMaskImage: 'linear-gradient(to right, transparent, black 15%, black 85%, transparent)'
                   }}
                 >
-                  <div className={`flex py-10 px-[15vw] gap-4 ${results.length <= 2 ? 'mx-auto justify-center' : ''}`}>
+                  <div className={`flex py-10 px-[56px] gap-4 ${results.length <= 2 ? 'mx-auto justify-center' : ''}`}>
                     {results.map((item, idx) => (
                       <motion.div
                         key={`${item.id}-${idx}`}
@@ -289,13 +291,13 @@ const GachaTab: React.FC<GachaTabProps> = ({ onIsSummoningChange, isActive = tru
               )}
             </div>
 
-            <div className="flex gap-4">
+            <div className="flex gap-3 w-full max-w-[348px]">
               <motion.button
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: results.length * 0.1 + 0.5 }}
                 onClick={closeResults}
-                className="mt-8 px-8 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm tracking-[2px] active:scale-95 transition-all"
+                className="mt-8 flex-1 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm tracking-[2px] whitespace-nowrap active:scale-95 transition-all"
               >
                 收入行囊
               </motion.button>
@@ -305,9 +307,9 @@ const GachaTab: React.FC<GachaTabProps> = ({ onIsSummoningChange, isActive = tru
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: results.length * 0.1 + 0.6 }}
                 onClick={() => handleSummon(lastCount)}
-                className="mt-8 px-10 py-3 rounded-xl bg-[#d4af37] text-black font-black text-sm tracking-[2px] active:scale-95 transition-all shadow-[0_0_20px_rgba(212,175,55,0.4)] flex items-center gap-3"
+                className="mt-8 flex-1 px-4 py-3 rounded-xl bg-[#d4af37] text-black font-black text-sm tracking-[2px] whitespace-nowrap active:scale-95 transition-all shadow-[0_0_20px_rgba(212,175,55,0.4)] flex items-center justify-center gap-2.5"
               >
-                <div className="flex items-center gap-1.5 pr-3 border-r border-black/20">
+                <div className="flex items-center gap-1.5 pr-2.5 border-r border-black/20">
                   <div className="w-3.5 h-3.5 rounded-full bg-yellow-500 border border-white/20 shadow-sm"></div>
                   <span className="text-[13px] font-bold tabular-nums">{userData?.jiyuan || 0}</span>
                 </div>
@@ -315,8 +317,10 @@ const GachaTab: React.FC<GachaTabProps> = ({ onIsSummoningChange, isActive = tru
               </motion.button>
             </div>
           </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>,
+        document.getElementById('root') ?? document.body
+      )}
     </div>
   );
 };

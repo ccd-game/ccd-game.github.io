@@ -169,21 +169,25 @@ const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnab
                 </span>
              </div>
              
-             <button 
-               onClick={onThemeToggle}
-               className={`w-[58px] h-8 rounded-full flex items-center px-1 transition-all duration-500 border relative overflow-hidden`}
-               style={{ 
-                 backgroundColor: theme === 'light' ? '#ffd70033' : '#1a1a1a',
-                 borderColor: 'var(--gold-accent)'
-               }}
-             >
-               <div 
-                 className="w-6 h-6 rounded-full flex items-center justify-center transition-all duration-500 shadow-lg z-10"
-                 style={{ 
-                   backgroundColor: theme === 'light' ? '#ffd700' : 'var(--gold-accent)',
-                   transform: `translateX(${theme === 'light' ? '0' : '28px'})`
-                 }}
-               >
+              <button 
+                type="button"
+                role="switch"
+                aria-checked={theme === 'dark'}
+                aria-label="境界切換"
+                onClick={onThemeToggle}
+                className={`w-[58px] h-8 rounded-full flex items-center px-1 transition-all duration-500 border relative overflow-hidden`}
+                style={{ 
+                  backgroundColor: theme === 'light' ? 'rgba(212, 175, 55, 0.2)' : 'rgba(14, 21, 19, 0.78)',
+                  borderColor: 'var(--gold-accent)'
+                }}
+              >
+                <div 
+                  className="w-6 h-6 rounded-full flex items-center justify-center transition-all duration-500 shadow-lg z-10"
+                  style={{ 
+                    backgroundColor: theme === 'light' ? '#ffd700' : 'var(--gold-accent)',
+                    transform: `translateX(${theme === 'light' ? '0' : '24px'})`
+                  }}
+                >
                  {theme === 'light' ? (
                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="black" strokeWidth="3.5" strokeLinecap="round">
                      <circle cx="12" cy="12" r="4"/>
@@ -214,19 +218,23 @@ const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnab
                </div>
                
                <button 
+                 type="button"
+                 role="switch"
+                 aria-checked={bgmEnabled}
+                 aria-label="播放音樂"
                  onClick={onBgmToggle}
                  className={`w-[58px] h-8 rounded-full flex items-center px-1 transition-all duration-500 border relative overflow-hidden`}
                  style={{ 
-                   backgroundColor: bgmEnabled ? '#ffd70033' : '#1a1a1a',
+                   backgroundColor: bgmEnabled ? 'rgba(212, 175, 55, 0.2)' : 'rgba(14, 21, 19, 0.78)',
                    borderColor: 'var(--gold-accent)'
                  }}
                >
                  <div 
                    className={`w-6 h-6 rounded-full flex items-center justify-center transition-all duration-500 shadow-lg z-10`}
                    style={{ 
-                     backgroundColor: bgmEnabled ? '#ffd700' : '#000',
-                     color: bgmEnabled ? '#000' : 'var(--gold-accent)',
-                     transform: `translateX(${bgmEnabled ? '28px' : '0'})`,
+                     backgroundColor: bgmEnabled ? '#ffd700' : '#0e1513',
+                     color: bgmEnabled ? '#0e1513' : 'var(--gold-accent)',
+                     transform: `translateX(${bgmEnabled ? '24px' : '0'})`,
                      border: bgmEnabled ? 'none' : '1.5px solid var(--gold-accent)'
                    }}
                  >
@@ -236,7 +244,11 @@ const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnab
              </div>
 
              {/* 音量滑塊 - 僅在開起音樂時顯示 */}
-             <div className={`transition-all duration-500 flex flex-col gap-3 overflow-hidden ${bgmEnabled ? 'max-h-24 opacity-100 mt-2' : 'max-h-0 opacity-0'}`}>
+             <div
+               className={`transition-all duration-500 flex flex-col gap-3 overflow-hidden ${bgmEnabled ? 'max-h-24 opacity-100 mt-2' : 'max-h-0 opacity-0'}`}
+               aria-hidden={!bgmEnabled}
+               inert={!bgmEnabled || undefined}
+             >
                 <div className="flex items-center justify-between px-1">
                    <div className="flex items-center gap-2 opacity-60">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-main)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -250,6 +262,8 @@ const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnab
                 <div className="px-1 py-2">
                    <input 
                       type="range" 
+                      disabled={!bgmEnabled}
+                      aria-label="音量調節"
                       min="0" 
                       max="1"
                       step="0.01" 
@@ -280,7 +294,6 @@ const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnab
       
       <div className="mt-auto pb-8 text-center">
          <p className="text-[10px] opacity-40 tracking-[4px] uppercase" style={{ color: 'var(--text-sub)' }}>HKDSE Classics RPG © 2024</p>
-         <p className="mt-2 text-[10px] opacity-40 tracking-[2px]" style={{ color: 'var(--text-sub)' }}>版本 v{__APP_VERSION__}</p>
       </div>
     </div>
   );

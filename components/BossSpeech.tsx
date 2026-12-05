@@ -16,28 +16,27 @@ const BossSpeech: React.FC<BossSpeechProps> = ({ message, bossName, duration = 2
 
   return (
     <div 
-      className={`absolute inset-0 z-[150] flex flex-col items-center justify-center backdrop-blur-xl px-12 text-center ${isFatal ? 'speech-fatal-anim' : 'speech-anim'}`}
+      className={`absolute inset-0 z-[150] flex flex-col items-center justify-center px-8 pb-12 text-center ${isFatal ? 'speech-fatal-anim' : 'speech-anim'}`}
       style={{ 
         backgroundColor: 'var(--app-bg)',
         // 如果是戰敗模式，強制使用 0.6s 動畫時長，不隨倍率加速
         animationDuration: isFatal ? '0.6s' : `${duration}ms` 
       }}
     >
-      <div className="relative py-6 px-4 transform translate-y-[-25px]">
-        <span className="absolute top-0 left-0 text-[3.5rem] leading-none opacity-60 select-none"
+      <div className="relative py-5 px-7 max-w-full">
+        <span className="absolute -top-2 -left-1 text-[2.6rem] leading-none opacity-60 select-none pointer-events-none"
               style={{ 
                 fontFamily: 'serif', 
-                transform: 'translate(-63px, -12px)',
                 zIndex: 1,
                 color: quoteColor
               }}>
           「
         </span>
 
-        <p className="text-[1.2rem] leading-[2.2] tracking-[6px] font-medium whitespace-pre-wrap word-break-keep-all transition-colors duration-300"
+        <p className="text-[1.08rem] leading-[1.9] tracking-[4px] font-medium whitespace-pre-wrap break-keep transition-colors duration-300"
            style={{ 
              color: 'var(--text-main)',
-             textShadow: theme === 'dark' ? '0 0 20px rgba(255,255,255,0.4)' : '0 0 10px rgba(0,0,0,0.1)',
+             textShadow: theme === 'dark' ? '0 0 20px rgba(255,255,255,0.35)' : '0 0 10px rgba(0,0,0,0.1)',
              fontFamily: "'LXGW WenKai Mono TC', monospace",
              position: 'relative',
              zIndex: 2
@@ -45,10 +44,9 @@ const BossSpeech: React.FC<BossSpeechProps> = ({ message, bossName, duration = 2
           {message}
         </p>
 
-        <span className="absolute bottom-0 right-0 text-[3.5rem] leading-none opacity-60 select-none"
+        <span className="absolute -bottom-2 -right-1 text-[2.6rem] leading-none opacity-60 select-none pointer-events-none"
               style={{ 
                 fontFamily: 'serif', 
-                transform: 'translate(63px, 12px)',
                 zIndex: 1,
                 color: quoteColor
               }}>

@@ -318,7 +318,7 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
           <CharacterTab levels={levels} onShowDetail={onShowCharacterDetail} />
         </div>
         <div {...paneProps('rank', showTabs)}>
-          <RankTab />
+          <RankTab isActive={hudLive && showTabs && activeTab === 'rank'} />
         </div>
         <div {...paneProps('dungeon', showTabs)}>
           <DungeonTab levels={levels} onSelect={onSelect} theme={theme} isActive={hudLive && showTabs && activeTab === 'dungeon'} onDrawerOpenChange={setDungeonDrawerOpen} />
@@ -434,7 +434,7 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
       {/* 標題欄：玩家牌 */}
       <header className={`home-bar home-bar-top home-hud-vnext-host absolute top-0 left-0 right-0 z-50 transition-all duration-500 ${isSummoning ? 'opacity-0 -translate-y-full pointer-events-none' : 'opacity-100 translate-y-0 pointer-events-auto'}`}>
         {/* r6：真刪頂欄素殼；懸浮；量測 measure-tophud-r2 */}
-        <div className="home-hud-vnext" data-testid="home-hud-vnext">
+        <div className="home-hud-vnext" data-testid="home-hud-vnext" data-hud-live={hudLive ? '1' : '0'}>
           <div className="home-hud-vnext-orb" aria-label={`等級 ${displayLevel}`}>
             <div className="home-hud-vnext-orb-stack" aria-hidden="true">
               <img className="home-hud-vnext-orb-img" src={hudAssets.orb} alt="" draggable={false} width={690} height={690} />

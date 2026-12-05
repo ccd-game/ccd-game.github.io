@@ -296,7 +296,7 @@
         }
 
         /* Boss 立繪水平位置由 data/battleLayout.ts 依人物錨點計算，這裡只保留垂直呼吸位移 */
-        .base-offset { transform: translate3d(0, 8px, 0); }
+        .base-offset { transform: translate3d(0, var(--breath-y, 8px), 0); }
 
         .input-pad-grid {
             display: grid;
@@ -658,7 +658,7 @@
             width: 100%;
             /* 與 .home-menu-shell 同原點：自 shell 頂起算 full844，與 background-size:100% 100% 對齊 */
             top: calc(-1 * var(--hud-vnext-zone-h));
-            height: 100dvh; /* shell 即視口高（390×844 框）；與 shell 同拉伸 */
+            height: calc(var(--game-design-h, 844) * 1px); /* 鎖定與 390×844 設計畫布等高，避免外窗 dvh 與 shell 錯位 */
             min-height: 844px;
             object-fit: fill; /* ≡ shell background-size: 100% 100% */
             object-position: center top;
@@ -1361,6 +1361,7 @@ html[data-home-pause="1"] .home-hero, html[data-home-pause="1"] .home-hero * { a
 .codex-inner-desc * {
     font-family: 'Soukou Mincho Display', 'GenWan Mincho SB', 'Source Han Serif TC', 'Noto Serif CJK TC', serif !important;
     font-weight: 400 !important; /* 装甲 Regular；禁 Tailwind font-black 合成粗體；無描邊 */
+    font-synthesis: none;
 }
 .codex-inner-desc .fb {
     font-family: 'GenWan Mincho SB', 'Source Han Serif TC', 'Noto Serif CJK TC', serif !important;
@@ -1449,6 +1450,26 @@ html[data-home-pause="1"] .home-hero, html[data-home-pause="1"] .home-hero * { a
 }
 .animate-visualizer { animation: visualizer linear infinite; }
 
+/* 隱藏／精簡捲動條（GachaTab、圖鑑、排名、設定共用） */
+.no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(184, 134, 11, 0.35) transparent;
+}
+.custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(184, 134, 11, 0.35);
+    border-radius: 999px;
+}
+
 input[type='range']::-webkit-slider-thumb {
     -webkit-appearance: none;
     height: 18px;
@@ -1458,6 +1479,20 @@ input[type='range']::-webkit-slider-thumb {
     border: 2px solid var(--gold-accent);
     box-shadow: 0 2px 6px rgba(0,0,0,0.2);
     cursor: pointer;
+}
+input[type='range']::-moz-range-thumb {
+    height: 18px;
+    width: 18px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 2px solid var(--gold-accent);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    cursor: pointer;
+}
+.dark-mode input[type='range']::-webkit-slider-thumb,
+.dark-mode input[type='range']::-moz-range-thumb {
+    background: #f2e4c2;
+    border-color: var(--gold-accent);
 }
 
 @keyframes login-fire-flicker {

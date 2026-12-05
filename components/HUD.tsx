@@ -77,7 +77,9 @@ const HUD: React.FC<HUDProps> = React.memo(({
       </div>
 
       {/* 計時器 */}
-      <div 
+      <button 
+        type="button"
+        aria-label={`剩餘 ${gameState.timer} 秒，點擊暫停`}
         onClick={onPause} 
         className={`absolute top-[28px] left-[12px] z-[200] cursor-pointer flex items-center justify-center transition-all duration-300 touch-manipulation ${isTimerWarning ? 'timer-warning' : ''} ${isDimmed ? 'opacity-40 grayscale-[0.5] scale-90' : 'opacity-100 grayscale-0 scale-100'}`} 
         style={{ 
@@ -87,7 +89,7 @@ const HUD: React.FC<HUDProps> = React.memo(({
           pointerEvents: timerVisible ? 'auto' : 'none', 
         }}
       >
-        <div className="absolute inset-0 rounded-full bg-black/40 backdrop-blur-sm shadow-lg"></div>
+        <div className="absolute inset-0 rounded-full bg-black/55 shadow-lg"></div>
         <svg className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 50 50">
           <circle cx="25" cy="25" r={radius} fill="none" stroke={`${timerColor}22`} strokeWidth="1" />
           <circle 
@@ -99,7 +101,7 @@ const HUD: React.FC<HUDProps> = React.memo(({
         <span className={`relative z-10 font-black text-[18px] ${isTimerWarning ? 'timer-text-active' : ''}`} style={{ color: timerColor }}>
           {gameState.timer}
         </span>
-      </div>
+      </button>
 
       {/* 題型標籤 */}
       <div 
@@ -129,22 +131,22 @@ const HUD: React.FC<HUDProps> = React.memo(({
           style={{ 
             opacity: controlOpacity, 
             pointerEvents: timerVisible ? 'auto' : 'none',
-            willChange: 'backdrop-filter, opacity, transform'
+            willChange: 'opacity, transform'
           }}
         >
           {/* 自動開關（每關常駐） */}
-          <div 
+          <button 
+            type="button"
+            aria-pressed={isAutoPlaying}
+            aria-label={isAutoPlaying ? '關閉自動戰鬥' : '開啟自動戰鬥'}
             onClick={onAutoToggle}
-            className={`rounded-lg cursor-pointer flex flex-col items-center justify-center border transition-all active:scale-90 touch-manipulation ${isAutoPlaying ? 'bg-amber-500/80 border-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.3)]' : 'bg-black/40 border-white/10'}`}
+            className={`rounded-lg cursor-pointer flex flex-col items-center justify-center border transition-all active:scale-90 touch-manipulation ${isAutoPlaying ? 'bg-amber-500/85 border-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.3)]' : 'bg-black/55 border-white/15'}`}
             style={{ 
               width: '50px', 
               height: '40px', 
-              backdropFilter: 'blur(4px)', 
-              WebkitBackdropFilter: 'blur(4px)',
-              willChange: 'backdrop-filter'
             }}
           >
-            <span className={`text-[9px] font-bold mb-[1px] ${isAutoPlaying ? 'text-black' : 'text-gray-500'}`}>AUTO</span>
+            <span className={`text-[9px] font-bold mb-[1px] ${isAutoPlaying ? 'text-black' : 'text-gray-400'}`}>AUTO</span>
             <div className="flex items-center justify-center">
               {isAutoPlaying ? (
                  <span className="text-[13px] text-black font-black animate-pulse">ON</span>
@@ -152,44 +154,32 @@ const HUD: React.FC<HUDProps> = React.memo(({
                  <span className="text-[11px] text-[#ffd700] font-black tracking-tighter">OFF</span>
               )}
             </div>
-          </div>
+          </button>
 
           {/* AUTO 開啟時才顯示：倍數／WIN／LOSE（AUTO 不再作廢經驗入帳；測試模式 begin(eligible=false) 仍不入帳） */}
           {isAutoPlaying && (
             <>
               <button 
+                type="button"
                 onClick={onSpeedToggle}
                 aria-label={`倍數 ${speedMultiplier}X`}
-                className="w-[50px] h-[32px] rounded-lg bg-black/40 border border-white/10 text-[#ffd700] text-[12px] font-black tracking-tighter active:scale-90 flex items-center justify-center"
-                style={{ 
-                  backdropFilter: 'blur(4px)', 
-                  WebkitBackdropFilter: 'blur(4px)',
-                  willChange: 'backdrop-filter'
-                }}
+                className="w-[50px] h-[32px] rounded-lg bg-black/55 border border-white/15 text-[#ffd700] text-[12px] font-black tracking-tighter active:scale-90 flex items-center justify-center"
               >
                 {speedMultiplier}X
               </button>
 
               <button 
+                type="button"
                 onClick={onDebugVictory}
-                className="w-[50px] h-[32px] rounded-lg bg-black/40 border border-white/10 text-emerald-400 text-[10px] font-black tracking-widest active:scale-90 flex items-center justify-center"
-                style={{ 
-                  backdropFilter: 'blur(4px)', 
-                  WebkitBackdropFilter: 'blur(4px)',
-                  willChange: 'backdrop-filter'
-                }}
+                className="w-[50px] h-[32px] rounded-lg bg-black/55 border border-white/15 text-emerald-400 text-[10px] font-black tracking-widest active:scale-90 flex items-center justify-center"
               >
                 WIN
               </button>
 
               <button 
+                type="button"
                 onClick={onDebugGameOver}
-                className="w-[50px] h-[32px] rounded-lg bg-black/40 border border-white/10 text-rose-400 text-[10px] font-black tracking-widest active:scale-90 flex items-center justify-center"
-                style={{ 
-                  backdropFilter: 'blur(4px)', 
-                  WebkitBackdropFilter: 'blur(4px)',
-                  willChange: 'backdrop-filter'
-                }}
+                className="w-[50px] h-[32px] rounded-lg bg-black/55 border border-white/15 text-rose-400 text-[10px] font-black tracking-widest active:scale-90 flex items-center justify-center"
               >
                 LOSE
               </button>

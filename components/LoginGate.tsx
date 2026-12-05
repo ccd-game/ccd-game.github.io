@@ -140,7 +140,7 @@ const LoginGate: React.FC<LoginGateProps> = ({ onLogin, isExiting, authState }) 
         <img
           src={`${import.meta.env.BASE_URL}resources/background/character1.webp`}
           alt="角色"
-          className="h-[52%] w-auto object-contain object-bottom mb-[8vh]"
+          className="h-[52%] w-auto object-contain object-bottom mb-[68px]"
         />
       </div>
 
@@ -149,7 +149,7 @@ const LoginGate: React.FC<LoginGateProps> = ({ onLogin, isExiting, authState }) 
       {/* 控制區墨色襯底：登入按鈕與說明文字不直接壓在立繪上 */}
       <div className={`login-scrim transition-opacity duration-700 ${isActivating ? 'opacity-0' : 'opacity-100'}`} aria-hidden="true" />
 
-      <div className="relative z-20 mt-[18vh] flex flex-col items-center w-full px-4">
+      <div className="relative z-20 mt-[152px] flex flex-col items-center w-full px-4">
         <img
           src={`${import.meta.env.BASE_URL}resources/background/bg_logingamename.webp`}
           alt="遊戲名稱"

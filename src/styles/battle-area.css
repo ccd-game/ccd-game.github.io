@@ -174,3 +174,27 @@
   43.57%, 54.45% { opacity: 0.85; }
   54.51%, 100% { opacity: 0; }
 }
+
+
+@keyframes energy-pop {
+  0% { opacity: 0; transform: scale(0.35); }
+  28% { opacity: 0.95; transform: scale(1.45); }
+  100% { opacity: 0; transform: scale(2.15); }
+}
+
+@keyframes timer-warning-pulse {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.45)); }
+  50% { transform: scale(1.08); filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.85)); }
+}
+
+.timer-warning {
+  animation: timer-warning-pulse 0.9s ease-in-out infinite;
+}
+
+.timer-text-active {
+  text-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timer-warning { animation: none; }
+}

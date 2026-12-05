@@ -73,10 +73,10 @@ const SlotsInterface: React.FC<SlotsInterfaceProps> = React.memo(({ userInput, s
           >
             {slot.char && (
               <div 
-                className={`absolute inset-[-2px] rounded-xl flex items-center justify-center text-[1.4rem] font-black border-2 transition-[opacity] duration-200 
+                className={`absolute inset-[-2px] rounded-xl flex items-center justify-center ${total >= 8 ? 'text-[1.1rem]' : 'text-[1.4rem]'} font-black border-2 transition-[opacity] duration-200 
                   ${slot.locked
-                    ? 'bg-black/45 border-dashed border-[#d4af37]/60 text-[#d4af37]'
-                    : 'bg-white/25 border-[#d4af37] text-white shadow-[0_0_15px_rgba(212,175,55,0.4)]'}
+                    ? 'bg-black/55 border-dashed border-[#d4af37]/65 text-[#e8c76a]'
+                    : 'bg-black/55 border-[#d4af37] text-[#f5efe0] [text-shadow:0_1px_2px_rgba(0,0,0,0.9)] shadow-[0_0_15px_rgba(212,175,55,0.4)]'}
                   ${animClass}
                 `}
                 style={{ 

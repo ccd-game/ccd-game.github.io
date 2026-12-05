@@ -120,20 +120,31 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail }) => 
       </div>
       
       <div className="grid grid-cols-2 gap-x-5 gap-y-7">
-        {allCharacters.map((char) => (
+        {allCharacters.map((char) => {
+          const interactive = char.unlocked && char.hasArt;
+          return (
           <div 
             key={char.id} 
-            onClick={() => char.unlocked && char.hasArt && onShowDetail(char)}
+            role={interactive ? 'button' : undefined}
+            tabIndex={interactive ? 0 : undefined}
+            aria-label={interactive ? `${char.name}（${char.title}）` : undefined}
+            onClick={() => interactive && onShowDetail(char)}
+            onKeyDown={(e) => {
+              if (interactive && (e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault();
+                onShowDetail(char);
+              }
+            }}
             className={`
-              aspect-[3/4.6] relative rounded-lg transition-all duration-700 overflow-hidden
+              aspect-[3/4.6] relative rounded-lg transition-all duration-700 overflow-hidden home-focus
               ${char.unlocked 
                 ? 'shadow-[0_15px_35px_rgba(0,0,0,0.2)] active:scale-[0.98] cursor-pointer' 
                 : 'grayscale-[0.8] opacity-100 shadow-sm'} 
             `}
             style={{ 
               backgroundColor: 'var(--card-bg)', 
-              '--card-bg': '#e8e2d5',
-              border: char.unlocked ? '1.5px solid #c5a059' : '1px solid #d1d1d1',
+              '--card-bg': 'var(--home-slip)',
+              border: char.unlocked ? '1.5px solid var(--gold-accent)' : '1px solid var(--panel-border)',
             } as React.CSSProperties}
           >
             {char.unlocked && char.bgImg && char.hasArt && (
@@ -188,7 +199,7 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail }) => 
                   <img 
                     src={char.img} 
                     alt="" 
-                    className="filter drop-shadow(0 12px 15px rgba(0,0,0,0.4))"
+                    className="drop-shadow-[0_12px_15px_rgba(0,0,0,0.4)]"
                     style={portraitStyle(char.img, 'outer')}
                     draggable={false}
                   />
@@ -201,7 +212,7 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail }) => 
                     writingMode: 'vertical-rl',
                     textOrientation: 'upright',
                     letterSpacing: '0.3em',
-                    color: '#3a352a',
+                    color: 'var(--text-main)',
                     opacity: 0.3,
                     zIndex: 25,
                     transform: 'translateY(-10px)',
@@ -214,14 +225,20 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail }) => 
             </div>
 
             <div className="absolute bottom-0 left-0 w-full z-20 pointer-events-none">
-              <div className="h-16 bg-gradient-to-t from-[#e8e2d5]/95 via-[#e8e2d5]/50 to-transparent"></div>
+              <div
+                className="h-16"
+                style={{
+                  background: 'linear-gradient(to top, var(--card-bg) 18%, color-mix(in srgb, var(--card-bg) 55%, transparent) 62%, transparent 100%)',
+                }}
+              ></div>
               <div className="absolute bottom-0 left-0 w-full pb-2.5 pt-2 flex flex-col items-center">
                 <div className={`w-6 h-[1px] mb-2 bg-[#c5a059] ${char.unlocked ? 'opacity-50' : 'opacity-20'}`}></div>
                 
                 <div 
                   className="text-[17px] font-black tracking-[4px] mb-0.5 text-center px-2" 
                   style={{ 
-                    color: char.unlocked ? '#3a352a' : '#3a352a77', 
+                    color: 'var(--text-main)',
+                    opacity: char.unlocked ? 1 : 0.48,
                     fontFamily: "'LXGW WenKai Mono TC', serif",
                     lineHeight: 1.2,
                     textShadow: '0 0 2px var(--card-bg), 0 0 6px var(--card-bg), 0 0 12px var(--card-bg)'
@@ -233,7 +250,8 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail }) => 
                 <div 
                   className="text-[9.5px] tracking-[1px] font-bold px-3 text-center" 
                   style={{ 
-                    color: char.unlocked ? '#a67c00' : '#a67c0055' 
+                    color: 'var(--gold-accent)',
+                    opacity: char.unlocked ? 1 : 0.38,
                   }}
                 >
                   {char.title}
@@ -245,7 +263,8 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail }) => 
               <div className="absolute inset-0 z-[25] bg-black/[0.02] pointer-events-none"></div>
             )}
           </div>
-        ))}
+          );
+        })}
       </div>
       <div className="h-10"></div>
     </div>
