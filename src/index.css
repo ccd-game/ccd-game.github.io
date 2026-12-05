@@ -416,13 +416,13 @@
         @font-face {
             font-family: 'Soukou Mincho Display';
             src: url('/fonts/soukou-display.woff2') format('woff2');
-            font-weight: 400; font-style: normal; font-display: swap;
+            font-weight: 100 900; font-style: normal; font-display: swap;
         }
-        /* B fb：源雲明體 SB（1,522 字精選子集 WOFF，615 KB 取代 22 MB 完整 OTF；缺碼／空殼經 span.fb；face 宣告 600） */
+        /* B fb：源雲明體 SB（1,522 字精選子集 WOFF，615 KB 取代 22 MB 完整 OTF；缺碼／空殼經 span.fb；face 宣告 100 900 以覆蓋常規與粗體） */
         @font-face {
             font-family: 'GenWan Mincho SB';
             src: url('/fonts/genwan-fb.woff') format('woff');
-            font-weight: 600; font-style: normal; font-display: swap;
+            font-weight: 100 900; font-style: normal; font-display: swap;
         }
         /* 主頁朱印：王漢宗印篆體（GPL v2 自由字型子集）。 */
         @font-face {
