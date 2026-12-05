@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import type { QuestionType } from '../types';
+import { GuofengButton } from './ui/GuofengUI';
 
 export interface MistakeDisplayItem {
   key: string;
@@ -71,7 +72,7 @@ const MistakeNotebookDrawer: React.FC<MistakeNotebookDrawerProps> = ({
   return (
     <div
       className="absolute inset-0 z-[100020] flex items-center justify-center px-4 py-6 bg-black/75 backdrop-blur-md animate-simpleFadeIn"
-      style={{ fontFamily: 'var(--font-display)' }}
+      style={{ fontFamily: 'var(--font-body)' }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -177,23 +178,25 @@ const MistakeNotebookDrawer: React.FC<MistakeNotebookDrawerProps> = ({
         </div>
 
         {/* 底部操作 */}
-        <div className="relative z-10 px-4 py-3.5 border-t border-[#d4af37]/20 flex flex-col gap-2">
+        <div className="relative z-10 px-4 py-3.5 border-t border-[#d4af37]/20 flex flex-col items-center gap-2">
           {onClear && items.length > 0 && (
-            <button
-              type="button"
+            <GuofengButton
+              variant="back"
+              size="sm"
               onClick={onClear}
-              className="w-full py-2 rounded-full text-[12px] tracking-[0.15em] bg-[#1b2b25]/90 border border-[#d4af37]/28 text-[#d9d2c3] active:scale-[0.98] hover:border-[#d4af37]/50"
+              className="w-full"
             >
               {clearLabel}
-            </button>
+            </GuofengButton>
           )}
-          <button
-            type="button"
+          <GuofengButton
+            variant="confirm"
+            size="md"
             onClick={onClose}
-            className="w-full py-2.5 rounded-full text-[13px] font-bold tracking-[0.22em] bg-[#d4af37] text-[#0e1513] active:scale-[0.98] shadow-[0_4px_16px_rgba(212,175,55,0.28)]"
+            className="w-full"
           >
             收起手札
-          </button>
+          </GuofengButton>
         </div>
       </div>
     </div>
