@@ -52,13 +52,14 @@ const isInteractiveTarget = (target: EventTarget | null) => {
   );
 };
 
-type MenuTab = 'character' | 'rank' | 'dungeon' | 'gacha' | 'settings';
-const TABS: MenuTab[] = ['character', 'rank', 'dungeon', 'gacha', 'settings'];
+type MenuTab = 'character' | 'party' | 'rank' | 'dungeon' | 'gacha' | 'settings';
+const TABS: MenuTab[] = ['character', 'party', 'rank', 'dungeon', 'gacha', 'settings'];
 
 /** 定稿金線 PNG（nav-v2 icons-line-art1-r2）— 禁灰 currentColor SVG */
 const NAV_ICON_BASE = `${import.meta.env.BASE_URL}resources/ui/chrome/nav-icons`;
 const NAV_ICONS = {
   character: { idle: `${NAV_ICON_BASE}/codex.png`, active: `${NAV_ICON_BASE}/codex-active.png` },
+  party: { idle: `${NAV_ICON_BASE}/party.png`, active: `${NAV_ICON_BASE}/party-active.png` },
   rank: { idle: `${NAV_ICON_BASE}/rank.png`, active: `${NAV_ICON_BASE}/rank-active.png` },
   dungeon: { idle: `${NAV_ICON_BASE}/dungeon.png`, active: `${NAV_ICON_BASE}/dungeon-active.png` },
   gacha: { idle: `${NAV_ICON_BASE}/visit.png`, active: `${NAV_ICON_BASE}/visit-active.png` },
@@ -174,7 +175,6 @@ const SoukouFb: React.FC<{ text: string }> = ({ text }) => (
 const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharacter, onShowCharacterDetail, onBackFromDetail, theme, onThemeToggle, bgmEnabled, onBgmToggle, bgmVolume, onVolumeChange, hudLive = true }) => {
   const [activeTab, setActiveTab] = useState<MenuTab>('dungeon');
   const [dungeonDrawerOpen, setDungeonDrawerOpen] = useState(false);
-  const [showCodexInParty, setShowCodexInParty] = useState(false);
   const [isSummoning, setIsSummoning] = useState(false);
   const reduceNav = useReducedMotion();
   const activeNavIndex = TABS.indexOf(activeTab);
@@ -329,18 +329,10 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
       <div className="relative w-full h-full">
         <div className={`home-tab-paper-backdrop${clearPaper ? ' is-clear' : ''}`} aria-hidden="true" />
         <div {...paneProps('character', showTabs)}>
-          {showCodexInParty ? (
-            <CharacterTab
-              levels={levels}
-              onShowDetail={onShowCharacterDetail}
-              onBack={() => setShowCodexInParty(false)}
-            />
-          ) : (
-            <PartyTab
-              theme={theme}
-              onOpenCodex={() => setShowCodexInParty(true)}
-            />
-          )}
+          <CharacterTab levels={levels} onShowDetail={onShowCharacterDetail} />
+        </div>
+        <div {...paneProps('party', showTabs)}>
+          <PartyTab theme={theme} />
         </div>
         <div {...paneProps('rank', showTabs)}>
           <GuildTab
@@ -601,6 +593,7 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
             </div>
           </motion.div>
           <NavButton label="豪杰" tab="character" active={activeTab === 'character'} onClick={() => handleNavClick('character')} />
+          <NavButton label="行陣" tab="party" active={activeTab === 'party'} onClick={() => handleNavClick('party')} />
           <NavButton label="庙堂" tab="rank" active={activeTab === 'rank'} onClick={() => handleNavClick('rank')} />
           <NavButton label="江湖" tab="dungeon" active={activeTab === 'dungeon'} onClick={() => handleNavClick('dungeon')} />
           <NavButton label="殊遇" tab="gacha" active={activeTab === 'gacha'} onClick={() => handleNavClick('gacha')} />

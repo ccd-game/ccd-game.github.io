@@ -194,11 +194,11 @@ html.is-standalone .home-chrome-shell-segs {
   object-position: bottom center;
 }
 
-/* 五鍵內容層：nav-gold-ring-r1／r4 keys≈0.9×（左右各 5%）；殼高 76；sab 只墊 nav 底不抬鍵 */
+/* 六鍵內容層：豪杰｜行陣｜庙堂｜江湖｜殊遇｜通习；左右各留 2.5%，殼高 76 */
 .home-nav-keys-layer {
   position: absolute;
-  left: 5%;
-  width: 90%;
+  left: 2.5%;
+  width: 95%;
   top: 0;
   bottom: auto;
   height: 76px; /* 與殼高一致；sab 仍由 nav padding-bottom 承擔 */
@@ -234,11 +234,11 @@ html.is-standalone .home-chrome-shell-segs {
 }
 /* 舊 home-hud-mid／stack／name-row 已隨頂欄 DOM 刪除 */
 
-/* 金線 PNG 圖示 */
+/* 金線 PNG 圖示（六鍵等比精調 26px） */
 .home-nav-icon-img {
   display: block;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   object-fit: contain;
   margin: 0 auto;
   pointer-events: none;
@@ -247,13 +247,13 @@ html.is-standalone .home-chrome-shell-segs {
 }
 .home-nav-icon svg { display: none !important; }
 
-/* 選中金框軌道（寬＝單一分頁 20%）：以 GPU transform translateX(n*100%) 滑動，免動畫 left 觸發重排 */
+/* 選中金框軌道（寬＝單一分頁 1/6）：以 GPU transform translateX(n*100%) 滑動，免動畫 left 觸發重排 */
 .home-nav-gold-track {
   position: absolute;
   top: 0;
   bottom: 0;
   left: 0;
-  width: 20%;
+  width: calc(100% / 6);
   z-index: 1;
   pointer-events: none;
   overflow: visible;

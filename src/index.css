@@ -606,18 +606,18 @@
         }
         .home-nav-icon {
             display: flex; align-items: center; justify-content: center;
-            width: 28px; height: 28px; margin: 0 auto; flex-shrink: 0;
+            width: 26px; height: 26px; margin: 0 auto; flex-shrink: 0;
             transition: transform .25s;
         }
         .home-nav-icon svg { display: none !important; }
         .home-nav-icon-img {
-            display: block; width: 28px; height: 28px; object-fit: contain; margin: 0 auto;
+            display: block; width: 26px; height: 26px; object-fit: contain; margin: 0 auto;
             pointer-events: none; user-select: none; -webkit-user-drag: none;
         }
         /* 選中：圖示略上移進金圓；勿用灰色 filter */
         .home-nav-btn.is-active .home-nav-icon { transform: none; filter: drop-shadow(0 0 6px rgba(255,233,160,.28)); }
         .home-nav-label {
-            font-family: var(--font-meiren); font-size: 12px; font-weight: 400;
+            font-family: var(--font-meiren); font-size: 11.5px; font-weight: 400;
             letter-spacing: 0.08em; text-indent: 0;
             /* letter-spacing 尾空白補償 → 光學水平置中 */
             padding-left: 0.08em; box-sizing: border-box;
