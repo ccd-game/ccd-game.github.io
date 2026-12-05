@@ -1,5 +1,6 @@
 
 export const CHARACTER_DETAILS: Record<number, { 
+  title?: string,
   bio: string, 
   stats: { hp: number, atk: number },
   leaderSkill: { name: string, desc: string },
@@ -7,7 +8,8 @@ export const CHARACTER_DETAILS: Record<number, {
 }> = {
   // 蔺＝01（圖鑑分拆）；技能鎖定自 skill-lock-gallery-2026-10-20／老師表
   1: {
-    bio: "趙之上卿，完璧歸趙、澠池廷叱秦王。先國家之急而後私讎，終與廉頗為刎頸之交。",
+    title: "完璧上卿",
+    bio: "趙之上卿。奉璧完璧歸趙，澠池廷叱秦王；顧念兩虎不俱生，先國家之急而後私讎，終與廉頗為刎頸之交。",
     stats: { hp: 920, atk: 88 },
     leaderSkill: {
       name: "完璧歸趙",
@@ -22,7 +24,8 @@ export const CHARACTER_DETAILS: Record<number, {
   },
   // 廉＝02；柳＝03（原 18）
   2: {
-    bio: "趙之良將，以勇氣聞於諸侯。攻城野戰立大功，後肉袒負荊，與藺相如為刎頸之交。",
+    title: "負荊良將",
+    bio: "趙之良將，以勇氣聞於諸侯。攻城野戰功高，聞相如先國後私，乃肉袒負荊至門謝罪，遂為刎頸之交。",
     stats: { hp: 1100, atk: 95 },
     leaderSkill: {
       name: "肉袒負荊",
@@ -37,7 +40,8 @@ export const CHARACTER_DETAILS: Record<number, {
   },
   // 柳＝03（原 18；舊 03 起依次後移）— 老師表
   3: { 
-    bio: "唐代大文學家，謫居永州期間發現西山之美，體悟物我合一之境。其文筆洗鍊，風格峻潔。",
+    title: "西山遷客",
+    bio: "唐文大家，謫居永州而恒惴慄。始得西山，見其不與培塿為類，悟心凝形釋、與萬化冥合，宴遊而不欲歸。",
     stats: { hp: 850, atk: 78 },
     leaderSkill: {
       name: "萬化冥合",
@@ -52,7 +56,8 @@ export const CHARACTER_DETAILS: Record<number, {
   },
   // 范仲淹＝04
   4: {
-    bio: "北宋名臣兼文學家，《岳陽樓記》寫出「先天下之憂而憂，後天下之樂而樂」的浩然胸襟。",
+    title: "先憂後樂",
+    bio: "北宋名臣。《岳陽樓記》寫遷客騷人情懷，寄不以物喜、不以己悲，倡先天下之憂而憂、後天下之樂而樂。",
     stats: { hp: 1040, atk: 84 },
     leaderSkill: {
       name: "不以物喜",
@@ -67,7 +72,8 @@ export const CHARACTER_DETAILS: Record<number, {
   },
   // 韓愈＝05
   5: {
-    bio: "唐代古文運動領袖，作《師說》力排恥學於師之弊，倡言傳道、受業、解惑。",
+    title: "傳道宗師",
+    bio: "唐古文運動領袖。作《師說》破恥學於師之風，明師者所以傳道、受業、解惑，道之所存即師之所存也。",
     stats: { hp: 900, atk: 88 },
     leaderSkill: {
       name: "道之所存",
@@ -82,7 +88,8 @@ export const CHARACTER_DETAILS: Record<number, {
   },
   // 荀子＝06
   6: {
-    bio: "戰國儒家大師，作《勸學》闡明學不可以已、積土成山、鍥而不舍的為學之道。",
+    title: "積學大儒",
+    bio: "戰國大儒。作《勸學》開宗明義學不可以已，以青出於藍、積土成山、鍥而不舍，明君子善假於物。",
     stats: { hp: 980, atk: 86 },
     leaderSkill: {
       name: "積水成淵",
@@ -97,7 +104,8 @@ export const CHARACTER_DETAILS: Record<number, {
   },
   // 孔＝07 — 老師表
   7: { 
-    bio: "至聖先師，儒家學說創始人。其言行錄於《論語》，強調仁、義、禮、智。其氣場莊嚴，能感化萬物。",
+    title: "至聖先師",
+    bio: "至聖先師。本關十六則專論仁、孝與君子：克己復禮、殺身成仁；君子坦蕩蕩、求諸己而不憂不懼。",
     stats: { hp: 1200, atk: 90 },
     leaderSkill: {
       name: "至聖先師",
@@ -110,24 +118,26 @@ export const CHARACTER_DETAILS: Record<number, {
       },
     ],
   },
-  // 孟子＝08
+  // 孟子＝08（依 decision-002：義甚於生／舍生取義）
   8: {
-    bio: "戰國亞聖，作《魚我所欲也》闡揚捨生取義、不受嗟來之食的本心正氣。",
+    title: "舍生取義",
+    bio: "戰國亞聖。作《魚我所欲也》，明舍生取義、所欲有甚於生者；戒萬鍾則不辯禮義而受、以致失其本心。",
     stats: { hp: 1060, atk: 92 },
     leaderSkill: {
-      name: "浩然正氣",
+      name: "義甚於生",
       desc: "【隊長技】隊伍內「儒家」角色每有 1 人，攻擊力＋6％ 且受傷減免 4％。",
     },
     activeSkills: [
       {
-        name: "捨生取義",
+        name: "舍生取義",
         desc: "回復最大生命值的 25％，並令接下來 2 回合攻擊力＋45％。冷卻 7 回合。",
       },
     ],
   },
-  // 莊子＝09
+  // 莊子＝09（依 decision-002：逍遙寢卧，去非節錄北冥／扶搖）
   9: {
-    bio: "戰國道家代表，《逍遙遊》以大瓠、樗樹寓無用之用，超脫物累，遊心無何有之鄉。",
+    title: "無用之用",
+    bio: "道家宗師。節錄《逍遙遊》答惠子大瓠、大樗之問，明無用之用；樹於無何有之鄉，逍遙乎寢卧其下。",
     stats: { hp: 860, atk: 90 },
     leaderSkill: {
       name: "無何有鄉",
@@ -135,14 +145,15 @@ export const CHARACTER_DETAILS: Record<number, {
     },
     activeSkills: [
       {
-        name: "扶搖九萬",
+        name: "逍遙寢卧",
         desc: "超然物外：立即排除本題 3 個干擾字並延長本回合倒數 8 秒。冷卻 6 回合。",
       },
     ],
   },
   // 諸葛＝10 — 老師表
   10: { 
-    bio: "蜀漢丞相，三國時期卓越的政治家與軍事家。其《出師表》言辭懇切，展現了先帝託孤之忠貞與北定中原之志。",
+    title: "託孤丞相",
+    bio: "蜀漢丞相。作《出師表》陳危急存亡之秋，勸親賢臣遠小人；受任於敗軍之際，志北定中原、興復漢室。",
     stats: { hp: 920, atk: 98 },
     leaderSkill: {
       name: "漢室之隆",
@@ -155,9 +166,10 @@ export const CHARACTER_DETAILS: Record<number, {
       },
     ],
   },
-  // 蘇洵＝11
+  // 蘇洵＝11（依 decision-002：抱薪救火）
   11: {
-    bio: "北宋策論名家，《六國論》以「六國破滅，弊在賂秦」為綱，論證嚴密，借古諷今。",
+    title: "賂秦之戒",
+    bio: "北宋策論名家。作《六國論》，綱曰六國破滅非兵不利，弊在賂秦；借古諷今，戒為國者無為積威所劫。",
     stats: { hp: 880, atk: 96 },
     leaderSkill: {
       name: "借古諷今",
@@ -165,14 +177,15 @@ export const CHARACTER_DETAILS: Record<number, {
     },
     activeSkills: [
       {
-        name: "破釜賂秦",
+        name: "抱薪救火",
         desc: "辭鋒破敵：進入「策論」狀態，接下來 2 回合攻擊力＋75％。冷卻 7 回合。",
       },
     ],
   },
   // 王維＝12
   12: {
-    bio: "盛唐詩佛，《山居秋暝》以空山新雨、明月清泉寫出詩中有畫的禪意幽境。",
+    title: "詩中有畫",
+    bio: "盛唐詩佛。《山居秋暝》寫空山新雨後、明月松間照，清泉石上、竹喧蓮動，詩中有畫而禪意自遠。",
     stats: { hp: 890, atk: 85 },
     leaderSkill: {
       name: "空山新雨",
@@ -187,7 +200,8 @@ export const CHARACTER_DETAILS: Record<number, {
   },
   // 李白＝13 — 老師表
   13: { 
-    bio: "詩仙李太白，性格豪邁浪漫。在月下獨酌中展現出超然孤高的情懷，與明月及影共舞。",
+    title: "月下詩仙",
+    bio: "詩仙李太白。《月下獨酌》花間一壺酒，舉杯邀明月、對影成三人；我歌月徘徊，永結無情遊於雲漢。",
     stats: { hp: 750, atk: 95 },
     leaderSkill: {
       name: "獨酌無親",
@@ -202,7 +216,8 @@ export const CHARACTER_DETAILS: Record<number, {
   },
   // 杜甫＝14
   14: {
-    bio: "盛唐詩聖，《登樓》感懷花近高樓、萬方多難，沉鬱頓挫間盡顯憂國憂民之心。",
+    title: "憂國詩聖",
+    bio: "盛唐詩聖。《登樓》感花近高樓傷客心、萬方多難此登臨；北極朝廷終不改，沉鬱頓挫見憂國之心。",
     stats: { hp: 960, atk: 94 },
     leaderSkill: {
       name: "萬方多難",
@@ -217,7 +232,8 @@ export const CHARACTER_DETAILS: Record<number, {
   },
   // 蘇軾＝15
   15: {
-    bio: "北宋豪放詞宗，《念奴嬌．赤壁懷古》寄慨大江東去、千古風流，終歸一尊還酹江月。",
+    title: "赤壁詞宗",
+    bio: "北宋豪放詞宗。《念奴嬌‧赤壁懷古》寫大江東去、江山如畫；遙想公瑾當年，終歸人間如夢、一尊還酹江月。",
     stats: { hp: 970, atk: 96 },
     leaderSkill: {
       name: "千古風流",
@@ -232,7 +248,8 @@ export const CHARACTER_DETAILS: Record<number, {
   },
   // 李清照＝16
   16: {
-    bio: "南宋婉約詞宗，《聲聲慢．秋情》以疊字細訴梧桐細雨與晚來風急的深沉家國身世之愁。",
+    title: "聲聲慢詞",
+    bio: "南宋婉約詞宗。《聲聲慢‧秋情》以尋尋覓覓疊字起筆，寫晚來風急、梧桐細雨，歎這次第怎一箇愁字了得。",
     stats: { hp: 840, atk: 90 },
     leaderSkill: {
       name: "疊字連珠",
@@ -247,7 +264,8 @@ export const CHARACTER_DETAILS: Record<number, {
   },
   // 辛棄疾＝17
   17: {
-    bio: "南宋豪放詞人，《青玉案．元夕》於東風夜放花千樹的繁華中，獨尋燈火闌珊處的孤高身影。",
+    title: "燈火闌珊",
+    bio: "南宋豪放詞人。《青玉案‧元夕》寫東風夜放花千樹、星如雨；眾裏尋他千百度，驀然迴首見燈火闌珊。",
     stats: { hp: 950, atk: 99 },
     leaderSkill: {
       name: "花千樹影",

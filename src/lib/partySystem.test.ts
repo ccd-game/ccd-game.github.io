@@ -63,19 +63,19 @@ describe('partySystem（廟堂五人隊伍與裝備配置）', () => {
 
   it('equipItemForCharacter 強制唯一持有並自動自原持有者移轉，且正確加總屬性', () => {
     let state = createDefaultPartyState();
-    // 預設 wp_chunchiu_bi 由 7（孔子）佩戴
+    // 預設 wp_biyu_xiao 由 3（柳宗元）佩戴；給 7（孔子）穿戴 wp_chunchiu_bi 後再轉給柳宗元
+    state = equipItemForCharacter(state, 7, 'wp_chunchiu_bi');
     expect(findEquipmentOwner(state, 'wp_chunchiu_bi')).toBe(7);
 
-    // 改配給 3（柳宗元）→ 孔子自動卸下、柳宗元換上春秋朱筆
     state = equipItemForCharacter(state, 3, 'wp_chunchiu_bi');
     expect(findEquipmentOwner(state, 'wp_chunchiu_bi')).toBe(3);
     expect(state.equipmentByChar[7].weapon).toBeNull();
     expect(state.equipmentByChar[3].weapon).toBe('wp_chunchiu_bi');
 
     const stats = computeCharacterStats(3, state.equipmentByChar[3]);
-    // 柳宗元 850/78 + 春秋朱筆(180/38) + 西山霧隱珮(140/14) + 師說傳道卷(130/16)
-    expect(stats.totalHp).toBe(850 + 180 + 140 + 130);
-    expect(stats.totalAtk).toBe(78 + 38 + 14 + 16);
+    // 柳宗元 850/78 + 春秋朱筆(120/28) + 西山霧隱珮(100/10) + 師說傳道卷(95/12)
+    expect(stats.totalHp).toBe(850 + 120 + 100 + 95);
+    expect(stats.totalAtk).toBe(78 + 28 + 10 + 12);
 
     // 卸下兵刃
     state = unequipSlotForCharacter(state, 3, 'weapon');

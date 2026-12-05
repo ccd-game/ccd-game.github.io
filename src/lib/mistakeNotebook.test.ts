@@ -85,7 +85,9 @@ describe('mistakeNotebook（溫故手札與戰績工具）', () => {
     expect(level2.map(i => i.question)).toEqual([q2.question, q1.question]);
     expect(level2[0].missCount).toBe(2);
 
-    // 一次答對 q2 後自動移出溫故手札
+    // 須連續 2 次首次答對才自動移出溫故手札（decision-003-005）
+    expect(markMasteredInNotebook(2, q2.question, store)).toBe(false);
+    expect(getMistakesForLevel(2, store)[0].masteryStreak).toBe(1);
     expect(markMasteredInNotebook(2, q2.question, store)).toBe(true);
     expect(markMasteredInNotebook(2, q2.question, store)).toBe(false);
     expect(getMistakesForLevel(2, store).map(i => i.question)).toEqual([q1.question]);

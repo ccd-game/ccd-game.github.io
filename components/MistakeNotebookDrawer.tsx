@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { QuestionType } from '../types';
 
 export interface MistakeDisplayItem {
@@ -8,6 +8,7 @@ export interface MistakeDisplayItem {
   answerDisplay: string;
   count: number;
   timedOut?: boolean;
+  masteryStreak?: number;
 }
 
 interface MistakeNotebookDrawerProps {
@@ -18,6 +19,10 @@ interface MistakeNotebookDrawerProps {
   /** 可選：清空本關手札（供入陣前溫習用） */
   onClear?: () => void;
   clearLabel?: string;
+  /** 陣前模式：正解預設摺疊，點「顯示正解」才展開，避免影響速通盲測 */
+  defaultHideAnswers?: boolean;
+  /** 展開任何一題正解時通知外層（供戰績角標「陣前溫習」） */
+  onRevealAnswer?: () => void;
 }
 
 const TYPE_BADGE_CLASS: Record<QuestionType, string> = {
@@ -38,7 +43,20 @@ const MistakeNotebookDrawer: React.FC<MistakeNotebookDrawerProps> = ({
   onClose,
   onClear,
   clearLabel = '已熟記・清空本關手札',
+  defaultHideAnswers = false,
+  onRevealAnswer,
 }) => {
+  const [revealedKeys, setRevealedKeys] = useState<Set<string>>(() => new Set());
+
+  const revealKey = (key: string) => {
+    setRevealedKeys((prev) => {
+      if (prev.has(key)) return prev;
+      const next = new Set(prev);
+      next.add(key);
+      return next;
+    });
+    onRevealAnswer?.();
+  };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -134,9 +152,24 @@ const MistakeNotebookDrawer: React.FC<MistakeNotebookDrawerProps> = ({
                   <span className="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-[#d4af37]/18 text-[#f0d484] border border-[#d4af37]/35 font-bold tracking-widest">
                     正解
                   </span>
-                  <span className="text-[14px] font-bold text-[#7be0a7] tracking-[0.08em] break-all">
-                    {item.answerDisplay}
-                  </span>
+                  {defaultHideAnswers && !revealedKeys.has(item.key) ? (
+                    <button
+                      type="button"
+                      onClick={() => revealKey(item.key)}
+                      className="text-[11.5px] px-2.5 py-0.5 rounded-full bg-[#1f342c] border border-[#d4af37]/40 text-[#f0d484] font-bold tracking-wider active:scale-95"
+                    >
+                      點擊顯示正解
+                    </button>
+                  ) : (
+                    <span className="text-[14px] font-bold text-[#7be0a7] tracking-[0.08em] break-all">
+                      {item.answerDisplay}
+                    </span>
+                  )}
+                  {(item.masteryStreak ?? 0) === 1 && (
+                    <span className="ml-auto shrink-0 text-[9.5px] px-1.5 py-0.5 rounded bg-[#1a3328] text-[#7be0a7] border border-[#4ade80]/30">
+                      熟記 1/2
+                    </span>
+                  )}
                 </div>
               </div>
             ))

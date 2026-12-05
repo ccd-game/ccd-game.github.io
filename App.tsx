@@ -286,6 +286,7 @@ const App: React.FC = () => {
   const correctCountRef = useRef(0);
   const wrongCountRef = useRef(0);
   const questionWrongThisTurnRef = useRef(false);
+  const preBattleReviewedRef = useRef(false);
   const sessionMistakesRef = useRef<BattleMistakeItem[]>([]);
   // 戰鬥五槽主動技狀態（與廟堂隊伍聯動；見 src/lib/battleSkills.ts）
   const [skillSlots, setSkillSlots] = useState<(BattleSkillSlot | null)[]>([null, null, null, null, null]);
@@ -628,6 +629,7 @@ const App: React.FC = () => {
       wrongCount: wrongCountRef.current,
       maxStreak: maxStreakRef.current,
       mistakes: sessionMistakesRef.current,
+      preBattleReviewed: preBattleReviewedRef.current,
     });
     setVictoryExpGained(gained);
     setGameState(p => ({ ...p, status: GameStatus.VICTORY, isTurnActive: false }));
@@ -660,6 +662,7 @@ const App: React.FC = () => {
       wrongCount: wrongCountRef.current,
       maxStreak: maxStreakRef.current,
       mistakes: sessionMistakesRef.current,
+      preBattleReviewed: preBattleReviewedRef.current,
     });
     setStaminaRefunded(refunded);
     setGameState(x => ({ ...x, status: GameStatus.GAME_OVER, isTurnActive: false }));
@@ -966,6 +969,7 @@ const App: React.FC = () => {
     setEnterAssetsReady(false);
     setHomeBox(null);
     setCurrentLevel(l);
+    preBattleReviewedRef.current = false;
     setGameState(p => ({ ...p, status: GameStatus.LOADING }));
     void fetchQuestionsForLevel(l, 0);
     Promise.all([preloadBattleImages(l), preloadBattleChunks()]).then(() => setEnterAssetsReady(true));
@@ -1229,7 +1233,8 @@ const App: React.FC = () => {
       {isLoggedIn && (gameState.status === GameStatus.LOADING || (enterPhase !== 'idle' && enterPhase !== 'done')) && (
         // 深入不毛後小視窗留到主頁 UI 開始滑出才淡出：場景由主頁換成（同位置的）戰鬥畫面就在視窗的模糊遮罩底下完成
         <EnterModeModal level={currentLevel} isLoading={isQuestionsFetching} onConfirm={handleDeepIn} onCancel={handleEnterCancel}
-          closing={enterPhase === 'exit'} busy={enterPhase !== 'idle'} />
+          closing={enterPhase === 'exit'} busy={enterPhase !== 'idle'}
+          onPreBattleReveal={() => { preBattleReviewedRef.current = true; }} />
       )}
 
       {isLoggedIn && gameState.isPaused && (

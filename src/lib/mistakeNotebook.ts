@@ -10,6 +10,8 @@ import type { Question, QuestionType } from '../../types';
 
 export const MISTAKE_STORAGE_KEY = 'ccd_mistake_notebook_v1';
 export const MAX_STORED_MISTAKES = 120;
+/** 依 decision-003-005：須連續 2 次「本回合零失誤首次答對」方視為真正熟記並自動移出手札 */
+export const MASTERY_REQUIRED_STREAK = 2;
 
 export interface BattleMistakeItem {
   /** 關卡＋題文唯一鍵 */
@@ -33,6 +35,8 @@ export interface StoredMistakeItem {
   answerDisplay: string;
   missCount: number;
   lastMissedAt: number;
+  /** 連續首次零失誤答對次數（達 MASTERY_REQUIRED_STREAK 自動消記） */
+  masteryStreak?: number;
 }
 
 export interface BattleSummary {
@@ -50,6 +54,8 @@ export interface BattleSummary {
   maxStreak: number;
   /** 本場曾失誤或超時的題目（去重） */
   mistakes: BattleMistakeItem[];
+  /** 入陣前是否曾展開手札正解（純紀錄角標，不改分數） */
+  preBattleReviewed?: boolean;
 }
 
 export interface StorageLike {
@@ -198,6 +204,7 @@ export function recordMistakeInNotebook(
       answerDisplay,
       missCount: next[idx].missCount + 1,
       lastMissedAt: nowMs,
+      masteryStreak: 0, // 再度答錯即重置熟記連勝
     };
   } else {
     next.push({
@@ -208,13 +215,17 @@ export function recordMistakeInNotebook(
       answerDisplay,
       missCount: 1,
       lastMissedAt: nowMs,
+      masteryStreak: 0,
     });
   }
   saveMistakeNotebook(next, storage);
   return next;
 }
 
-/** 學生之後一次答對（本回合無失誤）：從溫故手札移出，代表已熟記 */
+/**
+ * 學生之後一次答對（本回合無失誤）：推進熟記進度；
+ * 連續達 MASTERY_REQUIRED_STREAK（2 次）才真正移出溫故手札，回傳 true 表示已消記。
+ */
 export function markMasteredInNotebook(
   levelId: number,
   questionText: string,
@@ -222,10 +233,18 @@ export function markMasteredInNotebook(
 ): boolean {
   const items = loadMistakeNotebook(storage);
   const key = mistakeKeyOf(levelId, questionText);
-  const next = items.filter(item => item.key !== key);
-  if (next.length === items.length) return false;
+  const idx = items.findIndex(item => item.key === key);
+  if (idx < 0) return false;
+  const nextStreak = (items[idx].masteryStreak ?? 0) + 1;
+  if (nextStreak >= MASTERY_REQUIRED_STREAK) {
+    const next = items.filter(item => item.key !== key);
+    saveMistakeNotebook(next, storage);
+    return true;
+  }
+  const next = items.slice();
+  next[idx] = { ...next[idx], masteryStreak: nextStreak };
   saveMistakeNotebook(next, storage);
-  return true;
+  return false;
 }
 
 /** 取得指定關卡的溫故手札（按錯題次數多→少、時間新→舊排序） */

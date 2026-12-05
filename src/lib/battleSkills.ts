@@ -6,8 +6,17 @@
  *   確保不破壞 battleRules.test.ts 對 Boss 扣血路徑的契約鎖定。
  */
 import { CHARACTER_DETAILS } from '../../data/characters';
+import { BOSS_MAX_HP } from '../../constants';
+import { MIN_HITS_TO_WIN } from './scoring';
 import type { GameState } from '../../types';
 import { PARTY_SIZE, ROSTER_BY_ID, type PartySlots } from './partySystem';
+
+/**
+ * 實戰傷害軟上限（防作弊 12 秒硬鎖保護）：
+ * 任何主動技文鋒加成後的單擊傷害均不得超過 floor((BOSS_MAX_HP - 1) / (MIN_HITS_TO_WIN - 1)) = 333，
+ * 數學保證至少 4 擊才擊倒 Boss（3 × 333 = 999 < 1000），絕不會令正常玩家因開技低於 12 秒而被拒記分。
+ */
+export const MAX_SKILL_HIT_DAMAGE = Math.floor((BOSS_MAX_HP - 1) / Math.max(1, MIN_HITS_TO_WIN - 1));
 
 export interface BattleSkillSlot {
   slotIndex: number;
@@ -94,6 +103,8 @@ export function initBattleSkillSlots(partySlots: PartySlots): (BattleSkillSlot |
       out.push(null);
       continue;
     }
+    // 輔助型主動技（排偽／凝時）開場設 1 回合冷卻，鼓勵先獨立讀題作答 1 題後才施放輔助
+    const isUtility = Boolean((spec.eliminateCount ?? 0) > 0 || (spec.timerBonusSec ?? 0) > 0);
     out.push({
       slotIndex: i,
       charId: cid,
@@ -104,7 +115,7 @@ export function initBattleSkillSlots(partySlots: PartySlots): (BattleSkillSlot |
       bg: roster.bg,
       bgPos: roster.bgPos,
       maxCooldown: spec.cooldown,
-      currentCooldown: 0,
+      currentCooldown: isUtility ? 1 : 0,
       usedCount: 0,
       maxUses: spec.maxUses,
     });
@@ -291,10 +302,11 @@ export function tickBattleSkillsAfterTurn(
   };
 }
 
-/** 套用主動技文鋒加成後的傷害（無增益時原值回傳） */
+/** 套用主動技文鋒加成後的傷害（受 MAX_SKILL_HIT_DAMAGE 軟頂保護，確保 ≥ MIN_HITS_TO_WIN） */
 export function applySkillDamageBoost(baseDamage: number, buffs: BattleSkillBuffs): number {
   if (buffs.atkBonusPct <= 0 || buffs.atkBuffTurns <= 0) return baseDamage;
-  return Math.max(0, Math.round(baseDamage * (1 + buffs.atkBonusPct / 100)));
+  const boosted = Math.max(0, Math.round(baseDamage * (1 + buffs.atkBonusPct / 100)));
+  return Math.min(Math.max(baseDamage, MAX_SKILL_HIT_DAMAGE), boosted);
 }
 
 /** 純狀態更新輔助：套用主動技回復氣血與延長倒數（不碰 Boss 扣血路徑） */

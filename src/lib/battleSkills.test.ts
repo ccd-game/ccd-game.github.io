@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { BOSS_MAX_HP } from '../../constants';
+import { MIN_HITS_TO_WIN } from './scoring';
 import {
+  MAX_SKILL_HIT_DAMAGE,
   applySkillDamageBoost,
   castBattleSkill,
   emptyBattleBuffs,
@@ -10,18 +13,26 @@ import {
 } from './battleSkills';
 
 describe('battleSkills（戰鬥主動技引擎）', () => {
-  it('依廟堂五槽陣容初始化主動技並支援全部 17 位聖賢', () => {
+  it('依廟堂五槽陣容初始化主動技：純攻／回血開場就緒，輔助技（排偽／凝時）開場 1 回合冷卻', () => {
     const slots = initBattleSkillSlots([3, 1, 5, 7, 10]);
     expect(slots).toHaveLength(5);
-    expect(slots[0]?.skillName).toBe('頹然就醉');
-    expect(slots[1]?.skillName).toBe('怒髮衝冠');
-    expect(slots[2]?.skillName).toBe('傳道解惑');
-    expect(slots[3]?.skillName).toBe('天下歸仁');
-    expect(slots[4]?.skillName).toBe('北定中原');
-    expect(slots.every((s) => isSkillSlotReady(s))).toBe(true);
+    expect(slots[0]?.skillName).toBe('頹然就醉'); // 含加時 → 開場 CD 1
+    expect(slots[1]?.skillName).toBe('怒髮衝冠'); // 純文鋒 → 開場就緒
+    expect(slots[2]?.skillName).toBe('傳道解惑'); // 排偽 → 開場 CD 1
+    expect(slots[3]?.skillName).toBe('天下歸仁'); // 純回血 → 開場就緒
+    expect(slots[4]?.skillName).toBe('北定中原'); // 含加時 → 開場 CD 1
+
+    expect(isSkillSlotReady(slots[1])).toBe(true);
+    expect(isSkillSlotReady(slots[3])).toBe(true);
+    expect(slots[0]?.currentCooldown).toBe(1);
+    expect(slots[2]?.currentCooldown).toBe(1);
+    expect(slots[4]?.currentCooldown).toBe(1);
   });
 
-  it('藺相如「怒髮衝冠」提供文鋒加成並於冷卻與回合後正確遞減', () => {
+  it('文鋒加成受 MAX_SKILL_HIT_DAMAGE 軟頂保護，數學保證至少 MIN_HITS_TO_WIN（4）擊才可擊倒 Boss', () => {
+    expect(MAX_SKILL_HIT_DAMAGE).toBe(333);
+    expect(MAX_SKILL_HIT_DAMAGE * (MIN_HITS_TO_WIN - 1)).toBeLessThan(BOSS_MAX_HP);
+
     const slots = initBattleSkillSlots([1, null, null, null, null]);
     const res = castBattleSkill({
       slots,
@@ -36,7 +47,9 @@ describe('battleSkills（戰鬥主動技引擎）', () => {
     expect(res.casted).toBe(true);
     expect(res.buffs.atkBonusPct).toBe(60);
     expect(res.buffs.atkBuffTurns).toBe(3);
+    // 一般傷害（100）享受完整 +60% → 160；高速 300 傷害受軟頂保護為 333（絕不破 12 秒下限）
     expect(applySkillDamageBoost(100, res.buffs)).toBe(160);
+    expect(applySkillDamageBoost(300, res.buffs)).toBe(333);
     expect(isSkillSlotReady(res.slots[0])).toBe(false);
 
     const ticked = tickBattleSkillsAfterTurn(res.slots, res.buffs);
@@ -58,10 +71,12 @@ describe('battleSkills（戰鬥主動技引擎）', () => {
     let slots = initBattleSkillSlots([7, 1, 10, null, null]);
     let buffs = emptyBattleBuffs();
 
-    // 施放藺相如 → 進冷卻
+    // 施放藺相如 → 進冷卻；推進 1 回合讓諸葛亮（開場 CD=1）就緒
     const r1 = castBattleSkill({ slots, slotIndex: 1, buffs, maxPlayerHp: 1000, options: [], answers: [], usedIndices: new Set(), toastId: 1 });
-    slots = r1.slots; buffs = r1.buffs;
+    const t1 = tickBattleSkillsAfterTurn(r1.slots, r1.buffs);
+    slots = t1.slots; buffs = t1.buffs;
     expect(slots[1]?.currentCooldown).toBeGreaterThan(0);
+    expect(isSkillSlotReady(slots[2])).toBe(true);
 
     // 施放諸葛亮 → 刷新藺相如冷卻
     const r2 = castBattleSkill({ slots, slotIndex: 2, buffs, maxPlayerHp: 1000, options: [], answers: [], usedIndices: new Set(), toastId: 2 });

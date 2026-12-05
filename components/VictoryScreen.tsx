@@ -125,10 +125,19 @@ const VictoryScreen: React.FC<VictoryScreenProps> = ({
                 </span>
               </div>
             </div>
-            {isFlawless && (
-              <p className="mt-2 pt-1.5 border-t border-[#d4af37]/16 text-[11px] tracking-[0.22em] text-[#f0d484]">
-                全對無失・滴水不漏
-              </p>
+            {(isFlawless || summary.preBattleReviewed) && (
+              <div className="mt-2 pt-1.5 border-t border-[#d4af37]/16 flex items-center justify-center gap-2 flex-wrap">
+                {isFlawless && (
+                  <span className="text-[11px] tracking-[0.22em] text-[#f0d484]">
+                    全對無失・滴水不漏
+                  </span>
+                )}
+                {summary.preBattleReviewed && (
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#1a2c24] border border-[#d4af37]/40 text-[#d9d2c3] tracking-widest">
+                    陣前溫習
+                  </span>
+                )}
+              </div>
             )}
           </div>
         )}
@@ -164,7 +173,7 @@ const VictoryScreen: React.FC<VictoryScreenProps> = ({
       {notebookOpen && (
         <MistakeNotebookDrawer
           title="本場溫故手札"
-          subtitle="下次首次答對即自動移出手札"
+          subtitle="連續 2 次零失誤答對即自動移出手札"
           items={drawerItems}
           onClose={() => setNotebookOpen(false)}
         />

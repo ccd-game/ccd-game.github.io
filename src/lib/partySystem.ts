@@ -116,11 +116,12 @@ export function createDefaultPartyState(): PartyState {
     ],
     equipmentByChar: {
       3: { weapon: 'wp_biyu_xiao', relic: 'rl_xishan_fu', tome: 'tm_shishuo' },
-      1: { weapon: null, relic: 'rl_heshi_bi', tome: null },
+      1: { weapon: 'wp_qingtong_jian', relic: null, tome: null },
       2: { weapon: 'wp_jingji_zhan', relic: null, tome: null },
-      7: { weapon: 'wp_chunchiu_bi', relic: 'rl_li_yue_huan', tome: 'tm_lunyu_ben' },
-      10: { weapon: 'wp_yushan_lun', relic: null, tome: 'tm_chushibiao' },
-      13: { weapon: 'wp_qinglian_jian', relic: null, tome: null },
+      // 依 reply-005：預設配裝不塞三絕品，保留絕品供玩家自行配置
+      7: { weapon: null, relic: 'rl_yueyang_ling', tome: 'tm_quanxue' },
+      10: { weapon: null, relic: 'rl_mo_yu', tome: 'tm_liuguo_ce' },
+      13: { weapon: null, relic: null, tome: 'tm_zhujian' },
     },
   };
 }
@@ -175,22 +176,22 @@ export function computePartySummary(slots: PartySlots, equipmentByChar: Record<n
   let synergyNote: string | null = null;
   if (leaderId === 7) {
     const count = activeIds.filter((id) => ROSTER_BY_ID[id]?.tags.includes('儒家')).length;
-    synergyNote = `儒家共鳴：隊中 ${count} 名「儒家」聖賢（每名提升氣血與文鋒）`;
+    synergyNote = `儒家共鳴：隊中 ${count} 名「儒家」聖賢（展示加成；實戰傷害依答題速度與主動技計算）`;
   } else if (leaderId === 10) {
     const count = activeIds.filter((id) => {
       const t = ROSTER_BY_ID[id]?.tags ?? [];
       return t.includes('漢') || t.includes('蜀');
     }).length;
-    synergyNote = `漢蜀共鳴：隊中 ${count} 名「漢／蜀」聖賢（每名提升氣血與文鋒）`;
+    synergyNote = `漢蜀共鳴：目前陣中 ${count} 名「漢／蜀」聖賢（更多蜀漢名士待後續擴充）`;
   } else if (leaderId === 13) {
     synergyNote =
       memberCount === 1
-        ? '獨酌無親：單人上陣，觸發滿額攻擊加成！'
+        ? '獨酌無親：單人上陣（陣容編隊展示生效）'
         : memberCount >= 4
-          ? `獨酌無親：目前上陣 ${memberCount} 人，單人攻擊加成已歸零`
-          : `獨酌無親：目前上陣 ${memberCount} 人（減員可獲更高單挑加成）`;
+          ? `獨酌無親：目前上陣 ${memberCount} 人，已無單人陣容加成`
+          : `獨酌無親：目前上陣 ${memberCount} 人（減員可提升單人陣容氣勢）`;
   } else if (leaderId != null) {
-    synergyNote = `主將「${ROSTER_BY_ID[leaderId].name}」鎮陣生效中（共上陣 ${memberCount}／${PARTY_SIZE} 人）`;
+    synergyNote = `主將「${ROSTER_BY_ID[leaderId].name}」鎮陣中（上陣 ${memberCount}／${PARTY_SIZE} 人；進戰自動攜帶主動技）`;
   }
 
   return { memberCount, totalHp, totalAtk, leaderId, leaderSkill, synergyNote };

@@ -17,7 +17,9 @@ const EnterModeModal: React.FC<{
   closing?: boolean;
   /** 已按深入不毛：不再接受點擊 */
   busy?: boolean;
-}> = ({ level, isLoading, onConfirm, onCancel, closing = false, busy = false }) => {
+  /** 陣前展開過錯題正解時回報外層（供勝關角標「陣前溫習」） */
+  onPreBattleReveal?: () => void;
+}> = ({ level, isLoading, onConfirm, onCancel, closing = false, busy = false, onPreBattleReveal }) => {
   const levelId = level?.id ?? null;
   const [openForLevelId, setOpenForLevelId] = useState<number | null>(null);
   const [clearedLevelId, setClearedLevelId] = useState<number | null>(null);
@@ -44,6 +46,7 @@ const EnterModeModal: React.FC<{
         question: m.question,
         answerDisplay: m.answerDisplay,
         count: m.missCount,
+        masteryStreak: m.masteryStreak,
       })),
     [storedMistakes]
   );
@@ -108,10 +111,12 @@ const EnterModeModal: React.FC<{
       {notebookOpen && level && (
         <MistakeNotebookDrawer
           title={`${level.title}・溫故手札`}
-          subtitle="陣前溫習舊錯題，首次答對將自動消記"
+          subtitle="預設摺疊正解；連續兩次零失誤答對自動消記"
           items={drawerItems}
           onClose={() => setOpenForLevelId(null)}
           onClear={handleClearLevelMistakes}
+          defaultHideAnswers
+          onRevealAnswer={onPreBattleReveal}
         />
       )}
     </div>
