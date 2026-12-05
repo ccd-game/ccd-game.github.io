@@ -69,16 +69,13 @@ const EnterModeModal: React.FC<{
         role="dialog"
         aria-modal="true"
         aria-label="選擇入陣方式"
-        className="gf-card gf-card--elevated animate-modal-card relative w-[320px] max-w-full pt-8 pb-7 px-5 flex flex-col items-center text-center"
+        className="gf-card gf-card--elevated animate-modal-card relative w-[332px] max-w-full pt-5 pb-6 px-4 flex flex-col items-center text-center"
       >
-        <span className="gf-card-inner-frame" aria-hidden="true" />
-        <span className="gf-corner gf-corner--tl" aria-hidden="true" />
-        <span className="gf-corner gf-corner--tr" aria-hidden="true" />
-        <span className="gf-corner gf-corner--bl" aria-hidden="true" />
-        <span className="gf-corner gf-corner--br" aria-hidden="true" />
-        <h2 className="relative z-[3] text-[1.4rem] mb-3 border-b pb-2 px-3 font-bold" style={{ color: 'var(--gf-gold-bright)', borderColor: 'var(--gf-card-border)' }}>
-          敵將──{level?.bossName}
-        </h2>
+        <div className="gf-modal-banner mb-3">
+          <h2 className="text-[1.15rem] text-[#fbf2d8] font-black tracking-[0.16em] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] truncate">
+            敵將──{level?.bossName}
+          </h2>
+        </div>
         <p className="relative z-[3] text-[0.95rem] leading-relaxed tracking-widest mb-5" style={{ color: 'var(--text-main)' }}>
           墮入永恆地城，<br />唯有通曉古聖賢之意，<br />方能破陣而歸。
         </p>

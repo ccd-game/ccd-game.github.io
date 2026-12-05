@@ -1,8 +1,9 @@
 import React, { useEffect } from 'react';
 import { STAMINA_COPY } from '../src/config/staminaCopy';
+import { GuofengButton } from './ui/GuofengUI';
 
 /**
- * 「體力不足」視窗：沿用玄漆翠墨描金深色卡片及 modern-glass-btn。文案集中在 src/config/staminaCopy.ts。
+ * 「體力不足」視窗：全面升級為實繪九宮格國風卡片框與實繪玄玉按鈕。
  */
 const StaminaModal: React.FC<{ fullInMs: number; onBack: () => void }> = ({ fullInMs, onBack }) => {
   const c = STAMINA_COPY.insufficient;
@@ -17,18 +18,19 @@ const StaminaModal: React.FC<{ fullInMs: number; onBack: () => void }> = ({ full
   }, [onBack]);
 
   return (
-    <div className="enter-modal-overlay absolute inset-0 z-[720] flex items-center justify-center px-6 animate-simpleFadeIn"
+    <div className="enter-modal-overlay absolute inset-0 z-[720] flex items-center justify-center px-5 animate-simpleFadeIn"
       onClick={e => { if (e.target === e.currentTarget) onBack(); }}>
       <div role="dialog" aria-modal="true" aria-label={c.title} data-testid="stamina-modal"
-        className="animate-modal-card relative w-[320px] max-w-full bg-[#111c18] rounded-[24px] border border-[#d4af37]/40 shadow-[0_20px_60px_rgba(0,0,0,0.85),inset_0_0_0_1px_rgba(212,175,55,0.14)] pt-8 pb-8 px-5 flex flex-col items-center text-center">
-        <div className="absolute inset-2 rounded-[18px] border border-[#d4af37]/15 pointer-events-none" aria-hidden="true" />
-        <h2 className="text-[1.45rem] text-[#f0d484] mb-3 border-b border-[#d4af37]/30 pb-2 px-3 font-bold">{c.title}</h2>
-        <p className="text-[0.98rem] leading-relaxed text-[#d9d2c3] tracking-widest mb-7">
+        className="gf-card gf-card--elevated animate-modal-card relative w-[330px] max-w-full pt-5 pb-6 px-4 flex flex-col items-center text-center">
+        <div className="gf-modal-banner mb-3">
+          <h2 className="text-[1.15rem] text-[#fbf2d8] font-black tracking-[0.18em] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">{c.title}</h2>
+        </div>
+        <p className="text-[0.95rem] leading-relaxed tracking-widest mb-6 px-2" style={{ color: 'var(--text-main)' }}>
           {line1}<br />{line2}
         </p>
-        <button type="button" onClick={onBack} className="modern-glass-btn active:scale-95 !bg-[#1b2b25]/80 !border-[#d4af37]/30 !text-[#ede6d6]">
+        <GuofengButton variant="cancel" size="md" onClick={onBack} className="w-[84%]">
           {c.back}
-        </button>
+        </GuofengButton>
       </div>
     </div>
   );

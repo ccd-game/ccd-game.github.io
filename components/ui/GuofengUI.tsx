@@ -2,36 +2,34 @@ import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 
 /* ============================================================================
- * 《文言地城》國風產品級複用 UI 元件庫（GuofengUI）
- * 統一全站視覺語言：回紋委角雙框卡、鎏金確認鍵、玄玉取消鍵、返回上頁卷耳鍵、標題印列與彈窗殼
+ * 《文言地城》國風產品級實繪複用 UI 元件庫（GuofengUI）
+ * 統一採用實繪無損去背圖像資產：九宮格雙金回紋卡框（日／夜）、雙龍鎏金確認牌匾、
+ * 玄翠回紋取消牌匾、卷耳雲紋返回上頁鍵與蓮花卷軸彈窗橫樑。
  * ============================================================================ */
 
 export interface GuofengCardProps extends React.HTMLAttributes<HTMLDivElement> {
-  variant?: 'panel' | 'elevated' | 'inset';
-  /** 是否顯示四隅鎏金回紋角飾與內細框（預設 panel/elevated 開啟） */
+  variant?: 'panel' | 'elevated' | 'inset' | 'banner';
   ornate?: boolean;
 }
 
 export const GuofengCard: React.FC<GuofengCardProps> = ({
   variant = 'panel',
-  ornate = variant !== 'inset',
   className = '',
   children,
   ...rest
 }) => (
   <div
-    className={`gf-card ${variant === 'elevated' ? 'gf-card--elevated' : variant === 'inset' ? 'gf-card--inset' : ''} ${className}`}
+    className={`gf-card ${
+      variant === 'elevated'
+        ? 'gf-card--elevated'
+        : variant === 'inset'
+          ? 'gf-card--inset'
+          : variant === 'banner'
+            ? 'gf-card--banner'
+            : ''
+    } ${className}`}
     {...rest}
   >
-    {ornate && (
-      <>
-        <span className="gf-card-inner-frame" aria-hidden="true" />
-        <span className="gf-corner gf-corner--tl" aria-hidden="true" />
-        <span className="gf-corner gf-corner--tr" aria-hidden="true" />
-        <span className="gf-corner gf-corner--bl" aria-hidden="true" />
-        <span className="gf-corner gf-corner--br" aria-hidden="true" />
-      </>
-    )}
     <div className="relative z-[3] h-full">{children}</div>
   </div>
 );
@@ -54,21 +52,6 @@ export const GuofengButton: React.FC<GuofengButtonProps> = ({
     className={`gf-btn gf-btn--${variant} ${variant !== 'back' ? `gf-btn--${size}` : ''} ${className}`}
     {...rest}
   >
-    {variant === 'back' && (
-      <svg
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="m15 18-6-6 6-6" />
-      </svg>
-    )}
     {children}
   </button>
 );
@@ -129,53 +112,44 @@ export const GuofengModalShell: React.FC<{
 
   return createPortal(
     <div
-      className="absolute inset-0 z-[100025] flex items-center justify-center px-4 py-6 bg-black/75 backdrop-blur-md animate-simpleFadeIn"
+      className="absolute inset-0 z-[100025] flex items-center justify-center px-3 py-6 bg-black/75 backdrop-blur-md animate-simpleFadeIn"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={ariaLabel ?? title}
-        className="gf-card gf-card--elevated relative w-full max-w-[358px] max-h-[84%] flex flex-col overflow-hidden text-left"
+        className="gf-card gf-card--elevated relative w-full max-w-[366px] max-h-[85%] flex flex-col overflow-visible text-left"
       >
-        <span className="gf-card-inner-frame" aria-hidden="true" />
-        <span className="gf-corner gf-corner--tl" aria-hidden="true" />
-        <span className="gf-corner gf-corner--tr" aria-hidden="true" />
-        <span className="gf-corner gf-corner--bl" aria-hidden="true" />
-        <span className="gf-corner gf-corner--br" aria-hidden="true" />
-
-        <div
-          className="relative z-[3] px-5 pt-4 pb-3 border-b flex items-start justify-between gap-2"
-          style={{ borderColor: 'var(--gf-card-inner-border)' }}
-        >
-          <div className="min-w-0">
-            <h3 className="text-[16px] font-black tracking-[0.18em] truncate" style={{ color: 'var(--gf-gold-bright)' }}>
+        <div className="relative z-[4] px-2 pt-1 pb-2 flex flex-col items-center">
+          <div className="gf-modal-banner">
+            <h3 className="text-[15px] font-black tracking-[0.16em] text-[#fbf2d8] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] truncate">
               {title}
             </h3>
-            {subtitle && (
-              <p className="text-[10.5px] opacity-75 mt-0.5 leading-snug" style={{ color: 'var(--text-sub)' }}>
-                {subtitle}
-              </p>
-            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="關閉"
+              className="absolute right-7 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full border flex items-center justify-center text-[11px] font-bold active:scale-90 bg-black/45"
+              style={{ borderColor: 'rgba(240,212,132,0.55)', color: '#f7e6ba' }}
+            >
+              ✕
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="關閉"
-            className="shrink-0 w-7 h-7 rounded-full border flex items-center justify-center text-xs font-bold active:scale-90"
-            style={{ borderColor: 'var(--gf-card-border)', color: 'var(--gf-gold-bright)' }}
-          >
-            ✕
-          </button>
+          {subtitle && (
+            <p className="text-[10.5px] opacity-80 mt-0.5 text-center px-2 leading-snug" style={{ color: 'var(--text-sub)' }}>
+              {subtitle}
+            </p>
+          )}
         </div>
 
-        <div className="relative z-[3] flex-1 min-h-0 overflow-y-auto custom-scrollbar px-4 py-3.5">
+        <div className="relative z-[3] flex-1 min-h-0 overflow-y-auto custom-scrollbar px-3 py-2">
           {children}
         </div>
 
         {footer && (
           <div
-            className="relative z-[3] px-4 py-3 border-t flex items-center justify-end gap-2"
+            className="relative z-[3] px-3 py-2.5 border-t flex items-center justify-end gap-2"
             style={{ borderColor: 'var(--gf-card-inner-border)' }}
           >
             {footer}

@@ -88,9 +88,9 @@ const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnab
         className="mb-5"
       />
 
-      <div className="w-full space-y-6">
+      <div className="w-full space-y-5">
         {/* 帳戶 */}
-        <div className="flex flex-col gap-4 p-5 rounded-2xl border" style={{ backgroundColor: 'var(--panel-bg)', borderColor: 'var(--panel-border)' }}>
+        <div className="gf-card flex flex-col gap-4 p-4">
           <div className="flex items-center justify-between gap-3">
             <div className="flex flex-col gap-1 min-w-0">
               <span className="text-sm font-bold tracking-[2px]" style={{ color: 'var(--text-main)' }}>帳戶</span>
@@ -160,7 +160,7 @@ const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnab
 
         <div className="flex flex-col gap-4">
            {/* 主題切換 */}
-           <div className="flex items-center justify-between p-5 rounded-2xl border transition-all" style={{ backgroundColor: 'var(--panel-bg)', borderColor: 'var(--panel-border)' }}>
+           <div className="gf-card flex items-center justify-between p-4 transition-all">
              <div className="flex flex-col gap-1">
                 <span className="text-lg font-black tracking-[2px]" style={{ color: 'var(--text-main)' }}>境界切換</span>
                 <span className="text-[10px] opacity-60 font-bold" style={{ color: 'var(--text-sub)' }}>
@@ -207,7 +207,7 @@ const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnab
            </div>
 
            {/* 背景音樂切換 */}
-           <div className="flex flex-col gap-4 p-5 rounded-2xl border transition-all" style={{ backgroundColor: 'var(--panel-bg)', borderColor: 'var(--panel-border)' }}>
+           <div className="gf-card flex flex-col gap-4 p-4 transition-all">
              <div className="flex items-center justify-between">
                <div className="flex items-center gap-3">
                   <span className="text-lg font-black tracking-[2px]" style={{ color: 'var(--text-main)' }}>播放音樂</span>
@@ -285,7 +285,7 @@ const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnab
            </div>
         </div>
 
-        <div className="flex items-center justify-between p-5 rounded-2xl border opacity-50" style={{ backgroundColor: 'var(--panel-bg)', borderColor: 'var(--panel-border)' }}>
+        <div className="gf-card flex items-center justify-between p-4 opacity-80">
           <span className="text-sm font-bold tracking-[2px]" style={{ color: 'var(--text-main)' }}>版本資訊</span>
           <span className="text-[10px] font-black" style={{ color: 'var(--gold-accent)' }}>v{__APP_VERSION__}</span>
         </div>

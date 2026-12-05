@@ -349,7 +349,8 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
     );
   }
 
-  // ── 廟堂主視圖：三大精簡金榜卡片（全服／全區／全學） ──
+  // ── 廟堂主視圖：三大精簡金榜卡片（全服／全區／全學，各配全新手繪原創底圖＋九宮格實繪金框） ──
+  const MODES_BASE = `${import.meta.env.BASE_URL}resources/ui/modes`;
   const topGlobal = globalPlayers[0];
   const cards = [
     {
@@ -360,10 +361,8 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
       detail: topGlobal
         ? `現任榜首：${topGlobal.displayName}（${topGlobal.schoolName}・${topGlobal.score.toLocaleString()} 分）`
         : '查閱全港修煉者積分、等級與常用隊伍',
-      gradient:
-        theme === 'dark'
-          ? 'linear-gradient(135deg, rgba(24, 46, 38, 0.96) 0%, rgba(12, 24, 20, 0.96) 55%, rgba(62, 46, 16, 0.72) 100%)'
-          : 'linear-gradient(135deg, rgba(250, 245, 232, 0.96) 0%, rgba(238, 229, 205, 0.94) 55%, rgba(212, 175, 55, 0.28) 100%)',
+      artWebp: `${MODES_BASE}/rank-global.webp`,
+      artPng: `${MODES_BASE}/rank-global.png`,
       onClick: () => setView({ kind: 'global' }),
     },
     {
@@ -371,11 +370,9 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
       title: '全區',
       subtitle: '香港十八區中學排名',
       badge: `十八區・${schools.length} 校`,
-      detail: `覆蓋港九新界十八區中學總分，點選本校或他校均可檢視該校前 50 名玩家`,
-      gradient:
-        theme === 'dark'
-          ? 'linear-gradient(135deg, rgba(16, 36, 44, 0.96) 0%, rgba(12, 24, 28, 0.96) 55%, rgba(24, 62, 54, 0.72) 100%)'
-          : 'linear-gradient(135deg, rgba(244, 248, 245, 0.96) 0%, rgba(226, 238, 232, 0.94) 55%, rgba(45, 108, 86, 0.22) 100%)',
+      detail: '覆蓋港九新界十八區中學總分，點選本校或他校均可檢視該校前 50 名玩家',
+      artWebp: `${MODES_BASE}/rank-district.webp`,
+      artPng: `${MODES_BASE}/rank-district.png`,
       onClick: () => setView({ kind: 'district' }),
     },
     {
@@ -386,10 +383,8 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
       detail: ownGuild
         ? `本校總積分 ${ownGuild.totalScore.toLocaleString()}・在冊 ${ownGuild.memberCount} 人，查閱同窗前 50 名常用隊伍`
         : '查閱本校前 50 名同窗積分與常用隊伍',
-      gradient:
-        theme === 'dark'
-          ? 'linear-gradient(135deg, rgba(22, 42, 34, 0.96) 0%, rgba(14, 26, 22, 0.96) 55%, rgba(42, 74, 52, 0.72) 100%)'
-          : 'linear-gradient(135deg, rgba(249, 246, 236, 0.96) 0%, rgba(235, 240, 228, 0.94) 55%, rgba(182, 146, 62, 0.24) 100%)',
+      artWebp: `${MODES_BASE}/rank-school.webp`,
+      artPng: `${MODES_BASE}/rank-school.png`,
       onClick: () => ownGuild && setView({ kind: 'school', schoolId: ownGuild.id, returnTo: 'hub' }),
     },
   ];
@@ -413,43 +408,49 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
             type="button"
             data-testid={`miaotang-card-${card.id}`}
             onClick={card.onClick}
-            className="gf-card gf-card--elevated group relative w-full min-h-[144px] flex-1 max-h-[176px] text-left transition-transform active:scale-[0.985]"
-            style={{ background: card.gradient }}
+            className="gf-card gf-card--banner group relative w-full min-h-[148px] flex-1 max-h-[180px] text-left transition-transform active:scale-[0.985]"
           >
-            <span className="gf-card-inner-frame" aria-hidden="true" />
-            <span className="gf-corner gf-corner--tl" aria-hidden="true" />
-            <span className="gf-corner gf-corner--tr" aria-hidden="true" />
-            <span className="gf-corner gf-corner--bl" aria-hidden="true" />
-            <span className="gf-corner gf-corner--br" aria-hidden="true" />
+            <picture className="absolute inset-0 block w-full h-full pointer-events-none">
+              <source srcSet={card.artWebp} type="image/webp" />
+              <img
+                src={card.artPng}
+                alt=""
+                draggable={false}
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+            </picture>
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  theme === 'dark'
+                    ? 'linear-gradient(90deg, rgba(6,14,11,0.62) 0%, rgba(6,14,11,0.22) 56%, rgba(6,14,11,0.06) 100%)'
+                    : 'linear-gradient(90deg, rgba(8,18,15,0.56) 0%, rgba(8,18,15,0.20) 56%, transparent 100%)',
+              }}
+              aria-hidden="true"
+            />
 
             <div className="relative z-[3] h-full p-4 flex flex-col justify-between">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h2
-                    className="text-[24px] leading-none font-black tracking-[0.16em]"
-                    style={{ fontFamily: 'var(--font-display)', color: 'var(--text-main)' }}
+                    className="text-[24px] leading-none font-black tracking-[0.16em] drop-shadow-[0_2px_8px_rgba(0,0,0,0.92)]"
+                    style={{ fontFamily: 'var(--font-display)', color: '#fbf2d8' }}
                   >
                     {card.title}
                   </h2>
-                  <p className="mt-1.5 text-[11.5px] font-bold tracking-[0.12em]" style={{ color: 'var(--gf-gold-bright)' }}>
+                  <p className="mt-1.5 text-[11.5px] font-bold tracking-[0.12em] text-[#f0dfb8] drop-shadow-[0_1px_4px_rgba(0,0,0,0.92)]">
                     {card.subtitle}
                   </p>
                 </div>
 
-                <span
-                  className="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-black tracking-[0.12em] border"
-                  style={{
-                    backgroundColor: 'var(--gf-back-bg)',
-                    borderColor: 'var(--gf-card-border)',
-                    color: 'var(--gf-gold-bright)',
-                  }}
-                >
+                <span className="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-black tracking-[0.12em] border bg-black/55 backdrop-blur-sm border-[#d4af37]/65 text-[#f7e6ba]">
                   {card.badge}
                 </span>
               </div>
 
               <div className="flex items-end justify-between gap-3 pt-3">
-                <p className="text-[10.5px] leading-snug opacity-80 max-w-[76%]" style={{ color: 'var(--text-sub)' }}>
+                <p className="text-[10.5px] leading-snug text-[#ebe2ce]/92 max-w-[74%] drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">
                   {card.detail}
                 </p>
                 <span

@@ -152,7 +152,7 @@ const JianghuHubTab: React.FC<JianghuHubTabProps> = ({
             type="button"
             data-testid={`jianghu-mode-${mode.id}`}
             onClick={() => handleCardClick(mode)}
-            className="gf-card gf-card--elevated group relative w-full min-h-[146px] flex-1 max-h-[178px] text-left transition-transform active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37]"
+            className="gf-card gf-card--banner group relative w-full min-h-[148px] flex-1 max-h-[180px] text-left transition-transform active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37]"
           >
             {/* 模式專屬底圖 */}
             <picture className="absolute inset-0 block w-full h-full pointer-events-none">

@@ -593,7 +593,7 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
             </div>
           </motion.div>
           <NavButton label="豪杰" tab="character" active={activeTab === 'character'} onClick={() => handleNavClick('character')} />
-          <NavButton label="行陣" tab="party" active={activeTab === 'party'} onClick={() => handleNavClick('party')} />
+          <NavButton label="行阵" tab="party" active={activeTab === 'party'} onClick={() => handleNavClick('party')} />
           <NavButton label="庙堂" tab="rank" active={activeTab === 'rank'} onClick={() => handleNavClick('rank')} />
           <NavButton label="江湖" tab="dungeon" active={activeTab === 'dungeon'} onClick={() => handleNavClick('dungeon')} />
           <NavButton label="殊遇" tab="gacha" active={activeTab === 'gacha'} onClick={() => handleNavClick('gacha')} />
