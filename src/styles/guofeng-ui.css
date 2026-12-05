@@ -376,8 +376,13 @@
   background-repeat: no-repeat;
 }
 
-/* ── 全站卡片、按鈕、行陣／江湖／廟堂標籤統一字體繼承（僅用三款指定字體） ── */
+/* ── 全站卡片、按鈕、行陣／江湖／廟堂標籤統一字體繼承（覆蓋 Tailwind html 預設 sans-serif） ── */
+html,
 body,
+#root {
+  font-family: var(--font-body) !important;
+}
+
 button,
 input,
 select,
@@ -386,6 +391,7 @@ textarea,
   font-family: var(--font-body);
 }
 
-.gf-btn {
+.gf-btn,
+.input-pad-btn--marble {
   font-family: var(--font-display) !important;
 }
