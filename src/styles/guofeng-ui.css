@@ -39,45 +39,37 @@
   --gf-card-frame-img: url('/resources/ui/kit/card-frame-night.webp');
 }
 
-/* ── 產品級實繪九宮格國風卡片（原圖 512×512：四角海棠雲紋 92px 不變形，四邊回紋等比鋪排） ── */
+/* ── 纖細宋韻國風卡片框（薄金邊對齊頂欄玉佩／底欄細金風格；待 ticket-011 薄邊原圖落盤後套用細薄九宮格） ── */
 .gf-card {
   position: relative;
-  border-radius: 10px;
-  border: 14px solid transparent;
-  border-image-source: var(--gf-card-frame-img);
-  border-image-slice: 92 fill;
-  border-image-width: 24px;
-  border-image-outset: 0;
-  border-image-repeat: round;
-  background-color: transparent;
-  box-shadow: var(--gf-card-shadow);
+  border-radius: 14px;
+  border: 1.5px solid var(--gf-card-border);
+  background: var(--gf-card-bg);
+  box-shadow: var(--gf-card-shadow), inset 0 0 0 1px var(--gf-card-inner-border);
   overflow: hidden;
 }
 
 .gf-card--elevated {
-  border-width: 16px;
-  border-image-width: 26px;
+  background: var(--gf-card-elevated-bg);
+  border-color: rgba(212, 175, 55, 0.56);
+  box-shadow: var(--gf-card-shadow), inset 0 0 0 1px rgba(240, 212, 132, 0.18);
 }
 
-/* 橫幅底圖大卡（江湖三卡／廟堂三卡）：底層全幅繪畫，表層 ::after 疊加鏤空九宮格實繪金框（無 fill） */
+/* 橫幅底圖大卡（江湖三卡／廟堂三卡）：清透細金雙框（僅 1.5px 外金＋微內線），絕不以粗厚浮雕擠壓畫面 */
 .gf-card--banner {
-  border: 0;
-  border-image: none;
-  border-radius: 14px;
+  border: 1.5px solid rgba(212, 175, 55, 0.62);
+  border-radius: 16px;
   background-color: #0b1814;
-  box-shadow: var(--gf-card-shadow);
+  box-shadow: var(--gf-card-shadow), inset 0 0 0 1px rgba(247, 230, 186, 0.22);
 }
 .gf-card--banner::after {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 4px;
   z-index: 4;
   pointer-events: none;
-  border: 18px solid transparent;
-  border-image-source: var(--gf-card-frame-img);
-  border-image-slice: 92; /* 不 fill，完整透出底層手繪模式／榜單畫作 */
-  border-image-width: 22px;
-  border-image-repeat: round;
+  border-radius: 12px;
+  border: 1px solid rgba(240, 212, 132, 0.22);
 }
 
 .gf-card--inset {

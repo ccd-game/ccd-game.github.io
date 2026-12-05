@@ -1385,6 +1385,19 @@ html[data-home-pause="1"] .home-hero, html[data-home-pause="1"] .home-hero * { a
     font-family: 'GenWan Mincho SB', 'Source Han Serif TC', 'Noto Serif CJK TC', serif !important;
     font-weight: 600 !important;
 }
+/* 豪杰外頁同步圖鑒主力（裝甲明朝）＋降級（源雲明體 SB .fb）雙字體棧 */
+.codex-outer .codex-outer-name,
+.codex-outer .codex-outer-title,
+.codex-outer .codex-outer-heading,
+.codex-outer .codex-outer-soon {
+    font-family: 'Soukou Mincho Display', 'GenWan Mincho SB', 'Source Han Serif TC', 'Noto Serif CJK TC', serif;
+    font-weight: 400;
+    font-synthesis: none;
+}
+.codex-outer .fb {
+    font-family: 'GenWan Mincho SB', 'Source Han Serif TC', 'Noto Serif CJK TC', serif;
+    font-weight: 600;
+}
 /* 描述紙色仍是抽屜的 (244,240,232)。
    裸紙 α0.80 是抽屜標題列和列間縫；列卡再疊一層後，山水只剩約 0.124。
    描述沒有列卡，α 0.876 讓透出的山水分量跟列一樣。不 blur。圓角 0。

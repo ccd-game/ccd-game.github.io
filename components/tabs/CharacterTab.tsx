@@ -3,8 +3,22 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { LevelConfig } from '../../types';
 import { portraitStyle } from '../../data/portraits';
 import { watchAuthState } from '../../src/lib/firebase';
+import { wrapSoukouFbParts } from '../../src/lib/wrapSoukouFb';
 import type { CharacterDetailProps } from '../CharacterDetailView';
 import { GuofengButton } from '../ui/GuofengUI';
+
+/** 主力：裝甲明朝 Display；降級：源雲明體 SB（缺字／空殼經 span.fb） */
+const SoukouFb: React.FC<{ text: string }> = ({ text }) => (
+  <>
+    {wrapSoukouFbParts(text).map((part, i) =>
+      part.fb ? (
+        <span key={i} className="fb">{part.t}</span>
+      ) : (
+        <React.Fragment key={i}>{part.t}</React.Fragment>
+      )
+    )}
+  </>
+);
 
 export type CodexCharacter = CharacterDetailProps['char'] & {
   weaponImg?: string;
@@ -118,7 +132,7 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBac
   }, [levels, isGuest]);
 
   return (
-    <div className="flex-1 overflow-y-auto p-5 custom-scrollbar tab-slide-active relative" style={{ backgroundColor: 'transparent' }}>
+    <div className="codex-outer flex-1 overflow-y-auto p-5 custom-scrollbar tab-slide-active relative" style={{ backgroundColor: 'transparent' }}>
       {onBack && (
         <div className="mb-3.5 flex items-center justify-between">
           <GuofengButton variant="back" data-testid="codex-back-to-party" onClick={onBack}>
@@ -132,7 +146,7 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBac
       <div className="flex items-center justify-between mb-6 px-1">
         <div className="flex items-center gap-3">
           <div className="w-1 h-4 bg-[var(--gold-accent)]"></div>
-          <span className="text-[12px] font-black tracking-[6px] uppercase" style={{ color: 'var(--text-main)' }}>聖賢珍藏</span>
+          <span className="codex-outer-heading text-[13px] tracking-[6px] uppercase" style={{ color: 'var(--text-main)' }}><SoukouFb text="聖賢珍藏" /></span>
         </div>
         <span className="text-[10px] font-bold opacity-40" style={{ color: 'var(--text-sub)' }}>COLLECTION / {allCharacters.length}</span>
       </div>
@@ -224,9 +238,8 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBac
                 </>
               ) : (
                 <span 
-                  className="text-[24px] font-black select-none pointer-events-none"
+                  className="codex-outer-soon text-[24px] select-none pointer-events-none"
                   style={{ 
-                    fontFamily: "'LXGW WenKai Mono TC', serif", 
                     writingMode: 'vertical-rl',
                     textOrientation: 'upright',
                     letterSpacing: '0.3em',
@@ -237,7 +250,7 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBac
                     filter: 'drop-shadow(0 0 10px rgba(184, 134, 11, 0.2))'
                   }}
                 >
-                  敬請期待
+                  <SoukouFb text="敬請期待" />
                 </span>
               )}
             </div>
@@ -253,26 +266,25 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBac
                 <div className={`w-6 h-[1px] mb-2 bg-[#c5a059] ${char.unlocked ? 'opacity-50' : 'opacity-20'}`}></div>
                 
                 <div 
-                  className="text-[17px] font-black tracking-[4px] mb-0.5 text-center px-2" 
+                  className="codex-outer-name text-[18px] tracking-[4px] mb-0.5 text-center px-2" 
                   style={{ 
                     color: 'var(--text-main)',
                     opacity: char.unlocked ? 1 : 0.48,
-                    fontFamily: "'LXGW WenKai Mono TC', serif",
                     lineHeight: 1.2,
                     textShadow: '0 0 2px var(--card-bg), 0 0 6px var(--card-bg), 0 0 12px var(--card-bg)'
                   }}
                 >
-                  {char.name}
+                  <SoukouFb text={char.name} />
                 </div>
                 
                 <div 
-                  className="text-[9.5px] tracking-[1px] font-bold px-3 text-center" 
+                  className="codex-outer-title text-[10px] tracking-[1px] px-3 text-center" 
                   style={{ 
                     color: 'var(--gold-accent)',
                     opacity: char.unlocked ? 1 : 0.38,
                   }}
                 >
-                  {char.title}
+                  <SoukouFb text={char.title} />
                 </div>
               </div>
             </div>

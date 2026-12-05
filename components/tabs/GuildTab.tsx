@@ -377,7 +377,7 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
     },
     {
       id: 'school' as const,
-      title: '全學',
+      title: '全校',
       subtitle: ownGuild ? `${ownGuild.schoolName}・校內排名` : '校內排名',
       badge: ownGuild ? `第 ${ownGuild.rank} 名` : '本校前 50',
       detail: ownGuild
@@ -431,22 +431,21 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
             />
 
             <div className="relative z-[3] h-full p-4 flex flex-col justify-between">
-              <div className="flex items-start justify-between gap-2">
-                <div>
+              <div className="flex flex-col items-start max-w-[62%]">
+                <div className="flex items-center gap-2 flex-wrap">
                   <h2
                     className="text-[24px] leading-none font-black tracking-[0.16em] drop-shadow-[0_2px_8px_rgba(0,0,0,0.92)]"
                     style={{ fontFamily: 'var(--font-display)', color: '#fbf2d8' }}
                   >
                     {card.title}
                   </h2>
-                  <p className="mt-1.5 text-[11.5px] font-bold tracking-[0.12em] text-[#f0dfb8] drop-shadow-[0_1px_4px_rgba(0,0,0,0.92)]">
-                    {card.subtitle}
-                  </p>
+                  <span className="shrink-0 px-2 py-0.5 rounded-full text-[9.5px] font-black tracking-[0.12em] border bg-black/55 backdrop-blur-sm border-[#d4af37]/65 text-[#f7e6ba]">
+                    {card.badge}
+                  </span>
                 </div>
-
-                <span className="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-black tracking-[0.12em] border bg-black/55 backdrop-blur-sm border-[#d4af37]/65 text-[#f7e6ba]">
-                  {card.badge}
-                </span>
+                <p className="mt-1.5 text-[11.5px] font-bold tracking-[0.12em] text-[#f0dfb8] drop-shadow-[0_1px_4px_rgba(0,0,0,0.92)]">
+                  {card.subtitle}
+                </p>
               </div>
 
               <div className="flex items-end justify-between gap-3 pt-3">

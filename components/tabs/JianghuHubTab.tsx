@@ -186,32 +186,29 @@ const JianghuHubTab: React.FC<JianghuHubTabProps> = ({
             <span className="gf-corner gf-corner--bl" aria-hidden="true" />
             <span className="gf-corner gf-corner--br" aria-hidden="true" />
 
-            {/* 卡片內容層 */}
+            {/* 卡片內容層（狀態標籤改置標題右側，完全釋放右半主視覺區不遮擋風景與角色） */}
             <div className="relative z-[3] h-full p-4 flex flex-col justify-between">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h2
-                      className="text-[24px] leading-none font-black tracking-[0.14em] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
-                      style={{ fontFamily: 'var(--font-display)', color: '#fbf2d8' }}
-                    >
-                      {mode.title}
-                    </h2>
-                  </div>
-                  <p className="mt-1.5 text-[11.5px] font-bold tracking-[0.14em] text-[#f0dfb8] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
-                    {mode.subtitle}
-                  </p>
+              <div className="flex flex-col items-start max-w-[62%]">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h2
+                    className="text-[24px] leading-none font-black tracking-[0.14em] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
+                    style={{ fontFamily: 'var(--font-display)', color: '#fbf2d8' }}
+                  >
+                    {mode.title}
+                  </h2>
+                  <span
+                    className={`shrink-0 px-2 py-0.5 rounded-full text-[9.5px] font-black tracking-[0.12em] border backdrop-blur-sm ${
+                      mode.available
+                        ? 'bg-emerald-950/80 border-[#d4af37]/75 text-[#f7e6ba]'
+                        : 'bg-black/65 border-white/25 text-[#e5dcc5]'
+                    }`}
+                  >
+                    {mode.badge}
+                  </span>
                 </div>
-
-                <span
-                  className={`shrink-0 px-2.5 py-1 rounded-full text-[10px] font-black tracking-[0.14em] border backdrop-blur-sm ${
-                    mode.available
-                      ? 'bg-emerald-950/80 border-[#d4af37]/75 text-[#f7e6ba]'
-                      : 'bg-black/65 border-white/25 text-[#e5dcc5]'
-                  }`}
-                >
-                  {mode.badge}
-                </span>
+                <p className="mt-1.5 text-[11.5px] font-bold tracking-[0.12em] text-[#f0dfb8] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
+                  {mode.subtitle}
+                </p>
               </div>
 
               <div className="flex items-end justify-between gap-3 pt-3">
