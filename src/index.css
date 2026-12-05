@@ -459,13 +459,13 @@
             --home-bar: rgba(247, 244, 237, 0.94);
             --home-track: rgba(42, 36, 28, 0.12);
             /* Font stacks also in design-tokens.css; keep aliases here for cascade safety */
-            --font-display: 'GenWanMin2 TC Display', var(--font-body);
-            --font-body: var(--font-body);
+            --font-display: 'Soukou Mincho Display', 'GenWan Mincho SB', 'Noto Serif TC', serif;
+            --font-body: 'GenWan Mincho SB', 'Noto Serif TC', serif;
             --font-serif-title: var(--font-display);
             --font-sans-ui: var(--font-body);
             --font-enter-cta: var(--font-display);
             --font-seal: 'Wang InJang Seal', var(--font-display);
-            --font-meiren: 'Aa MeiRen Zhuan', var(--font-display);
+            --font-meiren: 'Aa MeiRen Zhuan', var(--font-body);
             --vt-ls: 0.12; /* 直書篇名字距（em，無單位） */
         }
         .dark-mode {
