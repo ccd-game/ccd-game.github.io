@@ -39,28 +39,39 @@
   --gf-card-frame-img: url('/resources/ui/kit/card-frame-night.webp');
 }
 
-/* ── 纖細宋韻國風卡片框（薄金邊對齊頂欄玉佩／底欄細金風格；待 ticket-011 薄邊原圖落盤後套用細薄九宮格） ── */
+/* ── 纖細宋韻 V2 實繪卡片框（2.1% 雙層細描金＋四隅小回紋九宮格，日／夜幾何同構） ── */
 .gf-card {
   position: relative;
-  border-radius: 14px;
-  border: 1.5px solid var(--gf-card-border);
-  background: var(--gf-card-bg);
-  box-shadow: var(--gf-card-shadow), inset 0 0 0 1px var(--gf-card-inner-border);
+  border-radius: 6px;
+  border: 2px solid transparent;
+  background-color: var(--gf-card-bg);
+  border-image-source: var(--gf-card-frame-img);
+  border-image-slice: 46 fill;
+  border-image-width: 14px;
+  border-image-outset: 0;
+  border-image-repeat: round;
+  box-shadow: var(--gf-card-shadow);
   overflow: hidden;
 }
 
 .gf-card--elevated {
-  background: var(--gf-card-elevated-bg);
-  border-color: rgba(212, 175, 55, 0.56);
-  box-shadow: var(--gf-card-shadow), inset 0 0 0 1px rgba(240, 212, 132, 0.18);
+  border-image-source: var(--gf-card-frame-img);
+  border-image-slice: 46 fill;
+  border-image-width: 16px;
+  box-shadow: var(--gf-card-shadow), 0 0 0 1px rgba(212, 175, 55, 0.24);
 }
 
-/* 橫幅底圖大卡（江湖三卡／廟堂三卡）：清透細金雙框（僅 1.5px 外金＋微內線），絕不以粗厚浮雕擠壓畫面 */
+/* 橫幅底圖大卡（江湖三卡／廟堂三卡）：滿版清透宋韻工筆畫＋纖細雙金線，絕不以厚框遮畫 */
 .gf-card--banner {
-  border: 1.5px solid rgba(212, 175, 55, 0.62);
-  border-radius: 16px;
+  border: 1.5px solid rgba(196, 158, 68, 0.72);
+  border-image: none;
+  border-radius: 14px;
+  background-color: #f3efe4;
+  box-shadow: var(--gf-card-shadow), inset 0 0 0 1px rgba(247, 230, 186, 0.28);
+}
+.dark-mode .gf-card--banner {
+  border-color: rgba(212, 175, 55, 0.56);
   background-color: #0b1814;
-  box-shadow: var(--gf-card-shadow), inset 0 0 0 1px rgba(247, 230, 186, 0.22);
 }
 .gf-card--banner::after {
   content: '';
@@ -68,8 +79,11 @@
   inset: 4px;
   z-index: 4;
   pointer-events: none;
-  border-radius: 12px;
-  border: 1px solid rgba(240, 212, 132, 0.22);
+  border-radius: 10px;
+  border: 1px solid rgba(196, 158, 68, 0.34);
+}
+.dark-mode .gf-card--banner::after {
+  border-color: rgba(240, 212, 132, 0.22);
 }
 
 .gf-card--inset {

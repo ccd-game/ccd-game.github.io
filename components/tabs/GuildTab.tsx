@@ -349,18 +349,12 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
     );
   }
 
-  // ── 廟堂主視圖：三大精簡金榜卡片（全服／全區／全學，各配全新手繪原創底圖＋九宮格實繪金框） ──
+  // ── 廟堂主視圖：三大極簡金榜卡片（全服／全區／全校；移除冗餘標籤與說明文字，留白予畫作） ──
   const MODES_BASE = `${import.meta.env.BASE_URL}resources/ui/modes`;
-  const topGlobal = globalPlayers[0];
   const cards = [
     {
       id: 'global' as const,
       title: '全服',
-      subtitle: '全港玩家排名・個人總榜',
-      badge: '全港前 50',
-      detail: topGlobal
-        ? `現任榜首：${topGlobal.displayName}（${topGlobal.schoolName}・${topGlobal.score.toLocaleString()} 分）`
-        : '查閱全港修煉者積分、等級與常用隊伍',
       artWebp: `${MODES_BASE}/rank-global.webp`,
       artPng: `${MODES_BASE}/rank-global.png`,
       onClick: () => setView({ kind: 'global' }),
@@ -368,9 +362,6 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
     {
       id: 'district' as const,
       title: '全區',
-      subtitle: '香港十八區中學排名',
-      badge: `十八區・${schools.length} 校`,
-      detail: '覆蓋港九新界十八區中學總分，點選本校或他校均可檢視該校前 50 名玩家',
       artWebp: `${MODES_BASE}/rank-district.webp`,
       artPng: `${MODES_BASE}/rank-district.png`,
       onClick: () => setView({ kind: 'district' }),
@@ -378,11 +369,6 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
     {
       id: 'school' as const,
       title: '全校',
-      subtitle: ownGuild ? `${ownGuild.schoolName}・校內排名` : '校內排名',
-      badge: ownGuild ? `第 ${ownGuild.rank} 名` : '本校前 50',
-      detail: ownGuild
-        ? `本校總積分 ${ownGuild.totalScore.toLocaleString()}・在冊 ${ownGuild.memberCount} 人，查閱同窗前 50 名常用隊伍`
-        : '查閱本校前 50 名同窗積分與常用隊伍',
       artWebp: `${MODES_BASE}/rank-school.webp`,
       artPng: `${MODES_BASE}/rank-school.png`,
       onClick: () => ownGuild && setView({ kind: 'school', schoolId: ownGuild.id, returnTo: 'hub' }),
@@ -397,7 +383,6 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
     >
       <GuofengSectionHeader
         title="廟堂金榜"
-        tag="三榜論道"
         className="mb-3 shrink-0"
       />
 
@@ -416,7 +401,9 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
                 src={card.artPng}
                 alt=""
                 draggable={false}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${
+                  theme === 'dark' ? 'brightness-[0.68] contrast-[1.08] saturate-[0.90]' : ''
+                }`}
               />
             </picture>
             <div
@@ -424,34 +411,28 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
               style={{
                 background:
                   theme === 'dark'
-                    ? 'linear-gradient(90deg, rgba(6,14,11,0.62) 0%, rgba(6,14,11,0.22) 56%, rgba(6,14,11,0.06) 100%)'
-                    : 'linear-gradient(90deg, rgba(8,18,15,0.56) 0%, rgba(8,18,15,0.20) 56%, transparent 100%)',
+                    ? 'linear-gradient(90deg, rgba(6,15,12,0.72) 0%, rgba(6,15,12,0.26) 44%, rgba(6,15,12,0.06) 100%)'
+                    : 'linear-gradient(90deg, rgba(250,247,239,0.70) 0%, rgba(250,247,239,0.22) 38%, transparent 60%)',
               }}
               aria-hidden="true"
             />
 
             <div className="relative z-[3] h-full p-4 flex flex-col justify-between">
-              <div className="flex flex-col items-start max-w-[62%]">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h2
-                    className="text-[24px] leading-none font-black tracking-[0.16em] drop-shadow-[0_2px_8px_rgba(0,0,0,0.92)]"
-                    style={{ fontFamily: 'var(--font-display)', color: '#fbf2d8' }}
-                  >
-                    {card.title}
-                  </h2>
-                  <span className="shrink-0 px-2 py-0.5 rounded-full text-[9.5px] font-black tracking-[0.12em] border bg-black/55 backdrop-blur-sm border-[#d4af37]/65 text-[#f7e6ba]">
-                    {card.badge}
-                  </span>
-                </div>
-                <p className="mt-1.5 text-[11.5px] font-bold tracking-[0.12em] text-[#f0dfb8] drop-shadow-[0_1px_4px_rgba(0,0,0,0.92)]">
-                  {card.subtitle}
-                </p>
-              </div>
+              <h2
+                className="text-[26px] leading-none font-black tracking-[0.18em]"
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  color: theme === 'dark' ? '#fbf2d8' : '#1b2620',
+                  textShadow:
+                    theme === 'dark'
+                      ? '0 2px 10px rgba(0, 0, 0, 0.88)'
+                      : '0 1px 10px rgba(252, 249, 240, 0.95)',
+                }}
+              >
+                {card.title}
+              </h2>
 
-              <div className="flex items-end justify-between gap-3 pt-3">
-                <p className="text-[10.5px] leading-snug text-[#ebe2ce]/92 max-w-[74%] drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">
-                  {card.detail}
-                </p>
+              <div className="flex items-end justify-end pt-3">
                 <span
                   className="shrink-0 inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10.5px] font-black tracking-widest border transition-transform group-hover:translate-x-0.5"
                   style={{
