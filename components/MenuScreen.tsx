@@ -2,9 +2,10 @@
 import React, { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { LevelConfig } from '../types';
-import DungeonTab from './tabs/DungeonTab';
+import JianghuHubTab from './tabs/JianghuHubTab';
 import CharacterTab from './tabs/CharacterTab';
 import PartyTab from './tabs/PartyTab';
+import GuildTab from './tabs/GuildTab';
 import GachaTab from './tabs/GachaTab';
 import SettingsTab from './tabs/SettingsTab';
 import type { CharacterDetailProps } from './CharacterDetailView';
@@ -172,7 +173,8 @@ const SoukouFb: React.FC<{ text: string }> = ({ text }) => (
 
 const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharacter, onShowCharacterDetail, onBackFromDetail, theme, onThemeToggle, bgmEnabled, onBgmToggle, bgmVolume, onVolumeChange, hudLive = true }) => {
   const [activeTab, setActiveTab] = useState<MenuTab>('dungeon');
-  const [dungeonDrawerOpen, setDungeonDrawerOpen] = useState(true);
+  const [dungeonDrawerOpen, setDungeonDrawerOpen] = useState(false);
+  const [showCodexInParty, setShowCodexInParty] = useState(false);
   const [isSummoning, setIsSummoning] = useState(false);
   const reduceNav = useReducedMotion();
   const activeNavIndex = TABS.indexOf(activeTab);
@@ -327,13 +329,34 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
       <div className="relative w-full h-full">
         <div className={`home-tab-paper-backdrop${clearPaper ? ' is-clear' : ''}`} aria-hidden="true" />
         <div {...paneProps('character', showTabs)}>
-          <CharacterTab levels={levels} onShowDetail={onShowCharacterDetail} />
+          {showCodexInParty ? (
+            <CharacterTab
+              levels={levels}
+              onShowDetail={onShowCharacterDetail}
+              onBack={() => setShowCodexInParty(false)}
+            />
+          ) : (
+            <PartyTab
+              theme={theme}
+              onOpenCodex={() => setShowCodexInParty(true)}
+            />
+          )}
         </div>
         <div {...paneProps('rank', showTabs)}>
-          <PartyTab theme={theme} />
+          <GuildTab
+            theme={theme}
+            ownSchoolName={playerData.schoolName || '救世軍卜維廉中學'}
+            ownSchoolDomain={playerData.schoolDomain || 'wbss.edu.hk'}
+          />
         </div>
         <div {...paneProps('dungeon', showTabs)}>
-          <DungeonTab levels={levels} onSelect={onSelect} theme={theme} isActive={hudLive && showTabs && activeTab === 'dungeon'} onDrawerOpenChange={setDungeonDrawerOpen} />
+          <JianghuHubTab
+            levels={levels}
+            onSelect={onSelect}
+            theme={theme}
+            isActive={hudLive && showTabs && activeTab === 'dungeon'}
+            onDrawerOpenChange={setDungeonDrawerOpen}
+          />
         </div>
         <div {...paneProps('gacha', showTabs)}>
           <GachaTab onIsSummoningChange={setIsSummoning} isActive={hudLive && showTabs && activeTab === 'gacha'} />

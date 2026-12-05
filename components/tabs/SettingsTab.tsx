@@ -4,6 +4,7 @@ import { watchAuthState, signOutUser, exitGuestMode, watchSurnameState, setSurna
 import { labelFor } from '../../src/lib/displayLabel';
 import { loadSettings, updateSettings, pushSettingsIfSynced } from '../../src/lib/settingsStore';
 import RankTab from './RankTab';
+import { GuofengSectionHeader } from '../ui/GuofengUI';
 
 interface SettingsTabProps {
   theme: 'light' | 'dark';
@@ -91,16 +92,14 @@ const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnab
         type="button"
         data-testid="settings-open-rank"
         onClick={() => setShowRankPage(true)}
-        className="w-full mb-6 p-4 rounded-2xl border flex items-center justify-between gap-3 text-left transition-all active:scale-[0.985] hover:border-[var(--gold-accent)] group"
-        style={{
-          backgroundColor: 'var(--panel-bg)',
-          borderColor: 'var(--panel-border)',
-          boxShadow: theme === 'dark'
-            ? '0 10px 26px rgba(0, 0, 0, 0.36), inset 0 0 0 1px rgba(212, 175, 55, 0.14)'
-            : '0 6px 18px rgba(42, 34, 20, 0.08), inset 0 0 0 1px rgba(212, 175, 55, 0.16)',
-        }}
+        className="gf-card gf-card--elevated w-full mb-6 p-4 flex items-center justify-between gap-3 text-left transition-transform active:scale-[0.985] group"
       >
-        <div className="flex items-center gap-3.5 min-w-0">
+        <span className="gf-card-inner-frame" aria-hidden="true" />
+        <span className="gf-corner gf-corner--tl" aria-hidden="true" />
+        <span className="gf-corner gf-corner--tr" aria-hidden="true" />
+        <span className="gf-corner gf-corner--bl" aria-hidden="true" />
+        <span className="gf-corner gf-corner--br" aria-hidden="true" />
+        <div className="relative z-[3] flex items-center gap-3.5 min-w-0">
           <div
             className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border"
             style={{
@@ -125,7 +124,7 @@ const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnab
             </span>
           </div>
         </div>
-        <div className="shrink-0 flex items-center gap-1 text-xs font-bold tracking-widest opacity-80 group-hover:translate-x-0.5 transition-transform" style={{ color: 'var(--gold-accent)' }}>
+        <div className="relative z-[3] shrink-0 flex items-center gap-1 text-xs font-bold tracking-widest opacity-80 group-hover:translate-x-0.5 transition-transform" style={{ color: 'var(--gold-accent)' }}>
           <span>入榜</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
             <path d="m9 18 6-6-6-6" />
@@ -134,13 +133,11 @@ const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnab
       </button>
 
       {/* 統一標題樣式 */}
-      <div className="flex items-center justify-between mb-6 px-1">
-        <div className="flex items-center gap-3">
-          <div className="w-1 h-4 bg-[var(--gold-accent)]"></div>
-          <span className="text-[12px] font-black tracking-[6px] uppercase" style={{ color: 'var(--text-main)' }}>修煉環境設定</span>
-        </div>
-        <span className="text-[10px] font-bold opacity-40" style={{ color: 'var(--text-sub)' }}>SYSTEM</span>
-      </div>
+      <GuofengSectionHeader
+        title="修煉環境設定"
+        tag="SYSTEM"
+        className="mb-5"
+      />
 
       <div className="w-full space-y-6">
         {/* 帳戶 */}

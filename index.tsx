@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import './src/styles/design-tokens.css';
 import './src/styles/home-chrome.css';
+import './src/styles/guofeng-ui.css';
 import './src/index.css';
 import { installBlockPinchZoom } from './src/lib/blockPinchZoom';
 import { containGameFrame } from './src/lib/gameContain';

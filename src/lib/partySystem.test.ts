@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  MAX_BREAKTHROUGH,
   PARTY_STORAGE_KEY,
   computeCharacterStats,
   computePartySummary,
   createDefaultPartyState,
   equipItemForCharacter,
   findEquipmentOwner,
+  getBreakthroughLevel,
   getOwnedPartyRoster,
   loadPartyState,
   promoteToLeader,
@@ -15,6 +17,7 @@ import {
   setSlotCharacter,
   swapPartySlots,
   unequipSlotForCharacter,
+  upgradeBreakthrough,
   type StorageLike,
 } from './partySystem';
 
@@ -26,10 +29,10 @@ function memoryStorage(): StorageLike {
   };
 }
 
-describe('partySystem（廟堂五人隊伍與裝備配置）', () => {
+describe('partySystem（豪杰五人隊伍、四件裝備與突破系統）', () => {
   it('預設陣容含 5 槽與有效主將技、總戰力', () => {
     const state = createDefaultPartyState();
-    const summary = computePartySummary(state.presets[0].slots, state.equipmentByChar);
+    const summary = computePartySummary(state.presets[0].slots, state.equipmentByChar, state.breakthroughByChar);
     expect(summary.memberCount).toBe(5);
     expect(summary.leaderId).toBe(3); // 柳宗元
     expect(summary.leaderSkill?.name).toBe('萬化冥合');
@@ -39,31 +42,27 @@ describe('partySystem（廟堂五人隊伍與裝備配置）', () => {
 
   it('setSlotCharacter 自動互換重複角色並支援移出空槽', () => {
     let state = createDefaultPartyState();
-    // 預設 [3, 1, 2, 7, 10]；把 7（孔子）放到 Slot 0 → 與 3（柳宗元）互換
     state = setSlotCharacter(state, 0, 7);
     expect(state.presets[0].slots).toEqual([7, 1, 2, 3, 10]);
 
-    // 移出 Slot 4
     state = setSlotCharacter(state, 4, null);
     expect(state.presets[0].slots).toEqual([7, 1, 2, 3, null]);
 
-    // 放入原本不在陣中的 13（李白）
     state = setSlotCharacter(state, 4, 13);
     expect(state.presets[0].slots).toEqual([7, 1, 2, 3, 13]);
   });
 
   it('promoteToLeader 可一鍵將隊員升為主將並即時更新共鳴提示', () => {
     let state = createDefaultPartyState();
-    state = promoteToLeader(state, 3); // 孔子（index 3）升為主將
+    state = promoteToLeader(state, 3);
     expect(state.presets[0].slots[0]).toBe(7);
-    const summary = computePartySummary(state.presets[0].slots, state.equipmentByChar);
+    const summary = computePartySummary(state.presets[0].slots, state.equipmentByChar, state.breakthroughByChar);
     expect(summary.leaderSkill?.name).toBe('至聖先師');
     expect(summary.synergyNote).toContain('儒家共鳴');
   });
 
-  it('equipItemForCharacter 強制唯一持有並自動自原持有者移轉，且正確加總屬性', () => {
+  it('四件裝備（帽／衣／武／寶）強制唯一持有、自動移轉並正確加總屬性與突破加成', () => {
     let state = createDefaultPartyState();
-    // 預設 wp_biyu_xiao 由 3（柳宗元）佩戴；給 7（孔子）穿戴 wp_chunchiu_bi 後再轉給柳宗元
     state = equipItemForCharacter(state, 7, 'wp_chunchiu_bi');
     expect(findEquipmentOwner(state, 'wp_chunchiu_bi')).toBe(7);
 
@@ -72,21 +71,36 @@ describe('partySystem（廟堂五人隊伍與裝備配置）', () => {
     expect(state.equipmentByChar[7].weapon).toBeNull();
     expect(state.equipmentByChar[3].weapon).toBe('wp_chunchiu_bi');
 
-    const stats = computeCharacterStats(3, state.equipmentByChar[3]);
-    // 柳宗元 850/78 + 春秋朱筆(120/28) + 西山霧隱珮(100/10) + 師說傳道卷(95/12)
-    expect(stats.totalHp).toBe(850 + 120 + 100 + 95);
-    expect(stats.totalAtk).toBe(78 + 28 + 10 + 12);
+    // 穿戴絕品冠帽與衣袍
+    state = equipItemForCharacter(state, 3, 'hl_jin_guan');
+    state = equipItemForCharacter(state, 3, 'ar_he_chang');
 
-    // 卸下兵刃
+    const statsBt0 = computeCharacterStats(3, state.equipmentByChar[3], 0);
+    // 柳宗元 850/78 + 進賢金冠(110/10) + 逍遙鶴氅(165/12) + 春秋朱筆(120/28) + 西山霧隱珮(100/10)
+    expect(statsBt0.totalHp).toBe(850 + 110 + 165 + 120 + 100);
+    expect(statsBt0.totalAtk).toBe(78 + 10 + 12 + 28 + 10);
+
+    // 突破至 5 破夾限驗證
+    let btState = state;
+    for (let i = 0; i < 8; i++) {
+      btState = upgradeBreakthrough(btState, 3);
+    }
+    expect(getBreakthroughLevel(btState, 3)).toBe(MAX_BREAKTHROUGH);
+    const statsBt5 = computeCharacterStats(3, btState.equipmentByChar[3], getBreakthroughLevel(btState, 3));
+    expect(statsBt5.totalHp).toBeGreaterThan(statsBt0.totalHp);
+    expect(statsBt5.totalAtk).toBeGreaterThan(statsBt0.totalAtk);
+
+    // 卸下兵武
     state = unequipSlotForCharacter(state, 3, 'weapon');
     expect(state.equipmentByChar[3].weapon).toBeNull();
   });
 
-  it('支援三組陣容持久化與損毀資料安全降級', () => {
+  it('支援三組陣容＋突破持久化，並對舊版三槽存檔與損毀資料安全降級', () => {
     const store = memoryStorage();
     let state = createDefaultPartyState();
-    state = setActivePreset(state, 2); // 陣容三（李白單人）
-    const soloSummary = computePartySummary(state.presets[2].slots, state.equipmentByChar);
+    state = setActivePreset(state, 2);
+    state = upgradeBreakthrough(state, 13);
+    const soloSummary = computePartySummary(state.presets[2].slots, state.equipmentByChar, state.breakthroughByChar);
     expect(soloSummary.memberCount).toBe(1);
     expect(soloSummary.synergyNote).toContain('單人上陣');
 
@@ -94,6 +108,21 @@ describe('partySystem（廟堂五人隊伍與裝備配置）', () => {
     const loaded = loadPartyState(store);
     expect(loaded.activePreset).toBe(2);
     expect(loaded.presets[2].slots).toEqual([13, null, null, null, null]);
+    expect(getBreakthroughLevel(loaded, 13)).toBe(1);
+
+    // 舊版三槽 JSON（含 tome）安全遷移，不崩潰
+    store.setItem(
+      PARTY_STORAGE_KEY,
+      JSON.stringify({
+        activePreset: 0,
+        presets: [{ name: '陣容一', slots: [3, 1, 2, 7, 10] }],
+        equipmentByChar: { '3': { weapon: 'wp_biyu_xiao', relic: 'rl_xishan_fu', tome: 'tm_shishuo' } },
+      }),
+    );
+    const migrated = loadPartyState(store);
+    expect(migrated.equipmentByChar[3].weapon).toBe('wp_biyu_xiao');
+    expect(migrated.equipmentByChar[3].relic).toBe('rl_xishan_fu');
+    expect(migrated.equipmentByChar[3].helm).toBeNull();
 
     // 損毀 JSON 安全還原預設
     store.setItem(PARTY_STORAGE_KEY, '{bad');

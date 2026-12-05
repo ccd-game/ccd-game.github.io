@@ -3,6 +3,7 @@ import { LevelConfig } from '../types';
 import { UI_STATIC_TEXT } from '../constants';
 import { clearLevelMistakes, getMistakesForLevel, type StoredMistakeItem } from '../src/lib/mistakeNotebook';
 import MistakeNotebookDrawer, { type MistakeDisplayItem } from './MistakeNotebookDrawer';
+import { GuofengButton } from './ui/GuofengUI';
 
 /**
  * 入陣：選擇方式的小視窗（取代原本整頁的 LoadingScreen）。
@@ -68,43 +69,50 @@ const EnterModeModal: React.FC<{
         role="dialog"
         aria-modal="true"
         aria-label="選擇入陣方式"
-        className="animate-modal-card relative w-[320px] max-w-full bg-[#111c18] rounded-[24px] border border-[#d4af37]/40 shadow-[0_20px_60px_rgba(0,0,0,0.85),inset_0_0_0_1px_rgba(212,175,55,0.14)] pt-8 pb-8 px-5 flex flex-col items-center text-center"
+        className="gf-card gf-card--elevated animate-modal-card relative w-[320px] max-w-full pt-8 pb-7 px-5 flex flex-col items-center text-center"
       >
-        <div className="absolute inset-2 rounded-[18px] border border-[#d4af37]/15 pointer-events-none" aria-hidden="true" />
-        <h2 className="text-[1.45rem] text-[#f0d484] mb-3 border-b border-[#d4af37]/30 pb-2 px-3 font-bold">
+        <span className="gf-card-inner-frame" aria-hidden="true" />
+        <span className="gf-corner gf-corner--tl" aria-hidden="true" />
+        <span className="gf-corner gf-corner--tr" aria-hidden="true" />
+        <span className="gf-corner gf-corner--bl" aria-hidden="true" />
+        <span className="gf-corner gf-corner--br" aria-hidden="true" />
+        <h2 className="relative z-[3] text-[1.4rem] mb-3 border-b pb-2 px-3 font-bold" style={{ color: 'var(--gf-gold-bright)', borderColor: 'var(--gf-card-border)' }}>
           敵將──{level?.bossName}
         </h2>
-        <p className="text-[0.98rem] leading-relaxed text-[#d9d2c3] tracking-widest mb-5">
+        <p className="relative z-[3] text-[0.95rem] leading-relaxed tracking-widest mb-5" style={{ color: 'var(--text-main)' }}>
           墮入永恆地城，<br />唯有通曉古聖賢之意，<br />方能破陣而歸。
         </p>
 
         {storedMistakes.length > 0 && (
-          <button
-            type="button"
+          <GuofengButton
+            variant="jade"
+            size="sm"
             data-testid="enter-mistakes-btn"
             onClick={() => setOpenForLevelId(levelId)}
-            className="mb-5 px-3.5 py-1.5 rounded-full bg-[#1a2c24] border border-[#d4af37]/45 text-[12px] tracking-[0.12em] text-[#f0d484] active:scale-95 hover:border-[#d4af37]/75 transition-colors"
+            className="relative z-[3] mb-5"
           >
             溫故手札：本關曾錯 {storedMistakes.length} 題 ▸
-          </button>
+          </GuofengButton>
         )}
 
-        <div className="w-full flex flex-col items-center gap-5">
-          <button
-            type="button"
+        <div className="relative z-[3] w-full flex flex-col items-center gap-3.5">
+          <GuofengButton
+            variant="confirm"
+            size="lg"
             onClick={onConfirm}
             disabled={isLoading}
-            className={`modern-glass-btn whitespace-nowrap active:scale-95 !bg-[#d4af37] !text-[#0e1513] !border-[#d4af37] !shadow-[0_0_35px_rgba(212,175,55,0.38)] ${isLoading ? 'opacity-50 cursor-not-allowed' : 'hover:brightness-110'}`}
+            className="w-full"
           >
             {isLoading ? '感 應 中' : UI_STATIC_TEXT.LOADING.startBtn}
-          </button>
-          <button
-            type="button"
+          </GuofengButton>
+          <GuofengButton
+            variant="cancel"
+            size="lg"
             onClick={onCancel}
-            className="modern-glass-btn active:scale-95 !bg-[#1b2b25]/80 !border-[#d4af37]/30 !text-[#ede6d6]"
+            className="w-full"
           >
             {UI_STATIC_TEXT.LOADING.cancelBtn}
-          </button>
+          </GuofengButton>
         </div>
       </div>
 

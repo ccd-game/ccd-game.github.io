@@ -1,14 +1,15 @@
 /**
- * 《文言地城》裝備典庫（三槽：兵刃 weapon / 佩飾 relic / 典籍 tome）
+ * 《文言地城》裝備典庫（四槽：帽 helm / 衣 armor / 武 weapon / 寶 relic）
  *
  * 數值平衡契約（依 reply-005 & decision-003-005 校準）：
- * - 絕品同槽 ATK／HP 均高於或等於該槽最佳珍品（零倒掛）
- * - 三槽滿配總加成控管於角色基礎約 35–55%（不膨脹）
+ * - 四槽絕品 ATK／HP 下限均高於或等於同槽珍品上限（零倒掛）
  * - 裝備數值與答對時間分／12 秒防作弊下限零耦合（採方案 A）
  */
 
-export type EquipSlot = 'weapon' | 'relic' | 'tome';
+export type EquipSlot = 'helm' | 'armor' | 'weapon' | 'relic';
 export type EquipRarity = 'common' | 'rare' | 'epic';
+
+export const EQUIP_SLOTS_ORDER: readonly EquipSlot[] = ['helm', 'armor', 'weapon', 'relic'];
 
 export interface EquipmentItem {
   id: string;
@@ -24,9 +25,10 @@ export interface EquipmentItem {
 }
 
 export const EQUIP_SLOT_META: Record<EquipSlot, { label: string; short: string; emptyHint: string }> = {
-  weapon: { label: '兵刃', short: '刃', emptyHint: '未佩兵刃' },
-  relic:  { label: '佩飾', short: '佩', emptyHint: '未佩法寶' },
-  tome:   { label: '典籍', short: '典', emptyHint: '未攜典籍' },
+  helm:   { label: '冠帽', short: '帽', emptyHint: '未戴冠帽' },
+  armor:  { label: '衣袍', short: '衣', emptyHint: '未著衣袍' },
+  weapon: { label: '兵武', short: '武', emptyHint: '未佩兵武' },
+  relic:  { label: '珍寶', short: '寶', emptyHint: '未佩珍寶' },
 };
 
 export const EQUIP_RARITY_META: Record<EquipRarity, { label: string; color: string; bgDark: string; bgLight: string }> = {
@@ -36,7 +38,131 @@ export const EQUIP_RARITY_META: Record<EquipRarity, { label: string; color: stri
 };
 
 export const EQUIPMENT_CATALOG: readonly EquipmentItem[] = [
-  // ── 兵刃（Weapon｜凡 +12 / 珍 +18–22 / 絕 +28–34） ──
+  // ── 帽（Helm｜凡 +40/+3 / 珍 +75–80/+6–7 / 絕 +95–125/+9–12） ──
+  {
+    id: 'hl_jin_guan',
+    name: '進賢金冠',
+    slot: 'helm',
+    rarity: 'epic',
+    hpBonus: 110,
+    atkBonus: 10,
+    flavor: '君子正衣冠、尊瞻視，文德並茂。',
+    sourceChapter: '《論仁、論孝、論君子》',
+  },
+  {
+    id: 'hl_han_guan',
+    name: '漢相青冠',
+    slot: 'helm',
+    rarity: 'epic',
+    hpBonus: 95,
+    atkBonus: 12,
+    flavor: '先帝託孤之禮冠，謀定而後動。',
+    sourceChapter: '《出師表》',
+  },
+  {
+    id: 'hl_zhao_kui',
+    name: '趙將兜鍪',
+    slot: 'helm',
+    rarity: 'epic',
+    hpBonus: 125,
+    atkBonus: 9,
+    flavor: '百戰老將玄銅戰盔，堅守不移。',
+    sourceChapter: '《廉頗藺相如列傳》',
+  },
+  {
+    id: 'hl_qing_ze',
+    name: '西山青幘',
+    slot: 'helm',
+    rarity: 'rare',
+    hpBonus: 75,
+    atkBonus: 7,
+    flavor: '漫步永州幽壑所戴青布幘，淡泊明志。',
+    sourceChapter: '《始得西山宴遊記》',
+  },
+  {
+    id: 'hl_yueyang_guan',
+    name: '洞庭竹冠',
+    slot: 'helm',
+    rarity: 'rare',
+    hpBonus: 80,
+    atkBonus: 6,
+    flavor: '登樓遠眺銜遠山吞長江之清雅竹冠。',
+    sourceChapter: '《岳陽樓記》',
+  },
+  {
+    id: 'hl_bu_jin',
+    name: '素色儒巾',
+    slot: 'helm',
+    rarity: 'common',
+    hpBonus: 40,
+    atkBonus: 3,
+    flavor: '書生初行江湖之素巾，清爽整潔。',
+    sourceChapter: '文言地城',
+  },
+
+  // ── 衣（Armor｜凡 +65/+3 / 珍 +120–130/+6–7 / 絕 +165–210/+9–12） ──
+  {
+    id: 'ar_xuan_jia',
+    name: '玄鐵明光甲',
+    slot: 'armor',
+    rarity: 'epic',
+    hpBonus: 210,
+    atkBonus: 9,
+    flavor: '北伐重甲，銀輝映日，氣血厚重無匹。',
+    sourceChapter: '《出師表》',
+  },
+  {
+    id: 'ar_xiang_pao',
+    name: '雲錦上卿袍',
+    slot: 'armor',
+    rarity: 'epic',
+    hpBonus: 180,
+    atkBonus: 10,
+    flavor: '澠池立功所賜錦袍，外柔內剛。',
+    sourceChapter: '《廉頗藺相如列傳》',
+  },
+  {
+    id: 'ar_he_chang',
+    name: '逍遙鶴氅',
+    slot: 'armor',
+    rarity: 'epic',
+    hpBonus: 165,
+    atkBonus: 12,
+    flavor: '乘風御氣、徘徊無何有之鄉之羽衣。',
+    sourceChapter: '《逍遙遊》',
+  },
+  {
+    id: 'ar_shishuo_yi',
+    name: '青衿傳道袍',
+    slot: 'armor',
+    rarity: 'rare',
+    hpBonus: 120,
+    atkBonus: 7,
+    flavor: '師者傳道受業解惑之正色深衣。',
+    sourceChapter: '《師說》',
+  },
+  {
+    id: 'ar_quanxue_yi',
+    name: '青藍勸學衫',
+    slot: 'armor',
+    rarity: 'rare',
+    hpBonus: 130,
+    atkBonus: 6,
+    flavor: '青取之於藍而青於藍，歷練愈深。',
+    sourceChapter: '《勸學》',
+  },
+  {
+    id: 'ar_su_shan',
+    name: '粗布書衫',
+    slot: 'armor',
+    rarity: 'common',
+    hpBonus: 65,
+    atkBonus: 3,
+    flavor: '地城入門常服，輕便耐行。',
+    sourceChapter: '文言地城',
+  },
+
+  // ── 武（Weapon｜凡 +12 / 珍 +18–22 / 絕 +28–34） ──
   {
     id: 'wp_qinglian_jian',
     name: '青蓮酒劍',
@@ -98,7 +224,7 @@ export const EQUIPMENT_CATALOG: readonly EquipmentItem[] = [
     sourceChapter: '文言地城',
   },
 
-  // ── 佩飾（Relic｜凡 +60 HP / 珍 +100–110 HP, +8–10 ATK / 絕 +140–160 HP, +12–16 ATK） ──
+  // ── 寶（Relic｜凡 +60 HP / 珍 +100–110 HP, +8–10 ATK / 絕 +140–160 HP, +12–16 ATK） ──
   {
     id: 'rl_heshi_bi',
     name: '和氏璧',
@@ -157,68 +283,6 @@ export const EQUIPMENT_CATALOG: readonly EquipmentItem[] = [
     hpBonus: 60,
     atkBonus: 4,
     flavor: '溫潤玄玉，略增文氣底蘊。',
-    sourceChapter: '文言地城',
-  },
-
-  // ── 典籍（Tome｜凡 +50 HP, +6 ATK / 珍 +75–95 HP, +12–16 ATK / 絕 +115–135 HP, +18–22 ATK） ──
-  {
-    id: 'tm_chushibiao',
-    name: '出師表真跡',
-    slot: 'tome',
-    rarity: 'epic',
-    hpBonus: 115,
-    atkBonus: 22,
-    flavor: '臨表涕零，忠貞貫日，攻守兼備。',
-    sourceChapter: '《出師表》',
-  },
-  {
-    id: 'tm_lunyu_ben',
-    name: '論語善本',
-    slot: 'tome',
-    rarity: 'epic',
-    hpBonus: 135,
-    atkBonus: 18,
-    flavor: '仁孝君子之道，厚德載物。',
-    sourceChapter: '《論語》',
-  },
-  {
-    id: 'tm_liuguo_ce',
-    name: '六國策論',
-    slot: 'tome',
-    rarity: 'rare',
-    hpBonus: 75,
-    atkBonus: 16,
-    flavor: '弊在賂秦，辭鋒犀利，洞徹大局。',
-    sourceChapter: '《六國論》',
-  },
-  {
-    id: 'tm_shishuo',
-    name: '師說傳道卷',
-    slot: 'tome',
-    rarity: 'rare',
-    hpBonus: 95,
-    atkBonus: 12,
-    flavor: '傳道受業解惑，破除恥學之弊。',
-    sourceChapter: '《師說》',
-  },
-  {
-    id: 'tm_quanxue',
-    name: '勸學青簡',
-    slot: 'tome',
-    rarity: 'rare',
-    hpBonus: 85,
-    atkBonus: 14,
-    flavor: '積土成山，鍥而不舍，日積月累。',
-    sourceChapter: '《勸學》',
-  },
-  {
-    id: 'tm_zhujian',
-    name: '古文竹簡',
-    slot: 'tome',
-    rarity: 'common',
-    hpBonus: 50,
-    atkBonus: 6,
-    flavor: '常讀古文善本，溫故知新。',
     sourceChapter: '文言地城',
   },
 ];

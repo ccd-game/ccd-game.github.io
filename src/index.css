@@ -875,7 +875,7 @@
             font-family: var(--font-display); font-weight: 600; font-size: 20px;
             letter-spacing: 0; text-indent: 0; /* letter-spacing 改由 .home-cta-label 處理以利置中 */
             color: var(--ink);
-            transition: filter .2s, transform .15s;
+            transition: transform .15s;
         }
         /*
          * 卷軸組裝（原生 1114×631＝左軸88＋畫心938＋右軸88）：
@@ -889,7 +889,8 @@
             width: auto;
             aspect-ratio: 1114 / 631;
             max-width: 100%;
-            transform: translate(-50%, -50%);
+            transform: translate3d(-50%, -50%, 0);
+            backface-visibility: hidden;
             pointer-events: none;
             /* 軸位移：translateX % 相對軸自身寬 88；469/88≈5.329545 → 合上時各移半紙寬 */
             --axle-shift: calc(var(--scroll-p, 1) * 532.954545%);
@@ -901,6 +902,7 @@
             display: block;
             overflow: hidden;
             background: transparent;
+            backface-visibility: hidden;
         }
         .home-cta-axle img,
         .home-cta-paper img {
@@ -913,20 +915,21 @@
         .home-cta-axle-left {
             left: 0;
             width: calc(88 / 1114 * 100%);
-            transform: translateX(var(--axle-shift));
+            transform: translate3d(var(--axle-shift), 0, 0);
             will-change: transform;
             z-index: 2;
         }
         .home-cta-axle-right {
             left: calc(1026 / 1114 * 100%);
             width: calc(88 / 1114 * 100%);
-            transform: translateX(calc(-1 * var(--axle-shift)));
+            transform: translate3d(calc(-1 * var(--axle-shift)), 0, 0);
             will-change: transform;
             z-index: 2;
         }
         .home-cta-paper {
-            left: calc(88 / 1114 * 100%);
-            width: calc(938 / 1114 * 100%);
+            /* 左右各伸入 z2 卷軸底 2px，杜絕小數縮放或 hover 時露出 1px 縫隙 */
+            left: calc(86 / 1114 * 100%);
+            width: calc(942 / 1114 * 100%);
             z-index: 1;
             /* 自中心外擴：p=1→inset 50%（全遮）；p=0→inset 0（全露）；禁改 width／scaleX */
             clip-path: inset(0 calc(var(--scroll-p, 1) * 50%) 0 calc(var(--scroll-p, 1) * 50%));
@@ -955,10 +958,16 @@
         .dark-mode .home-cta-label {
             text-shadow: 0 1px 4px rgba(4, 15, 11, 0.90), 0 0 10px rgba(212, 175, 55, 0.26);
         }
-        /* 保留輕微按下回饋；勿改卷軸幾何 */
-        .home-cta:hover { filter: brightness(1.06); }
+        /* 禁於 .home-cta:hover 切換 filter，避免合成層升降導致卷軸接縫 1px 像素偏差 */
+        .home-cta:hover .home-cta-label {
+            text-shadow: 0 0 12px rgba(212, 175, 55, 0.45);
+        }
+        .dark-mode .home-cta:hover .home-cta-label {
+            color: #fff3d2;
+            text-shadow: 0 1px 4px rgba(4, 15, 11, 0.92), 0 0 16px rgba(235, 200, 108, 0.52);
+        }
         .home-cta:active { transform: scale(.98); }
-        .home-cta:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; filter: brightness(1.1); border-radius: 8px; }
+        .home-cta:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; border-radius: 8px; }
 
         /* 篇章列（竹簡） */
         .home-section-title { font-family: var(--font-display); font-weight: 600; font-size: 18px; letter-spacing: 3px; color: var(--home-text); }

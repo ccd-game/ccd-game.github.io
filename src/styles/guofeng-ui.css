@@ -1,0 +1,137 @@
+/* ============================================================================
+ * 《文言地城》方案三・國風產品級複用 UI 元件樣式（日／夜雙態自動協調）
+ * 材質語彙：玄漆翠墨描金（黑夜） × 溫潤宣玉青翠描金（日間）
+ * ============================================================================ */
+
+:root {
+  --gf-card-bg: rgba(247, 243, 234, 0.90);
+  --gf-card-elevated-bg: linear-gradient(180deg, rgba(252, 249, 241, 0.96) 0%, rgba(242, 236, 222, 0.94) 100%);
+  --gf-card-inset-bg: rgba(235, 229, 214, 0.65);
+  --gf-card-border: rgba(182, 146, 62, 0.48);
+  --gf-card-inner-border: rgba(182, 146, 62, 0.20);
+  --gf-card-shadow: 0 8px 22px rgba(34, 28, 16, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --gf-gold-bright: #b68a28;
+  --gf-gold-metal: linear-gradient(180deg, #f3dc93 0%, #d4af37 52%, #ae8620 100%);
+  --gf-jade-btn-bg: linear-gradient(180deg, #274f40 0%, #19382d 100%);
+  --gf-jade-btn-text: #f7ebd0;
+  --gf-cancel-bg: linear-gradient(180deg, rgba(244, 239, 226, 0.95) 0%, rgba(232, 224, 206, 0.95) 100%);
+  --gf-cancel-text: #2a2419;
+  --gf-back-bg: rgba(249, 245, 236, 0.92);
+  --gf-back-text: #2e2618;
+}
+
+.dark-mode {
+  --gf-card-bg: rgba(17, 29, 24, 0.92);
+  --gf-card-elevated-bg: linear-gradient(180deg, rgba(23, 39, 33, 0.96) 0%, rgba(14, 23, 20, 0.96) 100%);
+  --gf-card-inset-bg: rgba(11, 19, 16, 0.72);
+  --gf-card-border: rgba(212, 175, 55, 0.42);
+  --gf-card-inner-border: rgba(212, 175, 55, 0.15);
+  --gf-card-shadow: 0 12px 30px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(245, 224, 158, 0.10);
+  --gf-gold-bright: #f0d484;
+  --gf-gold-metal: linear-gradient(180deg, #f4df9b 0%, #d4af37 54%, #a87f1e 100%);
+  --gf-jade-btn-bg: linear-gradient(180deg, #1d3a2f 0%, #12261f 100%);
+  --gf-jade-btn-text: #f5e6be;
+  --gf-cancel-bg: linear-gradient(180deg, rgba(25, 42, 36, 0.94) 0%, rgba(16, 28, 24, 0.94) 100%);
+  --gf-cancel-text: #ede6d6;
+  --gf-back-bg: rgba(16, 28, 24, 0.92);
+  --gf-back-text: #f0d484;
+}
+
+/* 國風雙框卡片（含四隅回紋金飾角標） */
+.gf-card {
+  position: relative;
+  border-radius: 18px;
+  border: 1px solid var(--gf-card-border);
+  background: var(--gf-card-bg);
+  box-shadow: var(--gf-card-shadow);
+  overflow: hidden;
+}
+.gf-card--elevated {
+  background: var(--gf-card-elevated-bg);
+}
+.gf-card--inset {
+  border-radius: 14px;
+  background: var(--gf-card-inset-bg);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.16);
+}
+.gf-card-inner-frame {
+  position: absolute;
+  inset: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--gf-card-inner-border);
+  pointer-events: none;
+  z-index: 1;
+}
+.gf-corner {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  z-index: 2;
+  border-color: var(--gf-gold-bright);
+  opacity: 0.72;
+}
+.gf-corner--tl { top: 4px; left: 4px; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 4px; }
+.gf-corner--tr { top: 4px; right: 4px; border-top: 2px solid; border-right: 2px solid; border-top-right-radius: 4px; }
+.gf-corner--bl { bottom: 4px; left: 4px; border-bottom: 2px solid; border-left: 2px solid; border-bottom-left-radius: 4px; }
+.gf-corner--br { bottom: 4px; right: 4px; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 4px; }
+
+/* 國風統一按鈕 */
+.gf-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  border-radius: 999px;
+  transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.gf-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.gf-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.gf-btn--sm { padding: 6px 13px; font-size: 11px; }
+.gf-btn--md { padding: 9px 18px; font-size: 13px; }
+.gf-btn--lg { padding: 11px 24px; font-size: 14px; }
+
+.gf-btn--confirm {
+  background: var(--gf-gold-metal);
+  color: #14110b;
+  border: 1px solid #f7e3a1;
+  box-shadow: 0 4px 16px rgba(212, 175, 55, 0.34), inset 0 1px 0 rgba(255, 250, 224, 0.65);
+}
+.gf-btn--jade {
+  background: var(--gf-jade-btn-bg);
+  color: var(--gf-jade-btn-text);
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  box-shadow: 0 4px 14px rgba(10, 28, 22, 0.35), inset 0 1px 0 rgba(240, 212, 132, 0.20);
+}
+.gf-btn--cancel {
+  background: var(--gf-cancel-bg);
+  color: var(--gf-cancel-text);
+  border: 1px solid var(--gf-card-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.gf-btn--back {
+  background: var(--gf-back-bg);
+  color: var(--gf-back-text);
+  border: 1px solid var(--gf-card-border);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(240, 212, 132, 0.18);
+  padding: 6px 14px 6px 10px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+}
+.gf-btn--danger {
+  background: linear-gradient(180deg, rgba(138, 36, 36, 0.92) 0%, rgba(92, 22, 22, 0.94) 100%);
+  color: #fde8e8;
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  box-shadow: 0 4px 12px rgba(92, 22, 22, 0.32);
+}

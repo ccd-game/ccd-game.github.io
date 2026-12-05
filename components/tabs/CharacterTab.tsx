@@ -4,6 +4,7 @@ import { LevelConfig } from '../../types';
 import { portraitStyle } from '../../data/portraits';
 import { watchAuthState } from '../../src/lib/firebase';
 import type { CharacterDetailProps } from '../CharacterDetailView';
+import { GuofengButton } from '../ui/GuofengUI';
 
 export type CodexCharacter = CharacterDetailProps['char'] & {
   weaponImg?: string;
@@ -18,6 +19,7 @@ export type CodexCharacter = CharacterDetailProps['char'] & {
 interface CharacterTabProps {
   levels: LevelConfig[];
   onShowDetail: (char: CharacterDetailProps['char']) => void;
+  onBack?: () => void;
 }
 
 type CodexEntry = {
@@ -86,7 +88,7 @@ function isCodexUnlocked(id: number, levels: LevelConfig[], isGuest: boolean): b
   return false;
 }
 
-const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail }) => {
+const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBack }) => {
   const [isGuest, setIsGuest] = useState(false);
   useEffect(() => watchAuthState((s) => {
     setIsGuest(s.status === 'guest' || s.isGuest === true);
@@ -117,6 +119,16 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail }) => 
 
   return (
     <div className="flex-1 overflow-y-auto p-5 custom-scrollbar tab-slide-active relative" style={{ backgroundColor: 'transparent' }}>
+      {onBack && (
+        <div className="mb-3.5 flex items-center justify-between">
+          <GuofengButton variant="back" data-testid="codex-back-to-party" onClick={onBack}>
+            返回編成
+          </GuofengButton>
+          <span className="text-[10.5px] font-bold tracking-[0.2em]" style={{ color: 'var(--gf-gold-bright)' }}>
+            豪杰圖鑒
+          </span>
+        </div>
+      )}
       <div className="flex items-center justify-between mb-6 px-1">
         <div className="flex items-center gap-3">
           <div className="w-1 h-4 bg-[var(--gold-accent)]"></div>

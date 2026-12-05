@@ -1,17 +1,20 @@
 /**
- * 《文言地城》廟堂隊伍與裝備配置系統（純邏輯＋本機儲存，不依賴 React／Firebase）。
+ * 《文言地城》豪杰隊伍編成、四件裝備（帽／衣／武／寶）與突破系統（純邏輯＋本機儲存）。
  *
  * - 每組陣容固定 5 個位置：Slot 0 ＝ 主將（隊長），Slots 1–4 ＝ 副將（隊員）。
  * - 支援 3 組可切換預設陣容（陣容一／二／三）。
- * - 裝備以「角色 ID」綁定（`equipmentByChar`），角色換位或跨陣容時裝備隨身保留；
- *   同一件唯一裝備若已由另一名角色佩戴，改配時會自動移轉，避免分身複製。
+ * - 裝備以「角色 ID」綁定四槽（`helm / armor / weapon / relic`），角色換位或跨陣容時裝備隨身保留；
+ *   同一件唯一裝備若已由另一名角色佩戴，改配時自動移轉，避免分身複製。
+ * - 突破級數（0..5 破）提升角色基礎數值展示（每破 +8% HP/ATK），與戰鬥答題時間分／12 秒下限零耦合。
  */
 import { CHARACTER_DETAILS } from '../../data/characters';
-import { EQUIPMENT_BY_ID, type EquipSlot } from '../../data/equipment';
+import { EQUIPMENT_BY_ID, EQUIP_SLOTS_ORDER, type EquipSlot } from '../../data/equipment';
 
 export const PARTY_STORAGE_KEY = 'ccd_party_state_v1';
 export const PARTY_SIZE = 5;
 export const PRESET_COUNT = 3;
+export const MAX_BREAKTHROUGH = 5;
+export const BREAKTHROUGH_STEP_PCT = 0.08;
 
 export interface PartyRosterEntry {
   id: number;
@@ -63,9 +66,10 @@ export const ROSTER_BY_ID: Readonly<Record<number, PartyRosterEntry>> = Object.f
 export type PartySlots = [number | null, number | null, number | null, number | null, number | null];
 
 export interface CharacterLoadout {
+  helm: string | null;
+  armor: string | null;
   weapon: string | null;
   relic: string | null;
-  tome: string | null;
 }
 
 export interface PartyPreset {
@@ -77,11 +81,15 @@ export interface PartyState {
   activePreset: number;
   presets: PartyPreset[];
   equipmentByChar: Record<number, CharacterLoadout>;
+  breakthroughByChar: Record<number, number>;
 }
 
 export interface CharacterComputedStats {
   baseHp: number;
   baseAtk: number;
+  breakthroughLevel: number;
+  breakthroughHp: number;
+  breakthroughAtk: number;
   bonusHp: number;
   bonusAtk: number;
   totalHp: number;
@@ -103,7 +111,7 @@ export interface StorageLike {
 }
 
 export function emptyLoadout(): CharacterLoadout {
-  return { weapon: null, relic: null, tome: null };
+  return { helm: null, armor: null, weapon: null, relic: null };
 }
 
 export function createDefaultPartyState(): PartyState {
@@ -115,13 +123,17 @@ export function createDefaultPartyState(): PartyState {
       { name: '陣容三', slots: [13, null, null, null, null] },
     ],
     equipmentByChar: {
-      3: { weapon: 'wp_biyu_xiao', relic: 'rl_xishan_fu', tome: 'tm_shishuo' },
-      1: { weapon: 'wp_qingtong_jian', relic: null, tome: null },
-      2: { weapon: 'wp_jingji_zhan', relic: null, tome: null },
-      // 依 reply-005：預設配裝不塞三絕品，保留絕品供玩家自行配置
-      7: { weapon: null, relic: 'rl_yueyang_ling', tome: 'tm_quanxue' },
-      10: { weapon: null, relic: 'rl_mo_yu', tome: 'tm_liuguo_ce' },
-      13: { weapon: null, relic: null, tome: 'tm_zhujian' },
+      3: { helm: 'hl_qing_ze', armor: 'ar_shishuo_yi', weapon: 'wp_biyu_xiao', relic: 'rl_xishan_fu' },
+      1: { helm: null, armor: null, weapon: 'wp_qingtong_jian', relic: null },
+      2: { helm: null, armor: null, weapon: 'wp_jingji_zhan', relic: null },
+      // 依 reply-005：預設配裝不塞全絕品，保留絕品供玩家自行配置
+      7: { helm: 'hl_yueyang_guan', armor: 'ar_quanxue_yi', weapon: null, relic: 'rl_yueyang_ling' },
+      10: { helm: 'hl_bu_jin', armor: 'ar_su_shan', weapon: null, relic: 'rl_mo_yu' },
+      13: { helm: null, armor: null, weapon: null, relic: null },
+    },
+    breakthroughByChar: {
+      3: 1,
+      7: 1,
     },
   };
 }
@@ -130,13 +142,44 @@ export function getCharacterLoadout(state: PartyState, charId: number): Characte
   return state.equipmentByChar[charId] ?? emptyLoadout();
 }
 
-export function computeCharacterStats(charId: number, loadout: CharacterLoadout): CharacterComputedStats {
+export function getBreakthroughLevel(state: PartyState, charId: number): number {
+  const raw = state.breakthroughByChar?.[charId] ?? 0;
+  return Math.max(0, Math.min(MAX_BREAKTHROUGH, Math.floor(raw)));
+}
+
+export function setBreakthroughLevel(state: PartyState, charId: number, level: number): PartyState {
+  if (!ROSTER_BY_ID[charId]) return state;
+  const clamped = Math.max(0, Math.min(MAX_BREAKTHROUGH, Math.floor(level)));
+  return {
+    ...state,
+    breakthroughByChar: {
+      ...state.breakthroughByChar,
+      [charId]: clamped,
+    },
+  };
+}
+
+export function upgradeBreakthrough(state: PartyState, charId: number): PartyState {
+  const cur = getBreakthroughLevel(state, charId);
+  if (cur >= MAX_BREAKTHROUGH) return state;
+  return setBreakthroughLevel(state, charId, cur + 1);
+}
+
+export function computeCharacterStats(
+  charId: number,
+  loadout: CharacterLoadout,
+  breakthroughLevel = 0,
+): CharacterComputedStats {
   const detail = CHARACTER_DETAILS[charId];
   const baseHp = detail?.stats.hp ?? 800;
   const baseAtk = detail?.stats.atk ?? 80;
+  const bt = Math.max(0, Math.min(MAX_BREAKTHROUGH, Math.floor(breakthroughLevel)));
+  const breakthroughHp = Math.round(baseHp * bt * BREAKTHROUGH_STEP_PCT);
+  const breakthroughAtk = Math.round(baseAtk * bt * BREAKTHROUGH_STEP_PCT);
+
   let bonusHp = 0;
   let bonusAtk = 0;
-  for (const slot of ['weapon', 'relic', 'tome'] as const) {
+  for (const slot of EQUIP_SLOTS_ORDER) {
     const itemId = loadout[slot];
     const item = itemId ? EQUIPMENT_BY_ID[itemId] : undefined;
     if (item && item.slot === slot) {
@@ -147,15 +190,22 @@ export function computeCharacterStats(charId: number, loadout: CharacterLoadout)
   return {
     baseHp,
     baseAtk,
+    breakthroughLevel: bt,
+    breakthroughHp,
+    breakthroughAtk,
     bonusHp,
     bonusAtk,
-    totalHp: baseHp + bonusHp,
-    totalAtk: baseAtk + bonusAtk,
+    totalHp: baseHp + breakthroughHp + bonusHp,
+    totalAtk: baseAtk + breakthroughAtk + bonusAtk,
   };
 }
 
 /** 計算整支五人隊伍的總戰力、主將技與即時標籤共鳴提示 */
-export function computePartySummary(slots: PartySlots, equipmentByChar: Record<number, CharacterLoadout>): PartySummary {
+export function computePartySummary(
+  slots: PartySlots,
+  equipmentByChar: Record<number, CharacterLoadout>,
+  breakthroughByChar: Record<number, number> = {},
+): PartySummary {
   let memberCount = 0;
   let totalHp = 0;
   let totalAtk = 0;
@@ -165,7 +215,7 @@ export function computePartySummary(slots: PartySlots, equipmentByChar: Record<n
     if (cid == null || !ROSTER_BY_ID[cid]) continue;
     memberCount += 1;
     activeIds.push(cid);
-    const st = computeCharacterStats(cid, equipmentByChar[cid] ?? emptyLoadout());
+    const st = computeCharacterStats(cid, equipmentByChar[cid] ?? emptyLoadout(), breakthroughByChar[cid] ?? 0);
     totalHp += st.totalHp;
     totalAtk += st.totalAtk;
   }
@@ -213,7 +263,6 @@ export function setSlotCharacter(state: PartyState, slotIndex: number, charId: n
     const existingIdx = nextSlots.indexOf(charId);
     if (existingIdx === slotIndex) return state;
     if (existingIdx >= 0) {
-      // 互換兩槽
       const prevAtTarget = nextSlots[slotIndex];
       nextSlots[slotIndex] = charId;
       nextSlots[existingIdx] = prevAtTarget;
@@ -256,7 +305,6 @@ export function equipItemForCharacter(state: PartyState, charId: number, itemId:
   const nextMap: Record<number, CharacterLoadout> = {};
   for (const [k, v] of Object.entries(state.equipmentByChar)) {
     const cid = Number(k);
-    // 若其他角色正持有同一件裝備，自動卸下完成移轉
     if (cid !== charId && v[item.slot] === itemId) {
       nextMap[cid] = { ...v, [item.slot]: null };
     } else {
@@ -288,7 +336,7 @@ export function setActivePreset(state: PartyState, presetIndex: number): PartySt
   return { ...state, activePreset: presetIndex };
 }
 
-/** 重置目前陣容：保留主將位或恢復該預設初始陣容（呼應 P&D 右上「重置」） */
+/** 重置目前陣容：恢復該預設初始陣容（呼應 P&D 右上「重置」） */
 export function resetActivePreset(state: PartyState): PartyState {
   const def = createDefaultPartyState().presets[state.activePreset];
   if (!def) return state;
@@ -359,14 +407,14 @@ export function loadPartyState(storage: StorageLike | null = defaultStorage()): 
         ? parsed.activePreset
         : 0;
 
-    // 清理裝備對映並強制唯一持有
+    // 清理四槽裝備對映並強制唯一持有（舊版三槽存檔自動平滑遷移，保留 weapon/relic）
     const usedItems = new Set<string>();
     const equipmentByChar: Record<number, CharacterLoadout> = {};
     const rawEquip = parsed.equipmentByChar && typeof parsed.equipmentByChar === 'object' ? parsed.equipmentByChar : {};
     for (const entry of PARTY_ROSTER) {
       const src = (rawEquip as Record<string, Partial<CharacterLoadout> | undefined>)[String(entry.id)];
       const loadout = emptyLoadout();
-      for (const slot of ['weapon', 'relic', 'tome'] as const) {
+      for (const slot of EQUIP_SLOTS_ORDER) {
         const itemId = src?.[slot];
         if (typeof itemId === 'string' && EQUIPMENT_BY_ID[itemId]?.slot === slot && !usedItems.has(itemId)) {
           usedItems.add(itemId);
@@ -376,7 +424,19 @@ export function loadPartyState(storage: StorageLike | null = defaultStorage()): 
       equipmentByChar[entry.id] = loadout;
     }
 
-    return { activePreset, presets, equipmentByChar };
+    // 突破級數還原與夾限（0..5）
+    const breakthroughByChar: Record<number, number> = { ...defaults.breakthroughByChar };
+    const rawBt = parsed.breakthroughByChar && typeof parsed.breakthroughByChar === 'object' ? parsed.breakthroughByChar : null;
+    if (rawBt) {
+      for (const entry of PARTY_ROSTER) {
+        const v = (rawBt as Record<string, unknown>)[String(entry.id)];
+        if (typeof v === 'number' && Number.isFinite(v)) {
+          breakthroughByChar[entry.id] = Math.max(0, Math.min(MAX_BREAKTHROUGH, Math.floor(v)));
+        }
+      }
+    }
+
+    return { activePreset, presets, equipmentByChar, breakthroughByChar };
   } catch {
     return defaults;
   }
