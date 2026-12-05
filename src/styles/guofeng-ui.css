@@ -258,28 +258,27 @@
   filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.45));
 }
 
-/* ── 戰鬥選字方塊：實繪日間白色雲石 ＋ 夜間黑夜雲石（徹底取代舊綠磚，零綠意） ── */
+/* ── 戰鬥選字方塊：日間素雅白玉 ／ 夜間玄青石板（等待 V5 20格雲石靜謐版核准前之過渡） ── */
 .input-pad-btn--marble {
   border-radius: 10px !important;
-  border: 0 !important;
-  background-color: transparent !important;
-  background-image: url('/resources/ui/kit/battle-tile-day.webp') !important;
-  background-size: 100% 100% !important;
-  background-repeat: no-repeat !important;
-  background-position: center !important;
+  border: 1px solid rgba(182, 146, 86, 0.52) !important;
+  background-color: #f6f2e8 !important;
+  background-image: linear-gradient(180deg, rgba(255, 253, 248, 0.96) 0%, rgba(238, 232, 218, 0.94) 100%) !important;
   color: #1b2220 !important;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.92) !important;
-  filter: drop-shadow(0 2px 5px rgba(20, 18, 12, 0.22));
-  box-shadow: none !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 2px 5px rgba(20, 18, 12, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+  filter: none !important;
 }
 
 .dark-mode .input-pad-btn--marble,
 .input-pad-btn--marble-night {
-  background-color: transparent !important;
-  background-image: url('/resources/ui/kit/battle-tile-night.webp') !important;
+  border: 1px solid rgba(196, 164, 102, 0.48) !important;
+  background-color: #161d24 !important;
+  background-image: linear-gradient(180deg, rgba(32, 41, 50, 0.96) 0%, rgba(19, 25, 31, 0.98) 100%) !important;
   color: #fbf4e4 !important;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.96), 0 0 8px rgba(0, 0, 0, 0.72) !important;
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.48));
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9) !important;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  filter: none !important;
 }
 
 /* ── 戰鬥主動技發動特效（水墨鎏金震波＋招式卷帶） ── */
