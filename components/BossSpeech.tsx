@@ -37,7 +37,7 @@ const BossSpeech: React.FC<BossSpeechProps> = ({ message, bossName, duration = 2
            style={{ 
              color: 'var(--text-main)',
              textShadow: theme === 'dark' ? '0 0 20px rgba(255,255,255,0.35)' : '0 0 10px rgba(0,0,0,0.1)',
-             fontFamily: "'LXGW WenKai Mono TC', monospace",
+             fontFamily: 'var(--font-body)',
              position: 'relative',
              zIndex: 2
            }}>

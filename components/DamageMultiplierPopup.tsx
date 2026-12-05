@@ -33,7 +33,7 @@ const DamageMultiplierPopup: React.FC<Props> = ({ popup, timeScale = 1 }) => {
             exit={{ opacity: 0, y: -18 }}
             transition={{ duration: 0.25 * timeScale, ease: 'easeOut' }}
             className="flex flex-col items-center gap-0.5 font-black"
-            style={{ fontFamily: "'LXGW WenKai Mono TC', monospace", textShadow: '0 0 6px rgba(0,0,0,0.9), 0 0 14px rgba(0,0,0,0.7)' }}
+            style={{ fontFamily: 'var(--font-body)', textShadow: '0 0 6px rgba(0,0,0,0.9), 0 0 14px rgba(0,0,0,0.7)' }}
           >
             <div className="flex items-baseline gap-2">
               <span data-testid="damage-popup-damage" className="text-white text-[26px]">−{popup.damage}</span>

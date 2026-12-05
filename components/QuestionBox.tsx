@@ -31,7 +31,7 @@ const QuestionBox: React.FC<QuestionBoxProps> = React.memo(({ question, showUI, 
         <p className="text-center text-white font-bold tracking-[1px] max-w-full leading-snug line-clamp-2 break-words" 
            style={{ 
              fontSize: fontSize, 
-             fontFamily: "'LXGW WenKai Mono TC', monospace", 
+             fontFamily: 'var(--font-body)', 
              textShadow: '0 0 4px rgba(0,0,0,1), 0 0 10px rgba(0,0,0,0.8), 0 0 18px rgba(0,0,0,0.6)',
              willChange: 'transform, opacity, filter',
              opacity: showUI ? 1 : 0,
