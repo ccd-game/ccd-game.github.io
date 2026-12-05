@@ -272,11 +272,7 @@ html.is-standalone .home-chrome-shell-segs {
   /* 頂錨：縮小只往下收；等價 transform-origin: top center */
   transform-origin: top center;
 }
-/* 暗黑模式暫套深翠調色，待全新次世代黑夜底欄定稿後直換獨立圖檔 */
-.dark-mode .home-chrome-shell--bottom img,
-.dark-mode .home-nav-gold-frame img {
-  filter: brightness(0.78) contrast(1.08) saturate(0.92);
-}
+/* 方案三日／夜雙版皆為獨立繪製之高解析資產，不再套用 CSS 濾鏡壓暗 */
 .home-nav-gold-frame picture,
 .home-nav-gold-frame img {
   display: block;
@@ -458,15 +454,15 @@ html.is-standalone .home-chrome-shell-segs {
   transform: translateY(-50%) rotate(186deg) skewX(-38deg);
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 248, 220, 0.10) 8%,
-    rgba(255, 252, 235, 0.29) 20%,
-    rgba(255, 255, 245, 0.52) 38%,
-    rgba(255, 255, 250, 0.68) 50%,
-    rgba(255, 252, 235, 0.52) 62%,
-    rgba(255, 248, 220, 0.26) 80%,
-    rgba(255, 255, 255, 0.08) 92%,
-    rgba(255, 255, 255, 0) 100%
+    rgba(255, 248, 224, 0) 0%,
+    rgba(255, 246, 214, 0.08) 10%,
+    rgba(255, 248, 224, 0.24) 24%,
+    rgba(255, 250, 234, 0.44) 38%,
+    rgba(255, 251, 238, 0.52) 50%,
+    rgba(255, 250, 234, 0.44) 62%,
+    rgba(255, 248, 224, 0.22) 76%,
+    rgba(255, 246, 214, 0.06) 90%,
+    rgba(255, 248, 224, 0) 100%
   );
   -webkit-mask-image: linear-gradient(
     to bottom,
@@ -528,9 +524,9 @@ html.is-standalone .home-chrome-shell-segs {
     90deg,
     rgba(255, 214, 122, 0) 0%,
     rgba(255, 214, 122, 0.08) 12%,
-    rgba(255, 224, 146, 0.24) 26%,
-    rgba(255, 234, 174, 0.42) 50%,
-    rgba(255, 224, 146, 0.22) 74%,
+    rgba(255, 224, 146, 0.26) 26%,
+    rgba(255, 234, 174, 0.44) 50%,
+    rgba(255, 224, 146, 0.24) 74%,
     rgba(255, 214, 122, 0.06) 88%,
     rgba(255, 214, 122, 0) 100%
   );

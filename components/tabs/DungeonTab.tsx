@@ -42,7 +42,7 @@ const drawerStops = (el: HTMLElement) => {
   return { peekY, minRows };
 };
 
-const DungeonTab: React.FC<DungeonTabProps> = ({ levels, onSelect, isActive = true, onDrawerOpenChange }) => {
+const DungeonTab: React.FC<DungeonTabProps> = ({ levels, onSelect, theme, isActive = true, onDrawerOpenChange }) => {
   const featured = levels.filter(l => !l.locked);
   const [activeId, setActiveId] = useState<number>(featured[0]?.id ?? levels[0]?.id);
   // 十二篇章入口兩段：open＝進頁默認（十二關全見）／peek＝收合下限（--drawer-min-rows，最低 4）；
@@ -201,7 +201,7 @@ const DungeonTab: React.FC<DungeonTabProps> = ({ levels, onSelect, isActive = tr
     <div ref={rootRef} className={`flex-1 tab-slide-active home-surface home-dungeon is-${drawerState}`}>
       {featured.length > 0 && (
         <div className={`home-hero-slot is-${drawerState}`} inert={drawerOpen || undefined}>
-          <ChapterHero levels={levels} featured={featured} activeId={activeId} onActiveChange={setActiveId} onEnter={onSelect} isActive={isActive && !drawerOpen} />
+          <ChapterHero levels={levels} featured={featured} activeId={activeId} onActiveChange={setActiveId} onEnter={onSelect} theme={theme} isActive={isActive && !drawerOpen} />
         </div>
       )}
 

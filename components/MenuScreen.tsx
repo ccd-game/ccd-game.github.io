@@ -118,13 +118,25 @@ function resolveHudSchool(
   return '救世軍卜維廉中學';
 }
 const BOTTOM_SHELL_SRC = {
-  webp: `${CHROME_BASE}/bottom-bar-shell.webp`,
-  png: `${CHROME_BASE}/bottom-bar-shell.png`,
-};
+  light: {
+    webp: `${CHROME_BASE}/bottom-bar-shell-day.webp`,
+    png: `${CHROME_BASE}/bottom-bar-shell-day.png`,
+  },
+  dark: {
+    webp: `${CHROME_BASE}/bottom-bar-shell-night.webp`,
+    png: `${CHROME_BASE}/bottom-bar-shell-night.png`,
+  },
+} as const;
 const NAV_GOLD_FRAME_SRC = {
-  webp: `${CHROME_BASE}/nav-gold-frame-1920.webp`,
-  png: `${CHROME_BASE}/nav-gold-frame-1920.png`,
-};
+  light: {
+    webp: `${CHROME_BASE}/nav-gold-frame-1920-day.webp`,
+    png: `${CHROME_BASE}/nav-gold-frame-1920-day.png`,
+  },
+  dark: {
+    webp: `${CHROME_BASE}/nav-gold-frame-1920-night.webp`,
+    png: `${CHROME_BASE}/nav-gold-frame-1920-night.png`,
+  },
+} as const;
 /** 1920×383 無縫延展金線軌道：等比縮放至 1022px（維持玉環外徑 88.9px 與 top:-31px 鎖定，左右最外側不露斷頭） */
 const NAV_GOLD_FRAME_W = 1022;
 
@@ -419,6 +431,8 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
   const expArcMask = expArcConicMaskImage(expRatio);
   const displayLevel = displayExp.level;
   const hudAssets = HUD_S3_ASSETS[theme];
+  const bottomShellAssets = BOTTOM_SHELL_SRC[theme];
+  const navGoldFrameAssets = NAV_GOLD_FRAME_SRC[theme];
 
   return (
     <div
@@ -538,8 +552,8 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
         }}
       >
         <picture className="home-chrome-shell home-chrome-shell--bottom" aria-hidden="true">
-          <source srcSet={BOTTOM_SHELL_SRC.webp} type="image/webp" />
-          <img src={BOTTOM_SHELL_SRC.png} alt="" draggable={false} />
+          <source srcSet={bottomShellAssets.webp} type="image/webp" />
+          <img src={bottomShellAssets.png} alt="" draggable={false} />
         </picture>
         {/* nav-icons-r4 + gold-ring-r1: keys 90%／金框在 keys-layer 內；GPU transform 滑動免觸發版面重排 */}
         <div className="home-nav-keys-layer">
@@ -558,8 +572,8 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
           >
             <div className="home-nav-gold-frame" style={{ left: '50%', marginLeft: `${-NAV_GOLD_FRAME_W / 2}px` }}>
               <picture>
-                <source srcSet={NAV_GOLD_FRAME_SRC.webp} type="image/webp" />
-                <img src={NAV_GOLD_FRAME_SRC.png} alt="" draggable={false} />
+                <source srcSet={navGoldFrameAssets.webp} type="image/webp" />
+                <img src={navGoldFrameAssets.png} alt="" draggable={false} />
               </picture>
             </div>
           </motion.div>

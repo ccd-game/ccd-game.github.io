@@ -9,10 +9,15 @@ import {
   HERO_SCENES,
   HOME_SHANSHUI,
   HOME_SHANSHUI_2X,
+  HOME_SHANSHUI_NIGHT,
+  HOME_SHANSHUI_NIGHT_2X,
   INK_WASH_MASK,
   SCROLL_ENTER_AXLE_LEFT,
+  SCROLL_ENTER_AXLE_LEFT_NIGHT,
   SCROLL_ENTER_AXLE_RIGHT,
+  SCROLL_ENTER_AXLE_RIGHT_NIGHT,
   SCROLL_ENTER_PAPER,
+  SCROLL_ENTER_PAPER_NIGHT,
 } from '../../components/home/heroScene';
 
 const IMG_RE = /\.(png|jpe?g|webp)(\?.*)?$/i;
@@ -36,18 +41,26 @@ export function collectHomeTabArt(levels: LevelConfig[]): string[] {
     `${chrome}/hud-s3-coin-day.webp`,
     `${chrome}/hud-s3-coin-night.webp`,
     `${chrome}/bottom-bar-shell.webp`,
+    `${chrome}/bottom-bar-shell-day.webp`,
+    `${chrome}/bottom-bar-shell-night.webp`,
     `${chrome}/nav-gold-frame-1920.webp`,
+    `${chrome}/nav-gold-frame-1920-day.webp`,
+    `${chrome}/nav-gold-frame-1920-night.webp`,
     `${nav}/codex.png`, `${nav}/codex-active.png`,
     `${nav}/rank.png`, `${nav}/rank-active.png`,
     `${nav}/dungeon.png`, `${nav}/dungeon-active.png`,
     `${nav}/visit.png`, `${nav}/visit-active.png`,
     `${nav}/settings.png`, `${nav}/settings-active.png`,
-    // 江湖（地城）分頁：宣紙山水底、水墨遮罩、入陣卷軸
+    // 江湖（地城）分頁：日／夜全頁山水底、水墨遮罩、日／夜三層入陣卷軸
     typeof window !== 'undefined' && window.devicePixelRatio > 1 ? HOME_SHANSHUI_2X : HOME_SHANSHUI,
+    typeof window !== 'undefined' && window.devicePixelRatio > 1 ? HOME_SHANSHUI_NIGHT_2X : HOME_SHANSHUI_NIGHT,
     INK_WASH_MASK,
     SCROLL_ENTER_AXLE_LEFT,
     SCROLL_ENTER_PAPER,
     SCROLL_ENTER_AXLE_RIGHT,
+    SCROLL_ENTER_AXLE_LEFT_NIGHT,
+    SCROLL_ENTER_PAPER_NIGHT,
+    SCROLL_ENTER_AXLE_RIGHT_NIGHT,
     // 豪杰（圖鑑）分頁外頁卡片素材（含廉頗、藺相如、柳宗元、孔子）
     `${av}/lin_xiang_ru/lin_xiang_ru_character.webp`,
     `${av}/lin_xiang_ru/lin_xiang_ru_weapon.webp`,

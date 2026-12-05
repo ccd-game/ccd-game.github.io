@@ -55,16 +55,22 @@ export interface HeroScene {
 const BG = `${import.meta.env.BASE_URL}resources/background`;
 /** 水墨遮罩（邊緣墨暈壓背景、中心較透）；主頁預覽用（圖鑑內頁已去水墨）。z：山景 → 此層 → 立繪 → UI */
 export const INK_WASH_MASK = `${import.meta.env.BASE_URL}resources/effect/ink_wash_mask.webp`;
-/** 主頁宣紙山水全頁底（art-xuan-shanshui-page-bg-r11 試套）：滿幅蓋白底＋取代舊 HOME_SHANSHUI；PNG 原檔禁 WebP／禁再壓 */
+/** 主頁宣紙山水全頁底（方案三日／夜雙版 full844）：PNG 原檔禁 WebP／禁再壓 */
 export const HOME_SHANSHUI = `${import.meta.env.BASE_URL}resources/background/xuan-shanshui-page-bg-r11-full844.png`;
 export const HOME_SHANSHUI_2X = `${import.meta.env.BASE_URL}resources/background/xuan-shanshui-page-bg-r11-full844@2x.png`;
-/** 入陣卷軸（art2 定稿）。主頁 .home-cta：雙軸＋畫心 PNG 切分（≡ scroll-unroll-ref-r2；禁 scaleX）。 */
+export const HOME_SHANSHUI_NIGHT = `${import.meta.env.BASE_URL}resources/background/xuan-shanshui-page-bg-night-full844.png`;
+export const HOME_SHANSHUI_NIGHT_2X = `${import.meta.env.BASE_URL}resources/background/xuan-shanshui-page-bg-night-full844@2x.png`;
+/** 入陣卷軸（方案三日／夜雙版）。主頁 .home-cta：雙軸＋畫心 PNG 切分（≡ scroll-unroll-ref-r2；禁 scaleX）。 */
 export const SCROLL_ENTER_OPEN = `${import.meta.env.BASE_URL}resources/ui/scroll-enter/open.webp`;
+export const SCROLL_ENTER_OPEN_NIGHT = `${import.meta.env.BASE_URL}resources/ui/scroll-enter/open-night.webp`;
 export const SCROLL_ENTER_CLOSED = `${import.meta.env.BASE_URL}resources/ui/scroll-enter/closed-axles-filled.webp`;
 /** 自 open.webp 裁：左軸 0–88／畫心 88–1026（938×631）／右軸 1026–1114；PNG 1:1 永不橫向拉伸。 */
 export const SCROLL_ENTER_AXLE_LEFT = `${import.meta.env.BASE_URL}resources/ui/scroll-enter/axle-left.png`;
 export const SCROLL_ENTER_PAPER = `${import.meta.env.BASE_URL}resources/ui/scroll-enter/paper.webp`;
 export const SCROLL_ENTER_AXLE_RIGHT = `${import.meta.env.BASE_URL}resources/ui/scroll-enter/axle-right.png`;
+export const SCROLL_ENTER_AXLE_LEFT_NIGHT = `${import.meta.env.BASE_URL}resources/ui/scroll-enter/axle-left-night.png`;
+export const SCROLL_ENTER_PAPER_NIGHT = `${import.meta.env.BASE_URL}resources/ui/scroll-enter/paper-night.webp`;
+export const SCROLL_ENTER_AXLE_RIGHT_NIGHT = `${import.meta.env.BASE_URL}resources/ui/scroll-enter/axle-right-night.png`;
 export const HERO_SCENES: Record<string, HeroScene> = {
   // 坐於岩上；靴底（人物層 975,633）落在岩丘頂 (948,429.5)；bgZoom 1.14 @ x995
   // 【align-v1315-home-r1】還原 v1.3.15（a628cce）：figScale 0.64、X:0.53、ax:867；無 figOy（縮放原點＝腳底）

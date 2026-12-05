@@ -668,10 +668,7 @@
             user-select: none;
             -webkit-user-drag: none;
         }
-        .dark-mode .home-shanshui img {
-            /* 方案一：月夜山水濾鏡，保留遠山墨韻並轉為玄翠月夜調性 */
-            filter: invert(0.92) hue-rotate(155deg) brightness(0.46) contrast(1.15) saturate(0.85);
-        }
+        /* 方案三黑夜版使用獨立繪製之玄墨翠月夜山水原圖，不再以 CSS invert 反色 */
         /* 舊山景瓦片／水墨遮罩：真隱藏視覺（DOM 仍在供錨，但不可見） */
         .home-scene--bg-replaced .home-scene-bg,
         .home-ink-wash--replaced {
@@ -951,6 +948,13 @@
             opacity: calc(1 - var(--scroll-p, 1));
             transition: none; /* 跟 --scroll-p 同鐘，無另跑 opacity 緩動 */
         }
+        /* 黑夜玄墨翠錦緞卷軸：溫潤鎏金象牙書法字色 */
+        .dark-mode .home-cta {
+            color: #f7e6ba;
+        }
+        .dark-mode .home-cta-label {
+            text-shadow: 0 1px 4px rgba(4, 15, 11, 0.90), 0 0 10px rgba(212, 175, 55, 0.26);
+        }
         /* 保留輕微按下回饋；勿改卷軸幾何 */
         .home-cta:hover { filter: brightness(1.06); }
         .home-cta:active { transform: scale(.98); }
@@ -1015,10 +1019,14 @@
             background-repeat: no-repeat;
         }
         .dark-mode .home-menu-shell {
-            background-color: #0e1513;
-            background-image:
-                radial-gradient(ellipse 85% 42% at 50% 10%, rgba(44, 92, 74, 0.26) 0%, rgba(14, 21, 19, 0.08) 58%, transparent 100%),
-                linear-gradient(180deg, #111c18 0%, #0e1513 55%, #0a100e 100%);
+            background-color: #0c1512;
+            background-image: image-set(
+                url('/resources/background/xuan-shanshui-page-bg-night-full844.png') 1x,
+                url('/resources/background/xuan-shanshui-page-bg-night-full844@2x.png') 2x
+            );
+            background-size: 100% 100%;
+            background-position: center top;
+            background-repeat: no-repeat;
         }
 
         /* hud-drawer-zone-lock-r1：鎖區佔位（viewport top:0；pointer-events:none；debug outline 可開） */
@@ -1079,7 +1087,7 @@
             touch-action: pan-y;
         }
         .dark-mode .home-drawer {
-            background: rgba(14, 21, 19, 0.88);
+            background: rgba(12, 21, 18, 0.80);
             -webkit-backdrop-filter: none;
             backdrop-filter: none;
         }
@@ -1340,7 +1348,7 @@ html[data-home-pause="1"] .home-hero, html[data-home-pause="1"] .home-hero * { a
     box-shadow: inset 0 -1px 0 var(--home-line);
 }
 .dark-mode .codex-inner-top-frost {
-    background: rgba(14, 21, 19, 0.52);
+    background: rgba(12, 21, 18, 0.42);
 }
 /* 舞台層保持 z，蓋在頁底之上；描述紙 z20，α 透殼層山水。
    #14：overflow:hidden 禁場景／立繪捅進紙頂；紙從 RECT 起密封（見 codexDetailBand）。 */
