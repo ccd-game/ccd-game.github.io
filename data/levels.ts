@@ -3,11 +3,11 @@ import { LevelConfig } from '../types';
 
 export const LEVELS_DATA: LevelConfig[] = [
   {
-    id: 1, title: "《廉頗藺相如列傳》（節錄）", subTitle: "司馬遷", sheetIds: [1], bossName: "藺相如",
-    bossImg: `${import.meta.env.BASE_URL}resources/avatar/liu_zong_yuan/liu_zong_yuan.webp`, // 暫代
-    bgImg: `${import.meta.env.BASE_URL}resources/background/bg_level_2.png`, 
+    id: 1, title: "《廉頗藺相如列傳》（節錄）", subTitle: "司馬遷", sheetIds: [1], bossName: "藺相如・廉頗",
+    bossImg: `${import.meta.env.BASE_URL}resources/avatar/lin_xiang_ru/lin_xiang_ru_character.webp`,
+    bgImg: `${import.meta.env.BASE_URL}resources/background/lian_lin_bg.png`,
     quote: '吾所以為此者，以先國家之急而後私讎也。',
-    locked: true
+    locked: false
   },
   {
     id: 2, title: "《始得西山宴遊記》", subTitle: "柳宗元", sheetIds: [2], bossName: "柳宗元",

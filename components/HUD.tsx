@@ -2,6 +2,7 @@
 import React, { useMemo } from 'react';
 import { GameState } from '../types';
 import { TURN_TIME } from '../constants';
+import type { Level1BattleState } from '../src/lib/level1MultiBoss';
 
 interface HUDProps {
   gameState: GameState;
@@ -20,6 +21,8 @@ interface HUDProps {
   onDebugGameOver?: () => void;
   isDimmed?: boolean;
   theme: 'light' | 'dark';
+  multiBoss?: Level1BattleState | null;
+  onSelectBossTarget?: (idx: number) => void;
 }
 
 const HUD: React.FC<HUDProps> = React.memo(({ 
@@ -37,7 +40,9 @@ const HUD: React.FC<HUDProps> = React.memo(({
   onDebugVictory,
   onDebugGameOver,
   isDimmed = false,
-  theme: _theme
+  theme: _theme,
+  multiBoss = null,
+  onSelectBossTarget,
 }) => {
   const timerColor = useMemo(() => {
     const t = gameState.timer;
@@ -64,17 +69,72 @@ const HUD: React.FC<HUDProps> = React.memo(({
   // 恢復基礎不透明度為 1.0，Dim 模式恢復為 0.2
   const controlOpacity = timerVisible ? (isDimmed ? 0.2 : 1) : 0;
 
+  const dualBosses = multiBoss && multiBoss.bosses.length === 2 ? multiBoss.bosses : null;
+
   return (
     <>
-      <div className={`absolute top-0 left-0 w-full h-[12px] z-[100] transition-all duration-500 ${showEnemyHpBar ? 'opacity-100' : 'opacity-0'} bg-black/40`}>
+      {dualBosses ? (
+        <div
+          className={`absolute top-0 left-0 w-full z-[100] grid grid-cols-2 gap-[2px] transition-all duration-500 ${showEnemyHpBar ? 'opacity-100' : 'opacity-0'} bg-black/50`}
+          data-testid="dual-boss-hp-bars"
+        >
+          {dualBosses.map((boss, idx) => {
+            const pct = Math.max(0, Math.min(1, boss.hp / boss.maxHp));
+            const isTarget = multiBoss?.targetIdx === idx && boss.hp > 0;
+            const alive = boss.hp > 0;
+            return (
+              <button
+                key={boss.id}
+                type="button"
+                disabled={!alive}
+                onClick={() => alive && onSelectBossTarget?.(idx)}
+                data-testid={`dual-boss-hp-${idx}`}
+                className={`relative h-[16px] overflow-hidden text-left transition-opacity ${
+                  !alive ? 'opacity-45' : isTarget ? 'ring-1 ring-[#fde047]' : 'opacity-85 hover:opacity-100'
+                }`}
+                style={{ backgroundColor: 'rgba(10, 14, 12, 0.78)' }}
+              >
+                <div
+                  className={`absolute inset-0 z-[2] hp-bar-gpu-layer hp-fill-hit ${
+                    boss.enraged
+                      ? 'bg-gradient-to-r from-[#ff4500] via-[#ff0033] to-[#990000]'
+                      : 'bg-gradient-to-r from-[#ff0000] to-[#b30000]'
+                  }`}
+                  style={{ transform: `scaleX(${pct})` }}
+                />
+                <div className="relative z-[3] h-full px-1.5 flex items-center justify-between text-[9px] font-black text-white drop-shadow-[0_1px_2px_#000]">
+                  <span className="truncate">
+                    {boss.name}
+                    {boss.enraged && (
+                      <span className="ml-1 px-1 rounded bg-amber-400 text-[#1a0505] text-[8px]">狂暴</span>
+                    )}
+                  </span>
+                  <span className="font-mono tabular-nums">{Math.max(0, Math.floor(boss.hp))}</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div className={`absolute top-0 left-0 w-full h-[12px] z-[100] transition-all duration-500 ${showEnemyHpBar ? 'opacity-100' : 'opacity-0'} bg-black/40`}>
           <div className="hp-text transition-all duration-300">
             {`${Math.max(0, Math.floor(gameState.enemyHp))} / ${gameState.maxEnemyHp}`}
           </div>
-              <div className={`absolute inset-0 bg-white opacity-30 z-[1] hp-bar-gpu-layer ${isEnemyHpIntro ? 'hp-buffer-slow' : 'hp-buffer-hit'}`} 
-                   style={{ transform: showEnemyHpBar ? (isEnemyHpIntro ? 'scaleX(1)' : `scaleX(${enemyHpPercent})`) : 'scaleX(0)' }} />
-              <div className={`absolute inset-0 bg-gradient-to-r from-[#ff0000] to-[#b30000] z-[2] hp-bar-gpu-layer ${isEnemyHpIntro ? 'hp-fill-slow' : 'hp-fill-hit'}`} 
-                   style={{ transform: showEnemyHpBar ? (isEnemyHpIntro ? 'scaleX(1)' : `scaleX(${enemyHpPercent})`) : 'scaleX(0)' }} />
-      </div>
+          <div className={`absolute inset-0 bg-white opacity-30 z-[1] hp-bar-gpu-layer ${isEnemyHpIntro ? 'hp-buffer-slow' : 'hp-buffer-hit'}`}
+               style={{ transform: showEnemyHpBar ? (isEnemyHpIntro ? 'scaleX(1)' : `scaleX(${enemyHpPercent})`) : 'scaleX(0)' }} />
+          <div className={`absolute inset-0 bg-gradient-to-r from-[#ff0000] to-[#b30000] z-[2] hp-bar-gpu-layer ${isEnemyHpIntro ? 'hp-fill-slow' : 'hp-fill-hit'}`}
+               style={{ transform: showEnemyHpBar ? (isEnemyHpIntro ? 'scaleX(1)' : `scaleX(${enemyHpPercent})`) : 'scaleX(0)' }} />
+        </div>
+      )}
+
+      {multiBoss && showEnemyHpBar && (
+        <div
+          className="absolute top-[18px] left-1/2 -translate-x-1/2 z-[105] px-2.5 py-0.5 rounded-full bg-black/60 border border-[#d4af37]/45 text-[9.5px] font-black tracking-widest text-[#f7e6ba] pointer-events-none whitespace-nowrap"
+          data-testid="level1-phase-badge"
+        >
+          {multiBoss.storyTitle}
+        </div>
+      )}
 
       {/* 計時器 */}
       <button 

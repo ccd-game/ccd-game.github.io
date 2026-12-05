@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { LevelConfig } from '../../types';
+import { portraitKey } from '../../data/portraits';
 import { anchorStyle } from '../home/heroUtils';
 
 const IconLock = () => (
@@ -14,6 +15,16 @@ const chapterPieceLabel = (index: number) => `第${CHAPTER_CN[index] ?? index + 
 const shortAuthor = (sub: string) => sub.replace(/《[^》]*》/g, '').trim();
 const cleanTitle = (t: string) => t.replace(/[《》]/g, '').replace(/（節錄）/, '');
 
+/** 以柳宗元（faceH 0.28）為基準視角錨點，校準各角色在篇章卡中的頭像比例 */
+const CHAPTER_CARD_FACE_H: Record<string, number> = {
+  liu_zong_yuan: 0.28,
+  kong_zi: 0.16,
+  lin_xiang_ru: 0.21,
+  lian_po: 0.21,
+};
+
+const LIAN_PO_CARD_IMG = `${import.meta.env.BASE_URL}resources/avatar/lian_po/lian_po_character.webp`;
+
 interface DungeonTabProps {
   levels: LevelConfig[];
   onSelect: (l: LevelConfig) => void;
@@ -24,8 +35,8 @@ interface DungeonTabProps {
 
 /**
  * 江湖區・十二篇章（全幅雙欄卷軸卡片）：
- * - 保留滿版背景與右側去背關主立繪，強化左側文字區可讀性保護；
- * - 篇名固定單行顯示，「第X篇」標記，未解鎖統一變暗遮罩。
+ * - 右至左漸變：右側人物立繪保持清透原色（不白化），左側過渡至高對比文字區；
+ * - 以柳宗元為基準錨點對齊全角色頭像比例；第一篇解鎖並並排呈現藺相如＋廉頗雙人立繪。
  */
 const DungeonTab: React.FC<DungeonTabProps> = ({ levels, onSelect, theme, onDrawerOpenChange }) => {
   const featured = levels.filter((l) => !l.locked);
@@ -54,6 +65,9 @@ const DungeonTab: React.FC<DungeonTabProps> = ({ levels, onSelect, theme, onDraw
           const label = chapterPieceLabel(index);
           const title = cleanTitle(level.title);
           const author = shortAuthor(level.subTitle);
+          const key = portraitKey(level.bossImg);
+          const alignedFaceH = CHAPTER_CARD_FACE_H[key] ?? 0.28;
+          const isDualLianLin = level.id === 1;
 
           return (
             <button
@@ -78,33 +92,52 @@ const DungeonTab: React.FC<DungeonTabProps> = ({ levels, onSelect, theme, onDraw
                   alt=""
                   draggable={false}
                   className={`absolute inset-0 w-full h-full object-cover transition-transform duration-500 ${
-                    open ? 'group-hover:scale-[1.04] opacity-78' : 'opacity-45 grayscale-[0.55] brightness-[0.45]'
+                    open ? 'group-hover:scale-[1.04] opacity-85' : 'opacity-45 grayscale-[0.55] brightness-[0.45]'
                   }`}
                 />
               )}
 
-              {/* 關主去背主體層（右側自然置放） */}
+              {/* 關主去背主體層（第一篇顯示藺相如＋廉頗雙人微疊；全員以柳宗元為視角基準對齊） */}
               {level.bossImg && (
                 <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                  <img
-                    src={level.bossImg}
-                    alt=""
-                    draggable={false}
-                    style={anchorStyle(level.bossImg, { faceH: 0.28, eyeY: 0.42, faceX: 0.31 })}
-                    className={open ? 'drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]' : 'opacity-45 grayscale brightness-[0.42]'}
-                  />
+                  {isDualLianLin ? (
+                    <>
+                      <img
+                        src={LIAN_PO_CARD_IMG}
+                        alt=""
+                        draggable={false}
+                        style={anchorStyle(LIAN_PO_CARD_IMG, { faceH: 0.20, eyeY: 0.44, faceX: 0.36 })}
+                        className={open ? 'drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]' : 'opacity-45 grayscale brightness-[0.42]'}
+                      />
+                      <img
+                        src={level.bossImg}
+                        alt=""
+                        draggable={false}
+                        style={anchorStyle(level.bossImg, { faceH: 0.20, eyeY: 0.42, faceX: 0.16 })}
+                        className={open ? 'drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)]' : 'opacity-45 grayscale brightness-[0.42]'}
+                      />
+                    </>
+                  ) : (
+                    <img
+                      src={level.bossImg}
+                      alt=""
+                      draggable={false}
+                      style={anchorStyle(level.bossImg, { faceH: alignedFaceH, eyeY: 0.42, faceX: 0.30 })}
+                      className={open ? 'drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]' : 'opacity-45 grayscale brightness-[0.42]'}
+                    />
+                  )}
                 </div>
               )}
 
-              {/* 強化左側＋底部文字可讀性漸層（未解鎖套用統一變暗遮罩；已解鎖保持右側主體清晰） */}
+              {/* 右至左漸變可讀性保護：右側完全透明不白化人物，左側柔順承接標題文字 */}
               <div
                 className="absolute inset-0 pointer-events-none"
                 style={{
                   background: !open
-                    ? 'linear-gradient(135deg, rgba(10,14,12,0.74) 0%, rgba(10,14,12,0.60) 100%)'
+                    ? 'linear-gradient(270deg, rgba(10,14,12,0.56) 0%, rgba(10,14,12,0.78) 100%)'
                     : isDark
-                      ? 'linear-gradient(180deg, rgba(8,18,15,0.22) 0%, rgba(8,18,15,0.48) 54%, rgba(6,15,12,0.90) 100%)'
-                      : 'linear-gradient(180deg, rgba(248,244,235,0.16) 0%, rgba(248,244,235,0.52) 54%, rgba(248,244,235,0.92) 100%)',
+                      ? 'linear-gradient(270deg, transparent 0%, rgba(8,18,15,0.20) 42%, rgba(8,18,15,0.78) 78%, rgba(6,15,12,0.92) 100%)'
+                      : 'linear-gradient(270deg, transparent 0%, rgba(248,244,235,0.16) 40%, rgba(248,244,235,0.76) 76%, rgba(248,244,235,0.92) 100%)',
                 }}
                 aria-hidden="true"
               />

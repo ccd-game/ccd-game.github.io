@@ -3,6 +3,7 @@ import React, { memo, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { BossAttackStyle, WeaponLayerConfig, FLYING_SWORD_TIMING, X_SLASH_TIMING } from '../types';
 import { BOSS_NAME_SLOT, BattleLayout, BattleScene, BattleSceneBox } from '../data/battleLayout';
 import { buildWeave, sampleWeave, WeaveTrack, WEAVE_PERSPECTIVE } from './swordWeave';
+import type { Level1BattleState } from '../src/lib/level1MultiBoss';
 import '../src/styles/battle-area.css';
 
 /** 鏡射補邊圖塊（不含中央本體） */
@@ -37,6 +38,8 @@ interface BattleAreaProps {
   /** 背景攻擊時變暗 */
   bgDimmed?: boolean;
   bgDimDuration?: number;
+  /** 第一篇三階段雙 Boss 狀態（僅 levelId === 1） */
+  multiBoss?: Level1BattleState | null;
 }
 
 /** 飛劍演出在 BattleArea 根座標系中的幾何（每次攻擊開始時量測） */
@@ -118,6 +121,7 @@ const BattleArea: React.FC<BattleAreaProps> = memo(({
   sceneBox: sceneBoxProp = null,
   bgDimmed = false,
   bgDimDuration = 400,
+  multiBoss = null,
 }) => {
   /** 入陣交接：主頁人物沒有紅光／陰影，交接後才淡入（避免瞬間跳出） */
   const auraFade: React.CSSProperties = { transition: 'opacity 700ms ease, filter 700ms ease' };
@@ -429,8 +433,37 @@ const BattleArea: React.FC<BattleAreaProps> = memo(({
             <div data-boss-sprite="" style={{
               ...spriteBoxStyle,
             }}>
-              {/* 李白背影/陰影 */}
-              {isLiBai && layout && (
+              {/* 第一篇第三階段雙 Boss 並排呈現（先倒一人另一人燃起狂暴紅焰） */}
+              {multiBoss && multiBoss.bosses.length === 2 ? (
+                <div className="relative w-full h-full flex items-end justify-center pointer-events-none">
+                  {multiBoss.bosses.map((b, idx) => {
+                    const alive = b.hp > 0;
+                    const offsetClass = idx === 0 ? '-translate-x-[18%]' : 'translate-x-[18%]';
+                    return (
+                      <div
+                        key={b.id}
+                        className={`absolute inset-0 transition-all duration-500 ${offsetClass} ${
+                          !alive ? 'opacity-25 grayscale scale-95' : ''
+                        }`}
+                        style={{
+                          zIndex: b.enraged ? 14 : idx === 0 ? 12 : 11,
+                          filter: b.enraged
+                            ? 'drop-shadow(0 0 18px rgba(255, 45, 32, 0.95)) saturate(1.25)'
+                            : holdScene
+                              ? 'drop-shadow(0 0 0px rgba(0,0,0,0))'
+                              : 'drop-shadow(0 0 8px rgba(0,0,0,0.8))',
+                        }}
+                      >
+                        <img src={b.weaponImg} alt="" style={imgFill} draggable={false} />
+                        <img src={b.img} alt={b.name} style={imgFill} draggable={false} />
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <>
+                  {/* 李白背影/陰影 */}
+                  {isLiBai && layout && (
                 <img src={`${import.meta.env.BASE_URL}resources/avatar/li_bai/li_bai_shadow.webp`} alt="" style={{
                   position: 'absolute', zIndex: 8, maxWidth: 'none', display: 'block', opacity: 0.7, filter: 'drop-shadow(0 0 5px rgba(0,0,0,0.5))',
                   height: layout.height * (LI_BAI_SHADOW.h / layout.anchor.h), width: layout.height * (LI_BAI_SHADOW.h / layout.anchor.h) * (LI_BAI_SHADOW.w / LI_BAI_SHADOW.h),
@@ -472,6 +505,8 @@ const BattleArea: React.FC<BattleAreaProps> = memo(({
                     </>
                   )}
                 </>
+              )}
+              </>
               )}
 
               <div className={`absolute inset-0 pointer-events-none ${enemyAnim === 'hurt' ? 'hurt-flash-active' : 'opacity-0'}`} style={{ zIndex: 16 }}>

@@ -42,6 +42,13 @@ import {
   type SkillCastToast,
 } from './src/lib/battleSkills';
 import { loadPartyState } from './src/lib/partySystem';
+import {
+  applyDamageToLevel1State,
+  createLevel1PhaseState,
+  ENRAGE_DAMAGE_MULTIPLIER,
+  pickQuestionIndexForPhase,
+  type Level1BattleState,
+} from './src/lib/level1MultiBoss';
 import { loadSettings, updateSettings, subscribeSettings, pushSettingsIfSynced } from './src/lib/settingsStore';
 
 const loadQuestionBankModule = () => import('./src/lib/questionBankLoader');
@@ -300,6 +307,10 @@ const App: React.FC = () => {
   const skillToastIdRef = useRef(0);
   const skillToastTimerRef = useRef<number | null>(null);
   const skillVfxTimerRef = useRef<number | null>(null);
+  // 第一篇《廉頗藺相如列傳》三階段雙 Boss 戰狀態
+  const [level1State, setLevel1State] = useState<Level1BattleState | null>(null);
+  const level1StateRef = useRef<Level1BattleState | null>(null);
+  const usedL1QuestionsRef = useRef<Set<number>>(new Set());
   /** 備援：若 VICTORY 時 session 尚未被 runVictorySequence 取走，仍寫入 */
   const handleVictoryClear = useCallback((clear: VictoryClear) => {
     recordLevelClear(clear)
@@ -349,6 +360,9 @@ const App: React.FC = () => {
       window.clearTimeout(skillVfxTimerRef.current);
       skillVfxTimerRef.current = null;
     }
+    usedL1QuestionsRef.current = new Set();
+    level1StateRef.current = null;
+    setLevel1State(null);
   }, []);
   const settleStamina = useCallback((outcome: 'victory' | 'defeat' | 'exit') => {
     const shouldRefund = staminaGuardRef.current.settle(outcome);
@@ -559,9 +573,17 @@ const App: React.FC = () => {
       const order = newBattleOrder(levelQuestions);
       battleQuestionsRef.current = order;
       setBattleQuestions(order);
+      let firstQuestionIdx = 0;
+      if (currentLevel.id === 1) {
+        const initL1 = createLevel1PhaseState(1);
+        level1StateRef.current = initL1;
+        setLevel1State(initL1);
+        firstQuestionIdx = pickQuestionIndexForPhase(order, 1, new Set(), 0);
+        usedL1QuestionsRef.current = new Set([firstQuestionIdx]);
+      }
       setGameState(prev => ({
         ...prev, status: GameStatus.PLAYING, isTurnActive: false, enemyHp: BOSS_MAX_HP, maxEnemyHp: BOSS_MAX_HP,
-        playerHp: 0, maxPlayerHp: MAX_HP, currentQuestionIndex: 0
+        playerHp: 0, maxPlayerHp: MAX_HP, currentQuestionIndex: firstQuestionIdx
       }));
       if (waitBeforeIntro) {
         // 入陣轉場：主頁滑出、交接完成後，才開始原有開場動畫
@@ -709,16 +731,32 @@ const App: React.FC = () => {
       const popupId = ++damagePopupIdRef.current;
       setDamagePopup({ id: popupId, damage, multiplier: speedMult, streak: activeStreak });
       setTimeout(() => setDamagePopup(p => (p && p.id === popupId ? null : p)), 1400 * timeScale);
-      const newHp = Math.max(0, gameStateRef.current.enemyHp - damage);
-      const isBossDefeated = newHp <= 0;
+      let newHp = Math.max(0, gameStateRef.current.enemyHp - damage);
+      let isBossDefeated = newHp <= 0;
+      let phaseAnnouncement: string | null = null;
+      let nextPhaseForQuestion: 1 | 2 | 3 | null = null;
+
+      if (currentLevel.id === 1 && level1StateRef.current) {
+        const l1Res = applyDamageToLevel1State(level1StateRef.current, damage);
+        level1StateRef.current = l1Res.nextState;
+        setLevel1State(l1Res.nextState);
+        newHp = l1Res.hudEnemyHp;
+        isBossDefeated = l1Res.allDefeated;
+        phaseAnnouncement = l1Res.announcement;
+        nextPhaseForQuestion = l1Res.nextState.phase;
+      }
+
       if (isBossDefeated) {
         battleEndedRef.current = true; // 立即封鎖計時器／其他結算
         battleRecorder.markVictoryDecided(); // 勝負已定：停止通關計時
       }
       setGameState(p => ({ ...p, enemyHp: newHp }));
-      const thresholdSpeeches = collectThresholdSpeeches(currentLevel, newHp);
+      const thresholdSpeeches = currentLevel.id === 1 ? [] : collectThresholdSpeeches(currentLevel, newHp);
       const questionIndex = gameStateRef.current.currentQuestionIndex;
-      const questionsExhausted = isQuestionsExhausted(battleQuestionsRef.current, questionIndex);
+      const questionsExhausted =
+        currentLevel.id === 1
+          ? usedL1QuestionsRef.current.size >= battleQuestionsRef.current.length
+          : isQuestionsExhausted(battleQuestionsRef.current, questionIndex);
       // 收起題目與格子，並保留原有的命中演出時間
       setTimeout(() => { setShowSlotsUI(false); }, 200 * timeScale);
       await new Promise(r => setTimeout(r, 1000 * timeScale));
@@ -729,6 +767,11 @@ const App: React.FC = () => {
       if (isBossDefeated) {
         await runVictorySequence(id, thresholdSpeeches);
         return;
+      }
+
+      if (phaseAnnouncement) {
+        await triggerBossSpeechAction(phaseAnnouncement, id);
+        if (gameInstanceIdRef.current !== id) return;
       }
 
       for (const msg of thresholdSpeeches) {
@@ -747,7 +790,17 @@ const App: React.FC = () => {
         }
         return;
       }
-      const nextIndex = questionsExhausted ? 0 : questionIndex + 1; // 'loop'：由第一題重新開始
+      let nextIndex = questionsExhausted ? 0 : questionIndex + 1; // 'loop'：由第一題重新開始
+      if (currentLevel.id === 1 && nextPhaseForQuestion) {
+        if (questionsExhausted) usedL1QuestionsRef.current = new Set();
+        nextIndex = pickQuestionIndexForPhase(
+          battleQuestionsRef.current,
+          nextPhaseForQuestion,
+          usedL1QuestionsRef.current,
+          nextIndex,
+        );
+        usedL1QuestionsRef.current.add(nextIndex);
+      }
       const ticked = tickBattleSkillsAfterTurn(skillSlotsRef.current, skillBuffsRef.current);
       skillSlotsRef.current = ticked.slots;
       skillBuffsRef.current = ticked.buffs;
@@ -785,7 +838,14 @@ const App: React.FC = () => {
       await new Promise(r => setTimeout(r, 500 * timeScale));
       if (gameInstanceIdRef.current !== id) return;
       const attackStyle = getBossAttackStyle(currentLevel);
-      const newPlayerHp = playerHpAfterBossHit(gameStateRef.current.playerHp, damageOverride ?? WRONG_ANSWER_DAMAGE);
+      const hasEnragedBoss = Boolean(
+        currentLevel.id === 1 && level1StateRef.current?.bosses.some((b) => b.hp > 0 && b.enraged),
+      );
+      const rawAfterHit = playerHpAfterBossHit(gameStateRef.current.playerHp, damageOverride ?? WRONG_ANSWER_DAMAGE);
+      const newPlayerHp =
+        hasEnragedBoss && damageOverride == null
+          ? Math.max(0, rawAfterHit - Math.round(WRONG_ANSWER_DAMAGE * (ENRAGE_DAMAGE_MULTIPLIER - 1)))
+          : rawAfterHit;
       if (newPlayerHp <= 0) battleEndedRef.current = true;
       setEnemyAnimState('attack');
       if (isWeaponAttackStyle(attackStyle)) {
@@ -1161,7 +1221,7 @@ const App: React.FC = () => {
       {isLoggedIn && gameState.status === GameStatus.PLAYING && (
         <Suspense fallback={<SoftFallback />}>
         <>
-          <BattleArea levelId={currentLevel?.id || 0} enemyAnim={enemyAnimState} isBossSlashActive={isBossSlashActive} isPlayerSlashActive={isPlayerSlashActive} introStage={introStage} bossName={currentLevel?.bossName || ""} bossImg={battleImg} bgImg={currentLevel?.bgImg} speedMultiplier={speedMultiplier} attackStyle={getBossAttackStyle(currentLevel)} weaponLayers={currentLevel?.weaponLayers} layout={battleLayout} scene={battleScene} sceneBox={battleSceneBox} bgDimmed={((enemyAnimState === 'attack' && currentLevel?.id !== 6) || isInputErrorDimmed || isSpeechDimmed)} bgDimDuration={bgDimDuration} holdScene={enterHold} inheritBreathOrigin={activeHomeBox?.breatheOrigin ?? null} />
+          <BattleArea levelId={currentLevel?.id || 0} enemyAnim={enemyAnimState} isBossSlashActive={isBossSlashActive} isPlayerSlashActive={isPlayerSlashActive} introStage={introStage} bossName={level1State ? level1State.bosses.map(b => b.name).join('・') : (currentLevel?.bossName || "")} bossImg={level1State?.bosses[0]?.img ?? battleImg} bgImg={currentLevel?.bgImg} speedMultiplier={speedMultiplier} attackStyle={getBossAttackStyle(currentLevel)} weaponLayers={currentLevel?.weaponLayers} layout={battleLayout} scene={battleScene} sceneBox={battleSceneBox} bgDimmed={((enemyAnimState === 'attack' && currentLevel?.id !== 6) || isInputErrorDimmed || isSpeechDimmed)} bgDimDuration={bgDimDuration} holdScene={enterHold} inheritBreathOrigin={activeHomeBox?.breatheOrigin ?? null} multiBoss={level1State} />
           <DamageMultiplierPopup popup={damagePopup} timeScale={timeScale} />
           {/* 主動技發動國風水墨鎏金特效（非阻擋覆蓋層，1.2 秒自動卸載） */}
           {skillCastVfx && (
@@ -1250,7 +1310,12 @@ const App: React.FC = () => {
           }} onSpeedToggle={() => {
               // 倍數：1X → 3X → 5X → 1X（AUTO 開啟時才可見）
               setSpeedMultiplier(m => m === 1 ? 3 : m === 3 ? 5 : 1);
-          }} onDebugVictory={() => { setVictoryExpGained(0); setGameState(p => ({ ...p, status: GameStatus.VICTORY })); }} onDebugGameOver={() => triggerEnemyAttack(true, MAX_HP)} isDimmed={introStage === 'none' || introStage === 'starting'} theme={theme} />
+          }} onDebugVictory={() => { setVictoryExpGained(0); setGameState(p => ({ ...p, status: GameStatus.VICTORY })); }} onDebugGameOver={() => triggerEnemyAttack(true, MAX_HP)} isDimmed={introStage === 'none' || introStage === 'starting'} theme={theme} multiBoss={level1State} onSelectBossTarget={(idx) => {
+            if (!level1StateRef.current) return;
+            const updated = { ...level1StateRef.current, targetIdx: idx };
+            level1StateRef.current = updated;
+            setLevel1State(updated);
+          }} />
         </>
         </Suspense>
       )}
