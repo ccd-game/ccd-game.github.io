@@ -68,10 +68,14 @@ const InputPad: React.FC<InputPadProps> = React.memo(({
               ${!shouldAnimateIn && !shouldAnimateOut && !isUsed && !isEliminated ? 'opacity-100' : ''}
             `}
             style={{
-              backgroundColor: 'var(--input-btn-bg)',
-              color: 'var(--input-btn-text)',
-              borderColor: 'var(--input-btn-border)',
-              borderWidth: '2px',
+              backgroundColor: 'transparent',
+              backgroundImage: `url(${import.meta.env.BASE_URL}resources/ui/kit/battle-tile.webp)`,
+              backgroundSize: '100% 100%',
+              backgroundRepeat: 'no-repeat',
+              color: '#fbf5e4',
+              textShadow: '0 1px 3px rgba(6, 18, 14, 0.92)',
+              borderColor: 'transparent',
+              borderWidth: '0px',
               animationDelay: shouldAnimateIn ? `${delays[index]}s` : (shouldAnimateOut ? `${delays[index] * 0.4}s` : '0s'),
               visibility: isUsed ? 'hidden' : 'visible',
             }}

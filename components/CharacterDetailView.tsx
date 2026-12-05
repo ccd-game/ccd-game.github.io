@@ -314,10 +314,10 @@ const CharacterDetailView: React.FC<CharacterDetailProps> = ({ char, onBack }) =
         <div className="space-y-1.5" data-testid="codex-skill-block">
           {detailData ? (
             <>
-              <div className="py-1.5 px-3 rounded-xl border border-[var(--gold-accent)]/30 bg-transparent">
-                 <div className="flex gap-3 items-start">
-                   <div className="w-6 h-6 shrink-0 rounded-md bg-[var(--gold-accent)] flex items-center justify-center shadow-md mt-0.5">
-                     <span className="text-black font-black text-[8.5px]">隊</span>
+              <div className="codex-skill-card">
+                 <div className="flex gap-2.5 items-start">
+                   <div className="codex-skill-seal codex-skill-seal--leader mt-0.5">
+                     <span className="font-black text-[9.5px] leading-none">隊</span>
                    </div>
                    <div className="flex flex-col min-w-0">
                      <span className="font-black tracking-widest text-[13px] leading-tight" style={{ color: 'var(--text-main)' }}><SoukouFb text={detailData.leaderSkill.name} /></span>
@@ -327,10 +327,10 @@ const CharacterDetailView: React.FC<CharacterDetailProps> = ({ char, onBack }) =
               </div>
 
               {detailData.activeSkills.map((skill, i) => (
-                <div key={i} className="py-1.5 px-3 rounded-xl border border-[var(--gold-accent)]/30 bg-transparent">
-                   <div className="flex gap-3 items-start">
-                     <div className="w-6 h-6 shrink-0 rounded-md flex items-center justify-center border border-[var(--gold-accent)]/35 shadow-md mt-0.5" style={{ backgroundColor: 'var(--panel-bg)' }}>
-                       <span className="text-[var(--gold-accent)] font-black text-[8.5px]">主</span>
+                <div key={i} className="codex-skill-card">
+                   <div className="flex gap-2.5 items-start">
+                     <div className="codex-skill-seal codex-skill-seal--active mt-0.5">
+                       <span className="font-black text-[9.5px] leading-none">主</span>
                      </div>
                      <div className="flex flex-col min-w-0">
                        <span className="font-black tracking-widest text-[13px] leading-tight" style={{ color: 'var(--text-main)' }}><SoukouFb text={skill.name} /></span>

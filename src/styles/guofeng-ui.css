@@ -176,3 +176,51 @@
   background-position: center;
   padding: 8px 46px;
 }
+
+/* ── 清單 D 實繪升級元件：圖鑒內頁技能卡＋隊／主八角印章＋十二篇章竹簡條 ── */
+.codex-skill-card {
+  position: relative;
+  background-image: url('/resources/ui/kit/chapter-slip-day.webp');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  border: 0 !important;
+  border-radius: 6px;
+  padding: 8px 14px 8px 16px;
+}
+.dark-mode .codex-skill-card {
+  background-image: url('/resources/ui/kit/chapter-slip-night.webp');
+}
+.codex-skill-seal {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  color: #fbf2d8;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+.codex-skill-seal--leader {
+  background-image: url('/resources/ui/kit/skill-seal-leader.webp');
+}
+.codex-skill-seal--active {
+  background-image: url('/resources/ui/kit/skill-seal-active.webp');
+}
+
+/* 十二篇章抽屜：以實繪薄金邊宣紙／玄墨竹簡條取代純 CSS 折角底（不動 .home-drawer 透明度與高度） */
+.home-slip {
+  background-image: url('/resources/ui/kit/chapter-slip-day.webp') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  clip-path: none !important;
+  padding-left: 16px !important;
+}
+.dark-mode .home-slip {
+  background-image: url('/resources/ui/kit/chapter-slip-night.webp') !important;
+}
+.home-slip.is-active {
+  filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.45));
+}
