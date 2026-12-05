@@ -497,11 +497,6 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
                     >
                       {focusedEntry.name}
                     </span>
-                    {focusedDetail?.title && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#d4af37]/20 border border-[#d4af37]/45 text-[#f0d484] font-bold truncate">
-                        {focusedDetail.title}
-                      </span>
-                    )}
                     <span className="text-[9.5px] text-amber-200/80 font-bold">
                       {focusedSlot === 0 ? '隊長' : `隊員 ${focusedSlot}`}
                     </span>

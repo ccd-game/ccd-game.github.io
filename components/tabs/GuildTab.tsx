@@ -9,7 +9,7 @@ import {
   type HkDistrict,
   type SchoolGuildSummary,
 } from '../../src/lib/schoolGuild';
-import { GuofengButton, GuofengCard, GuofengSectionHeader } from '../ui/GuofengUI';
+import { GuofengButton, GuofengCard, GuofengModalShell, GuofengSectionHeader } from '../ui/GuofengUI';
 
 interface GuildTabProps {
   theme: 'light' | 'dark';
@@ -23,82 +23,170 @@ type MiaotangView =
   | { kind: 'district' }
   | { kind: 'school'; schoolId: string; returnTo: 'hub' | 'district' };
 
-const MiniPartyRow: React.FC<{ party: readonly number[] }> = ({ party }) => (
-  <div className="flex items-center gap-1">
-    {party.map((cid, idx) => {
-      const entry = ROSTER_BY_ID[cid];
-      if (!entry) return null;
-      return (
-        <div
-          key={`${cid}-${idx}`}
-          title={`${idx === 0 ? '隊長：' : ''}${entry.name}`}
-          className={`relative w-6 h-6 rounded-md overflow-hidden border flex items-center justify-center shrink-0 ${
-            idx === 0 ? 'border-[#f0d484]' : 'border-[#d4af37]/40'
-          }`}
-          style={{ backgroundColor: '#12211c' }}
-        >
-          {entry.avatar ? (
-            <img
-              src={entry.avatar}
-              alt={entry.name}
-              draggable={false}
-              className="w-full h-full object-cover object-top scale-125"
-            />
-          ) : (
-            <span className="text-[10px] font-black text-[#f5e3ad]">{entry.name.slice(0, 1)}</span>
-          )}
+const PlayerProfileModal: React.FC<{
+  member: GuildMemberRecord;
+  onClose: () => void;
+}> = ({ member, onClose }) => (
+  <GuofengModalShell
+    title="玩家資料卡"
+    subtitle={`${member.district}・${member.schoolName}`}
+    onClose={onClose}
+    ariaLabel={`${member.displayName} 個人資料卡`}
+    footer={
+      <GuofengButton variant="confirm" size="sm" onClick={onClose}>
+        關閉
+      </GuofengButton>
+    }
+  >
+    <div className="space-y-3" data-testid="player-profile-modal">
+      <GuofengCard variant="inset" className="p-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span
+                className="w-6 h-6 rounded-full text-[11px] font-mono font-black flex items-center justify-center shrink-0 border"
+                style={{
+                  borderColor: member.rank <= 3 ? '#f0d484' : 'var(--gf-card-border)',
+                  color: member.rank <= 3 ? 'var(--gf-gold-bright)' : 'var(--text-sub)',
+                }}
+              >
+                {member.rank}
+              </span>
+              <span className="text-[16px] font-black truncate" style={{ color: 'var(--text-main)' }}>
+                {member.displayName}
+              </span>
+              <span className="text-[11px] font-mono opacity-75" style={{ color: 'var(--text-sub)' }}>
+                Lv.{member.level}
+              </span>
+            </div>
+            <div className="text-[11px] opacity-75 mt-1 truncate" style={{ color: 'var(--text-sub)' }}>
+              {member.district}・{member.schoolName}
+            </div>
+          </div>
+          <div className="text-right shrink-0">
+            <div className="text-[9.5px] opacity-65" style={{ color: 'var(--text-sub)' }}>個人總分</div>
+            <div className="text-[16px] font-mono font-black" style={{ color: 'var(--gf-gold-bright)' }}>
+              {member.score.toLocaleString()}
+            </div>
+          </div>
         </div>
-      );
-    })}
-  </div>
+      </GuofengCard>
+
+      <div>
+        <div className="text-[11.5px] font-black tracking-[0.18em] mb-2 px-0.5" style={{ color: 'var(--gf-gold-bright)' }}>
+          常用隊伍
+        </div>
+        <div className="grid grid-cols-5 gap-1.5">
+          {member.favoriteParty.map((cid, idx) => {
+            const entry = ROSTER_BY_ID[cid];
+            if (!entry) return null;
+            const isLeader = idx === 0;
+            return (
+              <div
+                key={`${cid}-${idx}`}
+                className="flex flex-col items-center gap-1"
+              >
+                <div
+                  className={`relative w-full aspect-square rounded-xl overflow-hidden border flex items-center justify-center ${
+                    isLeader ? 'border-[#f0d484]' : 'border-[#d4af37]/45'
+                  }`}
+                  style={{
+                    backgroundColor: '#12211c',
+                    boxShadow: isLeader ? '0 0 10px rgba(212, 175, 55, 0.35)' : undefined,
+                  }}
+                >
+                  {entry.bg && (
+                    <img
+                      src={entry.bg}
+                      alt=""
+                      draggable={false}
+                      className="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none"
+                      style={entry.bgPos ? { objectPosition: entry.bgPos } : undefined}
+                    />
+                  )}
+                  {entry.avatar ? (
+                    <img
+                      src={entry.avatar}
+                      alt={entry.name}
+                      draggable={false}
+                      className="relative z-10 w-full h-full object-cover object-top scale-[1.22]"
+                    />
+                  ) : (
+                    <span className="relative z-10 text-[18px] font-black text-[#f5e3ad]">
+                      {entry.name.slice(0, 1)}
+                    </span>
+                  )}
+                  {isLeader && (
+                    <span className="absolute top-0.5 left-0.5 z-20 px-1 rounded bg-[#d4af37] text-[#141008] text-[7.5px] font-black leading-tight">
+                      隊
+                    </span>
+                  )}
+                </div>
+                <span className="text-[10px] font-black truncate w-full text-center" style={{ color: 'var(--text-main)' }}>
+                  {entry.name}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  </GuofengModalShell>
 );
 
-const MemberRow: React.FC<{ member: GuildMemberRecord; showSchool?: boolean }> = ({
-  member,
-  showSchool = false,
-}) => (
-  <div
-    className="gf-card flex items-center justify-between gap-2 px-3 py-2.5"
+const MemberRow: React.FC<{
+  member: GuildMemberRecord;
+  showSchool?: boolean;
+  onSelect: (m: GuildMemberRecord) => void;
+}> = ({ member, showSchool = false, onSelect }) => (
+  <button
+    type="button"
+    data-testid={`miaotang-member-${member.id}`}
+    onClick={() => onSelect(member)}
+    className="gf-card w-full text-left flex items-center justify-between gap-2 px-3 py-2.5 transition-transform active:scale-[0.985]"
     style={{
       borderColor: member.rank <= 3 ? 'rgba(212, 175, 55, 0.62)' : undefined,
     }}
   >
-    <div className="flex items-center gap-2 min-w-0">
+    <div className="flex items-center gap-2.5 min-w-0">
       <span
         className="w-6 h-6 rounded-full text-[10.5px] font-mono font-black flex items-center justify-center shrink-0 border"
         style={{
           borderColor: member.rank <= 3 ? '#f0d484' : 'var(--gf-card-border)',
-          color: member.rank <= 3 ? '#f0d484' : 'var(--text-sub)',
-          backgroundColor: member.rank === 1 ? 'rgba(212, 175, 55, 0.24)' : 'transparent',
+          color: member.rank <= 3 ? 'var(--gf-gold-bright)' : 'var(--text-sub)',
+          backgroundColor: member.rank === 1 ? 'rgba(212, 175, 55, 0.20)' : 'transparent',
         }}
       >
         {member.rank}
       </span>
       <div className="min-w-0">
         <div className="flex items-center gap-1.5">
-          <span className="text-[12px] font-black truncate" style={{ color: 'var(--text-main)' }}>
+          <span className="text-[13px] font-black truncate" style={{ color: 'var(--text-main)' }}>
             {member.displayName}
           </span>
-          <span className="text-[9.5px] font-mono opacity-65" style={{ color: 'var(--text-sub)' }}>
+          <span className="text-[10px] font-mono opacity-65" style={{ color: 'var(--text-sub)' }}>
             Lv.{member.level}
           </span>
         </div>
         {showSchool && (
-          <div className="text-[9.5px] opacity-75 truncate" style={{ color: 'var(--text-sub)' }}>
+          <div className="text-[10px] opacity-75 truncate" style={{ color: 'var(--text-sub)' }}>
             {member.district}・{member.schoolName}
           </div>
         )}
-        <div className="text-[10px] font-mono font-bold" style={{ color: 'var(--gf-gold-bright)' }}>
-          {member.score.toLocaleString()} 分
-        </div>
       </div>
     </div>
 
-    <div className="shrink-0 flex flex-col items-end gap-0.5">
-      <span className="text-[8.5px] opacity-60" style={{ color: 'var(--text-sub)' }}>常用隊伍</span>
-      <MiniPartyRow party={member.favoriteParty} />
+    <div className="shrink-0 flex items-center gap-2">
+      <div className="text-right">
+        <div className="text-[12.5px] font-mono font-black" style={{ color: 'var(--gf-gold-bright)' }}>
+          {member.score.toLocaleString()} 分
+        </div>
+        <div className="text-[9px] opacity-60" style={{ color: 'var(--text-sub)' }}>
+          檢視資料 ›
+        </div>
+      </div>
     </div>
-  </div>
+  </button>
 );
 
 /**
@@ -113,6 +201,7 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
   const [isGuest, setIsGuest] = useState(false);
   const [view, setView] = useState<MiaotangView>({ kind: 'hub' });
   const [selectedDistrict, setSelectedDistrict] = useState<HkDistrict | 'ALL'>('ALL');
+  const [inspectedMember, setInspectedMember] = useState<GuildMemberRecord | null>(null);
 
   useEffect(() => watchAuthState((s) => {
     setIsGuest(s.status === 'guest' || s.isGuest === true);
@@ -169,9 +258,12 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
         <GuofengSectionHeader title="全服金榜" tag="全港玩家" className="mb-2.5 shrink-0" />
         <div className="space-y-2 pb-2" data-testid="miaotang-global-list">
           {globalPlayers.map((m) => (
-            <MemberRow key={m.id} member={m} showSchool />
+            <MemberRow key={m.id} member={m} showSchool onSelect={setInspectedMember} />
           ))}
         </div>
+        {inspectedMember && (
+          <PlayerProfileModal member={inspectedMember} onClose={() => setInspectedMember(null)} />
+        )}
       </div>
     );
   }
@@ -341,9 +433,12 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
 
         <div className="space-y-2 pb-2" data-testid="guild-member-list">
           {inspectedSchool.visibleMembers.map((m) => (
-            <MemberRow key={m.id} member={m} />
+            <MemberRow key={m.id} member={m} onSelect={setInspectedMember} />
           ))}
         </div>
+        {inspectedMember && (
+          <PlayerProfileModal member={inspectedMember} onClose={() => setInspectedMember(null)} />
+        )}
       </div>
     );
   }

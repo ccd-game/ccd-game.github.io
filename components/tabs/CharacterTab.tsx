@@ -173,9 +173,10 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBac
                 : 'grayscale-[0.8] opacity-100 shadow-sm'} 
             `}
             style={{ 
-              backgroundColor: 'var(--card-bg)', 
-              '--card-bg': 'var(--home-slip)',
-              border: char.unlocked ? '1.5px solid var(--gold-accent)' : '1px solid var(--panel-border)',
+              backgroundColor: 'var(--gf-card-bg)', 
+              '--card-bg': 'var(--gf-card-bg)',
+              border: '1px solid var(--gf-card-border)',
+              boxShadow: 'var(--gf-card-shadow), inset 0 0 0 1px var(--gf-card-inner-border)',
             } as React.CSSProperties}
           >
             {char.unlocked && char.bgImg && char.hasArt && (
@@ -194,8 +195,11 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBac
                 />
               </div>
             )}
-            {/* 米色徑向遮罩已刪：外頁背景只留關卡 bg 一層（opacity 0.6） */}
-            <div className={`absolute inset-[6px] border border-[#c5a059]/30 pointer-events-none rounded-sm z-10`}></div>
+            {/* 統一採用全站日／夜細金內線，與其餘分頁卡片色調完全一致 */}
+            <div
+              className="absolute inset-[6px] pointer-events-none rounded-sm z-10 border"
+              style={{ borderColor: 'var(--gf-card-inner-border)' }}
+            />
 
             <div 
               className={`absolute top-1 left-1 z-30 flex items-center justify-center transition-opacity duration-500`}
@@ -262,7 +266,10 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBac
                 }}
               ></div>
               <div className="absolute bottom-0 left-0 w-full pb-2.5 pt-2 flex flex-col items-center">
-                <div className={`w-6 h-[1px] mb-2 bg-[#c5a059] ${char.unlocked ? 'opacity-50' : 'opacity-20'}`}></div>
+                <div
+                  className={`w-6 h-[1px] mb-2 ${char.unlocked ? 'opacity-65' : 'opacity-25'}`}
+                  style={{ backgroundColor: 'var(--gf-card-border)' }}
+                />
                 
                 <div 
                   className="codex-outer-name text-[18px] tracking-[4px] mb-0.5 text-center px-2" 
