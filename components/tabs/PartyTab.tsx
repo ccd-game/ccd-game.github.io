@@ -417,9 +417,11 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
         <div
           className="relative min-h-[296px] flex flex-col justify-between overflow-hidden"
           style={{
-            background: isDark
-              ? 'radial-gradient(ellipse at 50% 32%, #1d322a 0%, #101e19 62%, #09120f 100%)'
-              : 'radial-gradient(ellipse at 50% 32%, #ebe5d6 0%, #dcd4c0 62%, #cfc5ae 100%)',
+            backgroundColor: '#0e1916',
+            backgroundImage: `url('${import.meta.env.BASE_URL}resources/ui/kit/party-command-tent.webp')`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center bottom',
+            backgroundRepeat: 'no-repeat',
           }}
         >
           {/* 中央大型呼吸立繪層（不疊加舊背景圖；以 anchorStyle 依各角色眼高／臉寬精準校準站位） */}

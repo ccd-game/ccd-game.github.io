@@ -387,5 +387,5 @@ textarea,
 }
 
 .gf-btn {
-  font-family: var(--font-display);
+  font-family: var(--font-display) !important;
 }
