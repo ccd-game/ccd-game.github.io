@@ -6,11 +6,14 @@ import {
   createDefaultPartyState,
   equipItemForCharacter,
   findEquipmentOwner,
+  getOwnedPartyRoster,
   loadPartyState,
   promoteToLeader,
+  resetActivePreset,
   savePartyState,
   setActivePreset,
   setSlotCharacter,
+  swapPartySlots,
   unequipSlotForCharacter,
   type StorageLike,
 } from './partySystem';
@@ -95,5 +98,17 @@ describe('partySystem（廟堂五人隊伍與裝備配置）', () => {
     // 損毀 JSON 安全還原預設
     store.setItem(PARTY_STORAGE_KEY, '{bad');
     expect(loadPartyState(store).presets[0].slots).toEqual([3, 1, 2, 7, 10]);
+  });
+
+  it('遊客模式開通全部 17 位聖賢，並支援拖放互換與重置陣容', () => {
+    expect(getOwnedPartyRoster(true)).toHaveLength(17);
+    expect(getOwnedPartyRoster(false)).toHaveLength(6);
+
+    let state = createDefaultPartyState();
+    state = swapPartySlots(state, 0, 4);
+    expect(state.presets[0].slots).toEqual([10, 1, 2, 7, 3]);
+
+    state = resetActivePreset(state);
+    expect(state.presets[0].slots).toEqual([3, 1, 2, 7, 10]);
   });
 });

@@ -29,6 +29,18 @@ import {
   type BattleMistakeItem,
   type BattleSummary,
 } from './src/lib/mistakeNotebook';
+import {
+  applySkillDamageBoost,
+  applySkillStateDelta,
+  castBattleSkill,
+  emptyBattleBuffs,
+  initBattleSkillSlots,
+  tickBattleSkillsAfterTurn,
+  type BattleSkillBuffs,
+  type BattleSkillSlot,
+  type SkillCastToast,
+} from './src/lib/battleSkills';
+import { loadPartyState } from './src/lib/partySystem';
 import { loadSettings, updateSettings, subscribeSettings, pushSettingsIfSynced } from './src/lib/settingsStore';
 
 const loadQuestionBankModule = () => import('./src/lib/questionBankLoader');
@@ -275,6 +287,14 @@ const App: React.FC = () => {
   const wrongCountRef = useRef(0);
   const questionWrongThisTurnRef = useRef(false);
   const sessionMistakesRef = useRef<BattleMistakeItem[]>([]);
+  // 戰鬥五槽主動技狀態（與廟堂隊伍聯動；見 src/lib/battleSkills.ts）
+  const [skillSlots, setSkillSlots] = useState<(BattleSkillSlot | null)[]>([null, null, null, null, null]);
+  const skillSlotsRef = useRef<(BattleSkillSlot | null)[]>(skillSlots);
+  const [skillBuffs, setSkillBuffs] = useState<BattleSkillBuffs>(() => emptyBattleBuffs());
+  const skillBuffsRef = useRef<BattleSkillBuffs>(skillBuffs);
+  const [skillToast, setSkillToast] = useState<SkillCastToast | null>(null);
+  const skillToastIdRef = useRef(0);
+  const skillToastTimerRef = useRef<number | null>(null);
   /** 備援：若 VICTORY 時 session 尚未被 runVictorySequence 取走，仍寫入 */
   const handleVictoryClear = useCallback((clear: VictoryClear) => {
     recordLevelClear(clear)
@@ -306,6 +326,19 @@ const App: React.FC = () => {
     questionWrongThisTurnRef.current = false;
     sessionMistakesRef.current = [];
     setBattleSummary(null);
+    const party = loadPartyState();
+    const activeSlots = (party.presets[party.activePreset] ?? party.presets[0]).slots;
+    const initSlots = initBattleSkillSlots(activeSlots);
+    const cleanBuffs = emptyBattleBuffs();
+    skillSlotsRef.current = initSlots;
+    skillBuffsRef.current = cleanBuffs;
+    setSkillSlots(initSlots);
+    setSkillBuffs(cleanBuffs);
+    setSkillToast(null);
+    if (skillToastTimerRef.current != null) {
+      window.clearTimeout(skillToastTimerRef.current);
+      skillToastTimerRef.current = null;
+    }
   }, []);
   const settleStamina = useCallback((outcome: 'victory' | 'defeat' | 'exit') => {
     const shouldRefund = staminaGuardRef.current.settle(outcome);
@@ -639,7 +672,8 @@ const App: React.FC = () => {
     // 速度傷害：以完成作答當刻的剩餘秒數計算（不受其後動畫延遲影響）
     const remainingSeconds = answerRemainingRef.current ?? gameStateRef.current.timer;
     answerRemainingRef.current = null;
-    const { damage, multiplier: speedMult } = computeDamageDetail({ baseDamage: CORRECT_ANSWER_DAMAGE, remainingSeconds, totalSeconds: TURN_TIME });
+    const { damage: rawDamage, multiplier: speedMult } = computeDamageDetail({ baseDamage: CORRECT_ANSWER_DAMAGE, remainingSeconds, totalSeconds: TURN_TIME });
+    const damage = applySkillDamageBoost(rawDamage, skillBuffsRef.current);
     battleRecorder.noteCorrectAnswer(); // 答對計數（經驗改為通關 +100）
     correctCountRef.current += 1;
     streakRef.current += 1;
@@ -701,6 +735,11 @@ const App: React.FC = () => {
         return;
       }
       const nextIndex = questionsExhausted ? 0 : questionIndex + 1; // 'loop'：由第一題重新開始
+      const ticked = tickBattleSkillsAfterTurn(skillSlotsRef.current, skillBuffsRef.current);
+      skillSlotsRef.current = ticked.slots;
+      skillBuffsRef.current = ticked.buffs;
+      setSkillSlots(ticked.slots);
+      setSkillBuffs(ticked.buffs);
       setGameState(p => ({ ...p, currentQuestionIndex: nextIndex }));
       startLevelSequence(nextIndex, id);
     } catch (e) {
@@ -849,6 +888,38 @@ const App: React.FC = () => {
       triggerEnemyAttack(false);
     }
   }, [gameState.userInput, gameState.isTurnActive, gameState.isPaused, currentQuestion, onCorrectAnswer, triggerEnemyAttack, bossSpeechMsg]);
+
+  const handleCastSkill = useCallback((slotIndex: number) => {
+    const gs = gameStateRef.current;
+    if (!gs.isTurnActive || gs.isPaused || battleEndedRef.current) return;
+    const q = battleQuestionsRef.current[gs.currentQuestionIndex];
+    const toastId = ++skillToastIdRef.current;
+    const res = castBattleSkill({
+      slots: skillSlotsRef.current,
+      slotIndex,
+      buffs: skillBuffsRef.current,
+      maxPlayerHp: gs.maxPlayerHp,
+      options: shuffledOptions,
+      answers: q?.answers ?? [],
+      usedIndices: gs.usedIndices,
+      toastId,
+    });
+    if (!res.casted) return;
+    skillSlotsRef.current = res.slots;
+    skillBuffsRef.current = res.buffs;
+    setSkillSlots(res.slots);
+    setSkillBuffs(res.buffs);
+    if (res.healAmount > 0 || res.timerBonusSec > 0) {
+      setGameState(p => applySkillStateDelta(p, res.healAmount, res.timerBonusSec, TURN_TIME));
+    }
+    if (res.toast) {
+      setSkillToast(res.toast);
+      if (skillToastTimerRef.current != null) window.clearTimeout(skillToastTimerRef.current);
+      skillToastTimerRef.current = window.setTimeout(() => {
+        setSkillToast(cur => (cur && cur.id === toastId ? null : cur));
+      }, 1900);
+    }
+  }, [shuffledOptions]);
 
   const handleLogin = useCallback(() => {
     if (!isAuthorized) return;
@@ -1071,7 +1142,7 @@ const App: React.FC = () => {
           <BattleArea levelId={currentLevel?.id || 0} enemyAnim={enemyAnimState} isBossSlashActive={isBossSlashActive} isPlayerSlashActive={isPlayerSlashActive} introStage={introStage} bossName={currentLevel?.bossName || ""} bossImg={battleImg} bgImg={currentLevel?.bgImg} speedMultiplier={speedMultiplier} attackStyle={getBossAttackStyle(currentLevel)} weaponLayers={currentLevel?.weaponLayers} layout={battleLayout} scene={battleScene} sceneBox={battleSceneBox} bgDimmed={((enemyAnimState === 'attack' && currentLevel?.id !== 6) || isInputErrorDimmed || isSpeechDimmed)} bgDimDuration={bgDimDuration} holdScene={enterHold} inheritBreathOrigin={activeHomeBox?.breatheOrigin ?? null} />
           <DamageMultiplierPopup popup={damagePopup} timeScale={timeScale} />
           <div className="battle-input-zone absolute bottom-0 left-0 w-full z-[80] h-[40%] overflow-hidden" style={{ backgroundColor: 'var(--app-bg)' }}>
-            <InputPad options={shuffledOptions} usedIndices={gameState.usedIndices} disabled={!gameState.isTurnActive || gameState.isPaused} onOptionClick={handleOptionClickAction} isEnemyAttacking={isInputErrorDimmed} showUI={showInputPadUI} isExiting={isInputPadExiting} suppressExitAnim={suppressExitAnim} />
+            <InputPad options={shuffledOptions} usedIndices={gameState.usedIndices} eliminatedIndices={skillBuffs.eliminatedIndices} disabled={!gameState.isTurnActive || gameState.isPaused} onOptionClick={handleOptionClickAction} isEnemyAttacking={isInputErrorDimmed} showUI={showInputPadUI} isExiting={isInputPadExiting} suppressExitAnim={suppressExitAnim} />
             <BossSpeech message={bossSpeechMsg} bossName={currentLevel?.bossName || ""} duration={isFatalDefeat ? 99999 : 2000 * timeScale} isFatal={isFatalDefeat} theme={theme} />
           </div>
           <div className="absolute left-0 w-full h-[10px] bg-black z-[90] transition-opacity duration-500" style={{ bottom: "calc(40% + 1px)" /* 頂緣 ≡ battlePlayerHpTopY（綠線三角） */, opacity: ['player_hp','input_pad','ready','playing'].includes(introStage) && !isFatalDefeat ? 1 : 0 }}>
@@ -1079,7 +1150,13 @@ const App: React.FC = () => {
             <div className={`absolute inset-0 bg-[#28a745] z-[33] hp-bar-gpu-layer ${introStage === 'player_hp' ? 'hp-fill-slow' : 'hp-fill-hit'}`} style={{ transform: `scaleX(${gameState.playerHp/gameState.maxPlayerHp})` }} />
           </div>
           <div className={`absolute left-0 w-full h-[66px] z-[95] transition-all duration-700 transform ${skillPanelShown && !isFatalDefeat ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`} style={{ bottom: "calc(40% + 16px)" }}>
-            <SkillPanel />
+            <SkillPanel
+              slots={skillSlots}
+              buffs={skillBuffs}
+              disabled={!gameState.isTurnActive || gameState.isPaused || Boolean(bossSpeechMsg)}
+              onCastSkill={handleCastSkill}
+              activeToast={skillToast}
+            />
             {isAutoPlaying && <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 px-6 py-2 bg-red-600 text-white text-[13px] font-black rounded-lg z-[110] animate-pulse border-2 border-white/40 shadow-[0_0_25px_red] tracking-[4px] uppercase">Auto Playing</div>}
           </div>
           <div className="absolute left-0 w-full h-[42px] z-[100] flex flex-col items-center" style={{ bottom: "calc(40% + 82px)" }}>

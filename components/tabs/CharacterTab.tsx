@@ -1,7 +1,8 @@
 
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { LevelConfig } from '../../types';
 import { portraitStyle } from '../../data/portraits';
+import { watchAuthState } from '../../src/lib/firebase';
 import type { CharacterDetailProps } from '../CharacterDetailView';
 
 export type CodexCharacter = CharacterDetailProps['char'] & {
@@ -74,9 +75,10 @@ const CODEX_ENTRIES: CodexEntry[] = [
 ];
 
 /**
- * 解鎖：廉／藺暫開；柳＝3；孔＝7／諸葛＝10 暫開；李白＝13 認 level 11。
+ * 解鎖：遊客模式默認開通全部 17 位聖賢；正式帳戶依既有解鎖規則（廉／藺／柳／孔／諸葛＋已開關卡）。
  */
-function isCodexUnlocked(id: number, levels: LevelConfig[]): boolean {
+function isCodexUnlocked(id: number, levels: LevelConfig[], isGuest: boolean): boolean {
+  if (isGuest) return true;
   if (id === 1 || id === 2) return true; // 廉／藺暫開，待關卡邏輯定案
   if (id === 3 || id === 7 || id === 10) return true;
   if (id === 13 && levels.find(l => l.id === 11)?.locked === false) return true;
@@ -85,11 +87,15 @@ function isCodexUnlocked(id: number, levels: LevelConfig[]): boolean {
 }
 
 const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail }) => {
+  const [isGuest, setIsGuest] = useState(false);
+  useEffect(() => watchAuthState((s) => {
+    setIsGuest(s.status === 'guest' || s.isGuest === true);
+  }), []);
 
   const allCharacters = useMemo(() => {
     return CODEX_ENTRIES.map((entry) => {
       const levelData = levels.find(l => l.id === entry.levelId);
-      const unlocked = isCodexUnlocked(entry.id, levels);
+      const unlocked = isCodexUnlocked(entry.id, levels, isGuest);
       // 諸葛／李白等無 img：不回落 DEFAULT，避免殘圖
       const img = entry.img ?? (entry.id === 10 || entry.id === 13 ? undefined : (levelData?.bossImg || undefined));
       return {
@@ -107,7 +113,7 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail }) => 
         hasArt: Boolean(img),
       };
     });
-  }, [levels]);
+  }, [levels, isGuest]);
 
   return (
     <div className="flex-1 overflow-y-auto p-5 custom-scrollbar tab-slide-active relative" style={{ backgroundColor: 'transparent' }}>

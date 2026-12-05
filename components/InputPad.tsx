@@ -10,6 +10,8 @@ interface InputPadProps {
   showUI: boolean;
   isExiting: boolean;
   suppressExitAnim?: boolean;
+  /** 主動技「排偽」本回合排除的干擾字索引 */
+  eliminatedIndices?: readonly number[];
 }
 
 const InputPad: React.FC<InputPadProps> = React.memo(({ 
@@ -20,8 +22,10 @@ const InputPad: React.FC<InputPadProps> = React.memo(({
   isEnemyAttacking, 
   showUI, 
   isExiting, 
-  suppressExitAnim = false 
+  suppressExitAnim = false,
+  eliminatedIndices = [],
 }) => {
+  const eliminatedSet = useMemo(() => new Set(eliminatedIndices), [eliminatedIndices]);
   const delays = useMemo(() => {
     return options.map((_, i) => {
       const row = Math.floor(i / 5);
@@ -43,22 +47,25 @@ const InputPad: React.FC<InputPadProps> = React.memo(({
     >
       {options.map((char, index) => {
         const isUsed = usedIndices.has(index);
+        const isEliminated = eliminatedSet.has(index);
         const shouldAnimateIn = showUI && !isExiting && !suppressExitAnim;
         const shouldAnimateOut = isExiting && !isUsed;
 
         return (
           <button
             key={index}
-            disabled={disabled || isUsed || isEnemyAttacking || isExiting}
+            disabled={disabled || isUsed || isEliminated || isEnemyAttacking || isExiting}
             onClick={() => onOptionClick(char, index)}
             className={`
               input-pad-btn text-[1.4rem] font-bold
               ${isUsed 
                 ? 'opacity-0 pointer-events-none' 
-                : 'active:brightness-75'}
-              ${shouldAnimateIn && !isUsed ? 'card-enter-active' : ''}
+                : isEliminated
+                  ? 'opacity-15 pointer-events-none scale-90 line-through'
+                  : 'active:brightness-75'}
+              ${shouldAnimateIn && !isUsed && !isEliminated ? 'card-enter-active' : ''}
               ${shouldAnimateOut ? 'card-exit-active' : ''}
-              ${!shouldAnimateIn && !shouldAnimateOut && !isUsed ? 'opacity-100' : ''}
+              ${!shouldAnimateIn && !shouldAnimateOut && !isUsed && !isEliminated ? 'opacity-100' : ''}
             `}
             style={{
               backgroundColor: 'var(--input-btn-bg)',

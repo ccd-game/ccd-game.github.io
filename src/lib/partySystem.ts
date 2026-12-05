@@ -27,57 +27,34 @@ export interface PartyRosterEntry {
 const AV = `${import.meta.env.BASE_URL}resources/avatar`;
 const BG = `${import.meta.env.BASE_URL}resources/background`;
 
-/** 目前已開放實裝數值與技能的六位聖賢（與 data/characters.ts 及 CharacterTab.tsx 同步） */
+/** 全部 17 位香港 DSE 十二篇範文名士（與 data/characters.ts 及 CharacterTab.tsx 編號 1–17 同步） */
 export const PARTY_ROSTER: readonly PartyRosterEntry[] = [
-  {
-    id: 3,
-    name: '柳宗元',
-    chapter: '《始得西山宴遊記》',
-    tags: ['唐', '古文'],
-    avatar: `${AV}/liu_zong_yuan/liu_zong_yuan.webp`,
-    bg: `${BG}/bg_level_2.png`,
-  },
-  {
-    id: 1,
-    name: '藺相如',
-    chapter: '《廉頗藺相如列傳》',
-    tags: ['趙', '文臣'],
-    avatar: `${AV}/lin_xiang_ru/lin_xiang_ru_character.webp`,
-    bg: `${BG}/lian_lin_bg.webp`,
-    bgPos: '37.7% 32%',
-  },
-  {
-    id: 2,
-    name: '廉頗',
-    chapter: '《廉頗藺相如列傳》',
-    tags: ['趙', '武將'],
-    avatar: `${AV}/lian_po/lian_po_character.webp`,
-    bg: `${BG}/lian_lin_bg.webp`,
-    bgPos: '66.3% 32%',
-  },
-  {
-    id: 7,
-    name: '孔子',
-    chapter: '《論仁、論孝、論君子》',
-    tags: ['儒家', '春秋'],
-    avatar: `${AV}/kong_zi/kong_zi_character.webp`,
-    bg: `${BG}/kong_zi_bg.webp`,
-  },
-  {
-    id: 10,
-    name: '諸葛亮',
-    chapter: '《出師表》',
-    tags: ['漢', '蜀'],
-    bg: `${BG}/bg_level_9.webp`,
-  },
-  {
-    id: 13,
-    name: '李白',
-    chapter: '《月下獨酌》',
-    tags: ['唐', '詩仙'],
-    bg: `${BG}/bg_level_11_1.webp`,
-  },
+  { id: 1,  name: '藺相如', chapter: '《廉頗藺相如列傳》', tags: ['趙', '文臣'], avatar: `${AV}/lin_xiang_ru/lin_xiang_ru_character.webp`, bg: `${BG}/lian_lin_bg.webp`, bgPos: '37.7% 32%' },
+  { id: 2,  name: '廉頗',   chapter: '《廉頗藺相如列傳》', tags: ['趙', '武將'], avatar: `${AV}/lian_po/lian_po_character.webp`, bg: `${BG}/lian_lin_bg.webp`, bgPos: '66.3% 32%' },
+  { id: 3,  name: '柳宗元', chapter: '《始得西山宴遊記》', tags: ['唐', '古文'], avatar: `${AV}/liu_zong_yuan/liu_zong_yuan.webp`, bg: `${BG}/bg_level_2.png` },
+  { id: 4,  name: '范仲淹', chapter: '《岳陽樓記》',       tags: ['宋', '文臣'], bg: `${BG}/bg_level_2.png` },
+  { id: 5,  name: '韓愈',   chapter: '《師說》',           tags: ['唐', '古文'], bg: `${BG}/bg_level_2.png` },
+  { id: 6,  name: '荀子',   chapter: '《勸學》',           tags: ['儒家', '戰國'], bg: `${BG}/kong_zi_bg.webp` },
+  { id: 7,  name: '孔子',   chapter: '《論仁、論孝、論君子》', tags: ['儒家', '春秋'], avatar: `${AV}/kong_zi/kong_zi_character.webp`, bg: `${BG}/kong_zi_bg.webp` },
+  { id: 8,  name: '孟子',   chapter: '《魚我所欲也》',     tags: ['儒家', '戰國'], bg: `${BG}/kong_zi_bg.webp` },
+  { id: 9,  name: '莊子',   chapter: '《逍遙遊》',         tags: ['道家', '戰國'], bg: `${BG}/bg_level_2.png` },
+  { id: 10, name: '諸葛亮', chapter: '《出師表》',         tags: ['漢', '蜀'], bg: `${BG}/bg_level_9.webp` },
+  { id: 11, name: '蘇洵',   chapter: '《六國論》',         tags: ['宋', '古文'], bg: `${BG}/bg_level_9.webp` },
+  { id: 12, name: '王維',   chapter: '《山居秋暝》',       tags: ['唐', '詩佛'], bg: `${BG}/bg_level_11_1.webp` },
+  { id: 13, name: '李白',   chapter: '《月下獨酌》',       tags: ['唐', '詩仙'], bg: `${BG}/bg_level_11_1.webp` },
+  { id: 14, name: '杜甫',   chapter: '《登樓》',           tags: ['唐', '詩聖'], bg: `${BG}/bg_level_11_1.webp` },
+  { id: 15, name: '蘇軾',   chapter: '《念奴嬌．赤壁懷古》', tags: ['宋', '豪放'], bg: `${BG}/bg_level_11_1.webp` },
+  { id: 16, name: '李清照', chapter: '《聲聲慢．秋情》',   tags: ['宋', '婉約'], bg: `${BG}/bg_level_11_1.webp` },
+  { id: 17, name: '辛棄疾', chapter: '《青玉案．元夕》',   tags: ['宋', '豪放'], bg: `${BG}/bg_level_11_1.webp` },
 ];
+
+/** 預設正式帳戶初始已解鎖角色；遊客模式（isGuest = true）默認開通全部 17 位角色 */
+export const DEFAULT_UNLOCKED_CHAR_IDS = new Set<number>([1, 2, 3, 7, 10, 13]);
+
+export function getOwnedPartyRoster(isGuest: boolean): readonly PartyRosterEntry[] {
+  if (isGuest) return PARTY_ROSTER;
+  return PARTY_ROSTER.filter((e) => DEFAULT_UNLOCKED_CHAR_IDS.has(e.id));
+}
 
 export const ROSTER_BY_ID: Readonly<Record<number, PartyRosterEntry>> = Object.fromEntries(
   PARTY_ROSTER.map((entry) => [entry.id, entry])
@@ -308,6 +285,28 @@ export function unequipSlotForCharacter(state: PartyState, charId: number, slot:
 export function setActivePreset(state: PartyState, presetIndex: number): PartyState {
   if (presetIndex < 0 || presetIndex >= state.presets.length) return state;
   return { ...state, activePreset: presetIndex };
+}
+
+/** 重置目前陣容：保留主將位或恢復該預設初始陣容（呼應 P&D 右上「重置」） */
+export function resetActivePreset(state: PartyState): PartyState {
+  const def = createDefaultPartyState().presets[state.activePreset];
+  if (!def) return state;
+  const nextPresets = state.presets.map((p, i) =>
+    i === state.activePreset ? { ...p, slots: [...def.slots] as PartySlots } : p
+  );
+  return { ...state, presets: nextPresets };
+}
+
+/** 依兩槽索引直接互換位置（拖放用，支援空槽與有角槽互換） */
+export function swapPartySlots(state: PartyState, fromIndex: number, toIndex: number): PartyState {
+  if (fromIndex === toIndex) return state;
+  if (fromIndex < 0 || fromIndex >= PARTY_SIZE || toIndex < 0 || toIndex >= PARTY_SIZE) return state;
+  const preset = state.presets[state.activePreset];
+  if (!preset) return state;
+  const nextSlots = [...preset.slots] as PartySlots;
+  [nextSlots[fromIndex], nextSlots[toIndex]] = [nextSlots[toIndex], nextSlots[fromIndex]];
+  const nextPresets = state.presets.map((p, i) => (i === state.activePreset ? { ...p, slots: nextSlots } : p));
+  return { ...state, presets: nextPresets };
 }
 
 function defaultStorage(): StorageLike | null {
