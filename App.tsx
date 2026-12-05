@@ -282,6 +282,7 @@ const App: React.FC = () => {
   /** 結算畫面顯示的本場戰績與錯題手札 */
   const [battleSummary, setBattleSummary] = useState<BattleSummary | null>(null);
   const streakRef = useRef(0);
+  const [currentStreak, setCurrentStreak] = useState(0);
   const maxStreakRef = useRef(0);
   const correctCountRef = useRef(0);
   const wrongCountRef = useRef(0);
@@ -322,7 +323,7 @@ const App: React.FC = () => {
     battleEndedRef.current = false; turnLockRef.current = false;
     triggeredHpThresholdsRef.current = new Set();
     answerRemainingRef.current = null; setDamagePopup(null);
-    streakRef.current = 0; maxStreakRef.current = 0;
+    streakRef.current = 0; setCurrentStreak(0); maxStreakRef.current = 0;
     correctCountRef.current = 0; wrongCountRef.current = 0;
     questionWrongThisTurnRef.current = false;
     sessionMistakesRef.current = [];
@@ -680,6 +681,7 @@ const App: React.FC = () => {
     battleRecorder.noteCorrectAnswer(); // 答對計數（經驗改為通關 +100）
     correctCountRef.current += 1;
     streakRef.current += 1;
+    setCurrentStreak(streakRef.current);
     if (streakRef.current > maxStreakRef.current) maxStreakRef.current = streakRef.current;
     const activeStreak = streakRef.current;
     const answeredQ = battleQuestionsRef.current[gameStateRef.current.currentQuestionIndex];
@@ -760,6 +762,7 @@ const App: React.FC = () => {
     const id = gameInstanceIdRef.current;
     if (damageOverride == null) {
       streakRef.current = 0;
+      setCurrentStreak(0);
       wrongCountRef.current += 1;
       questionWrongThisTurnRef.current = true;
       const missedQ = battleQuestionsRef.current[gameStateRef.current.currentQuestionIndex];
@@ -906,6 +909,7 @@ const App: React.FC = () => {
       answers: q?.answers ?? [],
       usedIndices: gs.usedIndices,
       toastId,
+      currentStreak: streakRef.current,
     });
     if (!res.casted) return;
     skillSlotsRef.current = res.slots;
@@ -1157,6 +1161,7 @@ const App: React.FC = () => {
             <SkillPanel
               slots={skillSlots}
               buffs={skillBuffs}
+              currentStreak={currentStreak}
               disabled={!gameState.isTurnActive || gameState.isPaused || Boolean(bossSpeechMsg)}
               onCastSkill={handleCastSkill}
               activeToast={skillToast}

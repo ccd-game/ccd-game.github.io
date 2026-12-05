@@ -29,8 +29,8 @@ describe('battleSkills（戰鬥主動技引擎）', () => {
     expect(slots[4]?.currentCooldown).toBe(1);
   });
 
-  it('文鋒加成受 MAX_SKILL_HIT_DAMAGE 軟頂保護，數學保證至少 MIN_HITS_TO_WIN（4）擊才可擊倒 Boss', () => {
-    expect(MAX_SKILL_HIT_DAMAGE).toBe(333);
+  it('文鋒加成受 MAX_SKILL_HIT_DAMAGE（300）封頂保護，數學保證至少 MIN_HITS_TO_WIN（4）擊才可擊倒 Boss', () => {
+    expect(MAX_SKILL_HIT_DAMAGE).toBe(300);
     expect(MAX_SKILL_HIT_DAMAGE * (MIN_HITS_TO_WIN - 1)).toBeLessThan(BOSS_MAX_HP);
 
     const slots = initBattleSkillSlots([1, null, null, null, null]);
@@ -47,10 +47,16 @@ describe('battleSkills（戰鬥主動技引擎）', () => {
     expect(res.casted).toBe(true);
     expect(res.buffs.atkBonusPct).toBe(60);
     expect(res.buffs.atkBuffTurns).toBe(3);
-    // 一般傷害（100）享受完整 +60% → 160；高速 300 傷害受軟頂保護為 333（絕不破 12 秒下限）
+    // 一般傷害（100）享受完整 +60% → 160；高速 300 傷害受 300 封頂保護（絕不破 12 秒下限）
     expect(applySkillDamageBoost(100, res.buffs)).toBe(160);
-    expect(applySkillDamageBoost(300, res.buffs)).toBe(333);
+    expect(applySkillDamageBoost(300, res.buffs)).toBe(300);
     expect(isSkillSlotReady(res.slots[0])).toBe(false);
+
+    // 韓愈（排偽 4 字）受連擊閘保護：CD 歸 0 後仍須連破 ≥ 2 題才就緒
+    const hanSlots = tickBattleSkillsAfterTurn(initBattleSkillSlots([5, null, null, null, null]), emptyBattleBuffs()).slots;
+    expect(isSkillSlotReady(hanSlots[0], 0)).toBe(false);
+    expect(isSkillSlotReady(hanSlots[0], 1)).toBe(false);
+    expect(isSkillSlotReady(hanSlots[0], 2)).toBe(true);
 
     const ticked = tickBattleSkillsAfterTurn(res.slots, res.buffs);
     expect(ticked.slots[0]?.currentCooldown).toBe(5);

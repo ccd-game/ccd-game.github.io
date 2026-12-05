@@ -44,6 +44,10 @@ describe('主頁日／夜美術與硬鎖回歸契約（reply-004 / decision-004�
     const chromeCss = fs.readFileSync(path.join(ROOT, 'src/styles/home-chrome.css'), 'utf8');
 
     expect(indexCss).not.toMatch(/\.dark-mode\s+\.home-shanshui\s+img\s*\{[^}]*invert\(/);
+    expect(indexCss).toContain('xuan-shanshui-page-bg-night-full844');
+    expect(indexCss).toContain('--hud-vnext-zone-h: 121.8px');
+    expect(indexCss).toContain('top: calc(-1 * var(--hud-vnext-zone-h))');
+    expect(indexCss).toMatch(/\.dark-mode\s+\.home-cta\s*\{[^}]*color:\s*#f7e6ba/);
     expect(chromeCss).not.toMatch(/brightness\(0\.78\)/);
     expect(chromeCss).toMatch(/rgba\(255,\s*251,\s*238,\s*0\.52\)/);
     expect(chromeCss).toMatch(/rgba\(255,\s*234,\s*174,\s*0\.44\)/);

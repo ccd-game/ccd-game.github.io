@@ -82,7 +82,7 @@ export const CHARACTER_DETAILS: Record<number, {
     activeSkills: [
       {
         name: "傳道解惑",
-        desc: "撥雲見日：立即排除本題字卡盤面 4 個干擾字，助學生聚焦正解。冷卻 5 回合。",
+        desc: "立即排除本題字卡盤面 4 個干擾字，以解其惑（需連破 2 題）。冷卻 5 回合。",
       },
     ],
   },
@@ -98,7 +98,7 @@ export const CHARACTER_DETAILS: Record<number, {
     activeSkills: [
       {
         name: "鍥而不舍",
-        desc: "凝神貫注：本回合延長作答時間 10 秒，且本題攻擊力＋35％。冷卻 5 回合。",
+        desc: "學不可以已：本回合延長作答時間 10 秒，且本題攻擊力＋35％。冷卻 5 回合。",
       },
     ],
   },
@@ -242,7 +242,7 @@ export const CHARACTER_DETAILS: Record<number, {
     activeSkills: [
       {
         name: "大江東去",
-        desc: "氣勢如虹：接下來 2 回合攻擊力＋65％，並立即排除本題 2 個干擾字。冷卻 7 回合。",
+        desc: "江山如畫：接下來 2 回合攻擊力＋65％，並立即排除本題 2 個干擾字。冷卻 7 回合。",
       },
     ],
   },
@@ -258,7 +258,7 @@ export const CHARACTER_DETAILS: Record<number, {
     activeSkills: [
       {
         name: "尋尋覓覓",
-        desc: "慧眼識珠：立即排除本題字卡盤面 5 個干擾字。冷卻 6 回合。",
+        desc: "尋尋覓覓：立即排除本題字卡盤面 5 個干擾字（需連破 2 題）。冷卻 6 回合。",
       },
     ],
   },
@@ -274,7 +274,7 @@ export const CHARACTER_DETAILS: Record<number, {
     activeSkills: [
       {
         name: "燈火闌珊",
-        desc: "驀然回首：接下來 3 回合攻擊力＋70％，一擊破陣。冷卻 8 回合。",
+        desc: "驀然迴首：接下來 3 回合攻擊力＋70％。冷卻 8 回合。",
       },
     ],
   },

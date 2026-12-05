@@ -10,6 +10,7 @@ import {
 interface SkillPanelProps {
   slots?: readonly (BattleSkillSlot | null)[];
   buffs?: BattleSkillBuffs;
+  currentStreak?: number;
   disabled?: boolean;
   onCastSkill?: (slotIndex: number) => void;
   activeToast?: SkillCastToast | null;
@@ -18,6 +19,7 @@ interface SkillPanelProps {
 const SkillPanel: React.FC<SkillPanelProps> = ({
   slots = [null, null, null, null, null],
   buffs,
+  currentStreak = 0,
   disabled = true,
   onCastSkill,
   activeToast = null,
@@ -86,8 +88,9 @@ const SkillPanel: React.FC<SkillPanelProps> = ({
           );
         }
 
-        const ready = isSkillSlotReady(slot);
+        const ready = isSkillSlotReady(slot, currentStreak);
         const exhausted = slot.maxUses != null && slot.usedCount >= slot.maxUses;
+        const streakLocked = !exhausted && slot.currentCooldown === 0 && slot.requiredStreak != null && currentStreak < slot.requiredStreak;
         const canTap = ready && !disabled && Boolean(onCastSkill);
         const isLeader = i === 0;
 
@@ -163,11 +166,11 @@ const SkillPanel: React.FC<SkillPanelProps> = ({
               {slot.skillName}
             </span>
 
-            {/* 冷卻中／已用遮罩 */}
+            {/* 冷卻中／連擊充能中／已用遮罩 */}
             {!ready && (
               <div className="absolute inset-0 z-30 bg-black/62 flex items-center justify-center pointer-events-none">
-                <span className="text-[12px] font-black text-[#f0d484] drop-shadow-[0_1px_3px_#000] tabular-nums">
-                  {exhausted ? '已用' : `${slot.currentCooldown}`}
+                <span className="text-[10.5px] font-black text-[#f0d484] drop-shadow-[0_1px_3px_#000] tabular-nums">
+                  {exhausted ? '已用' : streakLocked ? `${slot.requiredStreak}連啟` : `${slot.currentCooldown}`}
                 </span>
               </div>
             )}

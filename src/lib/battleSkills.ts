@@ -6,17 +6,20 @@
  *   確保不破壞 battleRules.test.ts 對 Boss 扣血路徑的契約鎖定。
  */
 import { CHARACTER_DETAILS } from '../../data/characters';
-import { BOSS_MAX_HP } from '../../constants';
-import { MIN_HITS_TO_WIN } from './scoring';
+import { CORRECT_ANSWER_DAMAGE } from '../../constants';
+import { SPEED_MAX_MULTIPLIER } from './speedMultiplier';
 import type { GameState } from '../../types';
 import { PARTY_SIZE, ROSTER_BY_ID, type PartySlots } from './partySystem';
 
 /**
- * 實戰傷害軟上限（防作弊 12 秒硬鎖保護）：
- * 任何主動技文鋒加成後的單擊傷害均不得超過 floor((BOSS_MAX_HP - 1) / (MIN_HITS_TO_WIN - 1)) = 333，
- * 數學保證至少 4 擊才擊倒 Boss（3 × 333 = 999 < 1000），絕不會令正常玩家因開技低於 12 秒而被拒記分。
+ * 實戰傷害帽（防作弊 12 秒硬鎖保護，對齊 reply-006 §2.2）：
+ * 任何主動技文鋒加成後的單擊傷害均封頂於 CORRECT_ANSWER_DAMAGE × SPEED_MAX_MULTIPLIER（300），
+ * 數學嚴格保證 MIN_HITS_TO_WIN = 4，絕不會令正常快答玩家因開技低於 12 秒而被拒記分。
  */
-export const MAX_SKILL_HIT_DAMAGE = Math.floor((BOSS_MAX_HP - 1) / Math.max(1, MIN_HITS_TO_WIN - 1));
+export const MAX_SKILL_HIT_DAMAGE = CORRECT_ANSWER_DAMAGE * SPEED_MAX_MULTIPLIER;
+
+/** 強力排偽技（排除 ≥ 3 個干擾字）須達此連破門檻才可施放（防「不會就排光」） */
+export const ELIMINATE_STREAK_GATE = 2;
 
 export interface BattleSkillSlot {
   slotIndex: number;
@@ -32,6 +35,8 @@ export interface BattleSkillSlot {
   usedCount: number;
   /** 若有每場使用上限（如孔子「天下歸仁」每場 1 次） */
   maxUses?: number;
+  /** 若需連破門檻（如強力排偽技須連破 2 題） */
+  requiredStreak?: number;
 }
 
 export interface SkillCastToast {
@@ -70,14 +75,14 @@ export const CHARACTER_SKILL_SPECS: Readonly<Record<number, SkillEffectSpec>> = 
   5:  { cooldown: 5, eliminateCount: 4 },                                    // 韓愈：傳道解惑
   6:  { cooldown: 5, timerBonusSec: 10, atkBonusPct: 35, atkTurns: 1 },      // 荀子：鍥而不舍
   7:  { cooldown: 8, maxUses: 1, healRatio: 1.0 },                           // 孔子：天下歸仁（全滿，每場 1 次）
-  8:  { cooldown: 6, healRatio: 0.25, atkBonusPct: 45, atkTurns: 2 },        // 孟子：捨生取義
-  9:  { cooldown: 6, eliminateCount: 3, timerBonusSec: 8 },                  // 莊子：扶搖九萬
+  8:  { cooldown: 7, healRatio: 0.25, atkBonusPct: 45, atkTurns: 2 },        // 孟子：舍生取義（對齊 desc CD 7）
+  9:  { cooldown: 6, eliminateCount: 3, timerBonusSec: 8 },                  // 莊子：逍遙寢卧
   10: { cooldown: 7, refreshOthersCount: 2, timerBonusSec: 5 },              // 諸葛亮：北定中原
-  11: { cooldown: 6, atkBonusPct: 75, atkTurns: 2 },                         // 蘇洵：破釜賂秦
+  11: { cooldown: 7, atkBonusPct: 75, atkTurns: 2 },                         // 蘇洵：抱薪救火（對齊 desc CD 7）
   12: { cooldown: 5, healRatio: 0.20, timerBonusSec: 8 },                    // 王維：清泉石上
   13: { cooldown: 7, atkBonusPct: 80, atkTurns: 3 },                         // 李白：影月三人
   14: { cooldown: 6, eliminateCount: 4, atkBonusPct: 40, atkTurns: 1 },      // 杜甫：登樓望遠
-  15: { cooldown: 6, atkBonusPct: 65, atkTurns: 2, eliminateCount: 2 },      // 蘇軾：大江東去
+  15: { cooldown: 7, atkBonusPct: 65, atkTurns: 2, eliminateCount: 2 },      // 蘇軾：大江東去（對齊 desc CD 7）
   16: { cooldown: 6, eliminateCount: 5 },                                    // 李清照：尋尋覓覓
   17: { cooldown: 7, atkBonusPct: 70, atkTurns: 3 },                         // 辛棄疾：燈火闌珊
 };
@@ -103,8 +108,9 @@ export function initBattleSkillSlots(partySlots: PartySlots): (BattleSkillSlot |
       out.push(null);
       continue;
     }
-    // 輔助型主動技（排偽／凝時）開場設 1 回合冷卻，鼓勵先獨立讀題作答 1 題後才施放輔助
+    // 輔助型主動技（排偽／凝時）開場設 1 回合冷卻；強力排偽（≥3 字）另需連破 2 題充能
     const isUtility = Boolean((spec.eliminateCount ?? 0) > 0 || (spec.timerBonusSec ?? 0) > 0);
+    const requiredStreak = (spec.eliminateCount ?? 0) >= 3 ? ELIMINATE_STREAK_GATE : undefined;
     out.push({
       slotIndex: i,
       charId: cid,
@@ -118,15 +124,17 @@ export function initBattleSkillSlots(partySlots: PartySlots): (BattleSkillSlot |
       currentCooldown: isUtility ? 1 : 0,
       usedCount: 0,
       maxUses: spec.maxUses,
+      requiredStreak,
     });
   }
   return out;
 }
 
-export function isSkillSlotReady(slot: BattleSkillSlot | null): boolean {
+export function isSkillSlotReady(slot: BattleSkillSlot | null, currentStreak: number = 0): boolean {
   if (!slot) return false;
   if (slot.currentCooldown > 0) return false;
   if (slot.maxUses != null && slot.usedCount >= slot.maxUses) return false;
+  if (slot.requiredStreak != null && currentStreak < slot.requiredStreak) return false;
   return true;
 }
 
@@ -181,6 +189,8 @@ export interface CastSkillInput {
   answers: readonly string[];
   usedIndices: ReadonlySet<number>;
   toastId: number;
+  /** 當前連破數（供強力排偽技能連擊閘判定） */
+  currentStreak?: number;
 }
 
 export interface CastSkillResult {
@@ -193,9 +203,9 @@ export interface CastSkillResult {
 }
 
 export function castBattleSkill(input: CastSkillInput): CastSkillResult {
-  const { slots, slotIndex, buffs, maxPlayerHp, options, answers, usedIndices, toastId } = input;
+  const { slots, slotIndex, buffs, maxPlayerHp, options, answers, usedIndices, toastId, currentStreak = 0 } = input;
   const caster = slots[slotIndex] ?? null;
-  if (!isSkillSlotReady(caster) || !caster) {
+  if (!isSkillSlotReady(caster, currentStreak) || !caster) {
     return { casted: false, slots: [...slots], buffs, healAmount: 0, timerBonusSec: 0, toast: null };
   }
   const spec = CHARACTER_SKILL_SPECS[caster.charId];
