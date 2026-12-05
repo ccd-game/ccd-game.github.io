@@ -273,7 +273,9 @@ const BattleArea: React.FC<BattleAreaProps> = memo(({
   const grounded = !!(scene && sceneBox && bgImg);
   const spriteBoxStyle: React.CSSProperties = layout
     ? { position: 'absolute', left: layout.left, top: layout.top, width: layout.width, height: layout.height }
-    : { position: 'absolute', left: 0, right: 0, bottom: 3, height: '88%' };
+    : levelId === 1
+      ? { position: 'absolute', left: 0, right: 0, bottom: -4, height: '104%', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }
+      : { position: 'absolute', left: 0, right: 0, bottom: 3, height: '88%' };
   const spriteOrigin = layout ? `${layout.centerX}px ${layout.bottomY}px` : 'bottom center';
 
   return (
@@ -438,11 +440,11 @@ const BattleArea: React.FC<BattleAreaProps> = memo(({
                 <div className="relative w-full h-full flex items-end justify-center pointer-events-none">
                   {multiBoss.bosses.map((b, idx) => {
                     const alive = b.hp > 0;
-                    const offsetClass = idx === 0 ? '-translate-x-[18%]' : 'translate-x-[18%]';
+                    const offsetClass = idx === 0 ? '-translate-x-[15%]' : 'translate-x-[15%]';
                     return (
                       <div
                         key={b.id}
-                        className={`absolute inset-0 transition-all duration-500 ${offsetClass} ${
+                        className={`absolute inset-0 transition-all duration-500 scale-[1.10] origin-bottom ${offsetClass} ${
                           !alive ? 'opacity-25 grayscale scale-95' : ''
                         }`}
                         style={{
@@ -500,8 +502,8 @@ const BattleArea: React.FC<BattleAreaProps> = memo(({
                     </>
                   ) : (
                     <>
-                      <img src={bossImg} alt="" style={{ ...imgFill, opacity: holdScene ? 0 : 0.6, zIndex: 5, filter: 'drop-shadow(0 0 15px #ff0000)', ...auraFade }} />
-                      <img src={bossImg} alt={bossName} style={{ ...imgFill, zIndex: 10, filter: holdScene ? 'drop-shadow(0 0 0px rgba(0,0,0,0))' : 'drop-shadow(0 0 8px rgba(0,0,0,0.8))', ...auraFade }} />
+                      <img src={bossImg} alt="" style={{ ...imgFill, ...(levelId === 1 ? { transform: 'scale(1.18)', transformOrigin: 'center bottom' } : {}), opacity: holdScene ? 0 : 0.6, zIndex: 5, filter: 'drop-shadow(0 0 15px #ff0000)', ...auraFade }} />
+                      <img src={bossImg} alt={bossName} style={{ ...imgFill, ...(levelId === 1 ? { transform: 'scale(1.18)', transformOrigin: 'center bottom' } : {}), zIndex: 10, filter: holdScene ? 'drop-shadow(0 0 0px rgba(0,0,0,0))' : 'drop-shadow(0 0 8px rgba(0,0,0,0.8))', ...auraFade }} />
                     </>
                   )}
                 </>

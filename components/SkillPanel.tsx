@@ -255,7 +255,7 @@ const SkillPanel: React.FC<SkillPanelProps> = ({
             ) : (
               <span
                 className="relative z-10 text-[18px] font-black text-[#f5e3ad] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] -mt-2 pointer-events-none"
-                style={{ fontFamily: "'LXGW WenKai Mono TC', serif" }}
+                style={{ fontFamily: "'GenWan Mincho SB', serif" }}
               >
                 {slot.name.slice(0, 1)}
               </span>

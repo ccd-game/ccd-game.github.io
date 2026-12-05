@@ -4,14 +4,14 @@
    入陣 CTA 與展示同棧（--font-display）；無 STXingkai／齊伋／蒼景主棧 */
 
 :root {
-  --font-display: 'GenWanMin2 TC Display', 'LXGW WenKai Mono TC', serif;
-  --font-body: 'LXGW WenKai Mono TC', monospace;
-  /* Compatibility aliases → v1.3.7 behaviour */
+  --font-display: 'Soukou Mincho Display', 'GenWan Mincho SB', serif;
+  --font-body: 'GenWan Mincho SB', serif;
+  /* Compatibility aliases */
   --font-serif-title: var(--font-display);
-  --font-sans-ui: 'LXGW WenKai Mono TC', serif;
+  --font-sans-ui: 'GenWan Mincho SB', serif;
   --font-enter-cta: var(--font-display);
   /* 主頁朱印：王漢宗印篆 */
   --font-seal: 'Wang InJang Seal', var(--font-display);
   /* 主頁底欄：美人篆 Regular */
-  --font-meiren: 'Aa MeiRen Zhuan', var(--font-display);
+  --font-meiren: 'Aa MeiRen Zhuan', 'GenWan Mincho SB', serif;
 }

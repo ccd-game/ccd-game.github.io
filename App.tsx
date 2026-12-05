@@ -1407,6 +1407,15 @@ const App: React.FC = () => {
                 {UI_STATIC_TEXT.PAUSE.resume}
               </GuofengButton>
               <GuofengButton
+                variant="back"
+                size="md"
+                data-testid="pause-theme-toggle-btn"
+                className="w-full max-w-[210px]"
+                onClick={handleThemeToggle}
+              >
+                {theme === 'dark' ? '切換日間模式' : '切換黑夜模式'}
+              </GuofengButton>
+              <GuofengButton
                 variant="cancel"
                 size="md"
                 data-testid="pause-quit-btn"

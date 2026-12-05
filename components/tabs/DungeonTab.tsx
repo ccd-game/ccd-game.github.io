@@ -17,7 +17,7 @@ const cleanTitle = (t: string) => t.replace(/[《》]/g, '').replace(/（節錄�
 
 /** 以柳宗元（faceH 0.28）為基準視角錨點，校準各角色在篇章卡中的頭像比例 */
 const CHAPTER_CARD_FACE_H: Record<string, number> = {
-  liu_zong_yuan: 0.28,
+  liu_zong_yuan: 0.21,
   kong_zi: 0.16,
   lin_xiang_ru: 0.21,
   lian_po: 0.21,
@@ -66,7 +66,7 @@ const DungeonTab: React.FC<DungeonTabProps> = ({ levels, onSelect, theme, onDraw
           const title = cleanTitle(level.title);
           const author = shortAuthor(level.subTitle);
           const key = portraitKey(level.bossImg);
-          const alignedFaceH = CHAPTER_CARD_FACE_H[key] ?? 0.28;
+          const alignedFaceH = CHAPTER_CARD_FACE_H[key] ?? 0.21;
           const isDualLianLin = level.id === 1;
 
           return (

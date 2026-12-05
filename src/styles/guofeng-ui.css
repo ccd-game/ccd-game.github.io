@@ -349,3 +349,29 @@
   background-position: center, center;
   background-repeat: no-repeat;
 }
+
+.gf-shanshui-result-overlay {
+  background-color: #f4f0e8;
+  background-image:
+    linear-gradient(180deg, rgba(244, 240, 232, 0.82) 0%, rgba(244, 240, 232, 0.72) 50%, rgba(244, 240, 232, 0.86) 100%),
+    image-set(
+      url('/resources/background/xuan-shanshui-page-bg-r11-full844.png') 1x,
+      url('/resources/background/xuan-shanshui-page-bg-r11-full844@2x.png') 2x
+    );
+  background-size: 100% 100%, cover;
+  background-position: center, center bottom;
+  background-repeat: no-repeat;
+}
+
+.dark-mode .gf-shanshui-result-overlay {
+  background-color: #091410;
+  background-image:
+    linear-gradient(180deg, rgba(7, 18, 14, 0.80) 0%, rgba(7, 22, 16, 0.72) 50%, rgba(7, 16, 13, 0.86) 100%),
+    image-set(
+      url('/resources/background/xuan-shanshui-page-bg-night-full844.png') 1x,
+      url('/resources/background/xuan-shanshui-page-bg-night-full844@2x.png') 2x
+    );
+  background-size: 100% 100%, cover;
+  background-position: center, center bottom;
+  background-repeat: no-repeat;
+}

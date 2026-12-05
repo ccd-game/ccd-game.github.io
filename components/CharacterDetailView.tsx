@@ -161,7 +161,7 @@ const CharacterDetailView: React.FC<CharacterDetailProps> = ({ char, onBack }) =
          <div className="absolute inset-0 z-1 flex items-center justify-center pointer-events-none select-none overflow-hidden">
            <span className="text-[120px] font-black opacity-[0.015] leading-none" 
                  style={{ 
-                   fontFamily: "'LXGW WenKai Mono TC', serif", 
+                   fontFamily: "'GenWan Mincho SB', serif", 
                    writingMode: 'vertical-rl',
                    textOrientation: 'upright',
                    letterSpacing: '0.1em'

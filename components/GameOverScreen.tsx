@@ -41,7 +41,7 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({
       className="absolute inset-0 z-[99999] flex flex-col items-center justify-center p-6 text-center animate-[fadeIn_0.5s_forwards]"
       style={{
         background: '#1a0000', // 精確對齊墨染最終色值
-        fontFamily: "'LXGW WenKai Mono TC', monospace",
+        fontFamily: "'GenWan Mincho SB', serif",
       }}
     >
       <div className="w-full max-w-[342px] flex flex-col items-center">
@@ -63,7 +63,7 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({
             className="text-white text-[16px] tracking-[4px] leading-[2.4] font-medium text-center"
             style={{
               textShadow: '0 0 20px rgba(255,255,255,0.4)',
-              fontFamily: "'LXGW WenKai Mono TC', monospace",
+              fontFamily: "'GenWan Mincho SB', serif",
               transform: 'translate(5px, 5px)',
             }}
           >

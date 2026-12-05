@@ -102,7 +102,7 @@ const CharacterSquareTile: React.FC<{
       <div className="relative z-10 flex flex-col items-center justify-center pointer-events-none">
         <span
           className={`${compact ? 'text-[17px]' : 'text-[20px]'} font-black text-[#f5e3ad] leading-none drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]`}
-          style={{ fontFamily: "'LXGW WenKai Mono TC', serif" }}
+          style={{ fontFamily: "'GenWan Mincho SB', serif" }}
         >
           {entry.name.slice(0, 1)}
         </span>
