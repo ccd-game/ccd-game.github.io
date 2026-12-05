@@ -22,6 +22,13 @@ import EnterModeModal from './components/EnterModeModal';
 import StaminaModal from './components/StaminaModal';
 import { StaminaAttemptGuard } from './src/lib/stamina';
 import type { VictoryClear } from './src/lib/battleRecorder';
+import {
+  markMasteredInNotebook,
+  recordMistakeInNotebook,
+  upsertBattleMistake,
+  type BattleMistakeItem,
+  type BattleSummary,
+} from './src/lib/mistakeNotebook';
 import { loadSettings, updateSettings, subscribeSettings, pushSettingsIfSynced } from './src/lib/settingsStore';
 
 const loadQuestionBankModule = () => import('./src/lib/questionBankLoader');
@@ -260,6 +267,14 @@ const App: React.FC = () => {
   // 通關計時及紀錄（只在 VICTORY 記錄；見 src/lib/battleRecorder.ts）
   /** 結算畫面顯示的實際入帳經驗（未達防作弊下限／調試 WIN 為 0） */
   const [victoryExpGained, setVictoryExpGained] = useState(0);
+  /** 結算畫面顯示的本場戰績與錯題手札 */
+  const [battleSummary, setBattleSummary] = useState<BattleSummary | null>(null);
+  const streakRef = useRef(0);
+  const maxStreakRef = useRef(0);
+  const correctCountRef = useRef(0);
+  const wrongCountRef = useRef(0);
+  const questionWrongThisTurnRef = useRef(false);
+  const sessionMistakesRef = useRef<BattleMistakeItem[]>([]);
   /** 備援：若 VICTORY 時 session 尚未被 runVictorySequence 取走，仍寫入 */
   const handleVictoryClear = useCallback((clear: VictoryClear) => {
     recordLevelClear(clear)
@@ -286,6 +301,11 @@ const App: React.FC = () => {
     battleEndedRef.current = false; turnLockRef.current = false;
     triggeredHpThresholdsRef.current = new Set();
     answerRemainingRef.current = null; setDamagePopup(null);
+    streakRef.current = 0; maxStreakRef.current = 0;
+    correctCountRef.current = 0; wrongCountRef.current = 0;
+    questionWrongThisTurnRef.current = false;
+    sessionMistakesRef.current = [];
+    setBattleSummary(null);
   }, []);
   const settleStamina = useCallback((outcome: 'victory' | 'defeat' | 'exit') => {
     const shouldRefund = staminaGuardRef.current.settle(outcome);
@@ -552,15 +572,30 @@ const App: React.FC = () => {
     // 結算當刻入帳：先 takeVictoryClear，再 recordLevelClear（與 useBattleRecorder 備援互斥，只寫一次）
     const clear = battleRecorder.takeVictoryClear();
     let gained = 0;
+    let clearScore: number | null = null;
+    let isNewBest = false;
     if (clear) {
       try {
         const outcome = await recordLevelClear(clear);
-        if (outcome?.recorded) gained = outcome.expGained;
+        if (outcome?.recorded) {
+          gained = outcome.expGained;
+          clearScore = outcome.clearScore;
+          isNewBest = outcome.improved;
+        }
       } catch (e) {
         console.error('通關紀錄寫入失敗', e);
       }
     }
     if (gameInstanceIdRef.current !== id) return;
+    setBattleSummary({
+      timeMs: clear ? clear.timeMs : null,
+      clearScore,
+      isNewBest,
+      correctCount: correctCountRef.current,
+      wrongCount: wrongCountRef.current,
+      maxStreak: maxStreakRef.current,
+      mistakes: sessionMistakesRef.current,
+    });
     setVictoryExpGained(gained);
     setGameState(p => ({ ...p, status: GameStatus.VICTORY, isTurnActive: false }));
   }, [currentLevel, triggerBossSpeechAction, settleStamina, battleRecorder]);
@@ -584,6 +619,15 @@ const App: React.FC = () => {
       }
     }
     if (gameInstanceIdRef.current !== id) return;
+    setBattleSummary({
+      timeMs: null,
+      clearScore: null,
+      isNewBest: false,
+      correctCount: correctCountRef.current,
+      wrongCount: wrongCountRef.current,
+      maxStreak: maxStreakRef.current,
+      mistakes: sessionMistakesRef.current,
+    });
     setStaminaRefunded(refunded);
     setGameState(x => ({ ...x, status: GameStatus.GAME_OVER, isTurnActive: false }));
   }, [currentLevel, settleStamina]);
@@ -597,6 +641,15 @@ const App: React.FC = () => {
     answerRemainingRef.current = null;
     const { damage, multiplier: speedMult } = computeDamageDetail({ baseDamage: CORRECT_ANSWER_DAMAGE, remainingSeconds, totalSeconds: TURN_TIME });
     battleRecorder.noteCorrectAnswer(); // 答對計數（經驗改為通關 +100）
+    correctCountRef.current += 1;
+    streakRef.current += 1;
+    if (streakRef.current > maxStreakRef.current) maxStreakRef.current = streakRef.current;
+    const activeStreak = streakRef.current;
+    const answeredQ = battleQuestionsRef.current[gameStateRef.current.currentQuestionIndex];
+    if (answeredQ && !questionWrongThisTurnRef.current) {
+      markMasteredInNotebook(currentLevel.id, answeredQ.question);
+    }
+    questionWrongThisTurnRef.current = false;
     try {
       setGameState(p => ({ ...p, isTurnActive: false }));
       setIsConverging(true); setIsInputPadExiting(true);
@@ -607,7 +660,7 @@ const App: React.FC = () => {
       if (gameInstanceIdRef.current !== id) return;
       setIsConverging(false); setEnemyAnimState('hurt'); setIsScreenShaking(true); setIsPlayerSlashActive(true);
       const popupId = ++damagePopupIdRef.current;
-      setDamagePopup({ id: popupId, damage, multiplier: speedMult });
+      setDamagePopup({ id: popupId, damage, multiplier: speedMult, streak: activeStreak });
       setTimeout(() => setDamagePopup(p => (p && p.id === popupId ? null : p)), 1400 * timeScale);
       const newHp = Math.max(0, gameStateRef.current.enemyHp - damage);
       const isBossDefeated = newHp <= 0;
@@ -659,10 +712,20 @@ const App: React.FC = () => {
    * Boss 反擊（答錯或超時）：玩家損失 WRONG_ANSWER_DAMAGE HP；HP 歸零才戰敗，否則重答同一題。
    * damageOverride 只供測試模式的「直接戰敗」按鈕使用。
    */
-  const triggerEnemyAttack = useCallback(async (_isTimeout = false, damageOverride?: number) => {
+  const triggerEnemyAttack = useCallback(async (isTimeout = false, damageOverride?: number) => {
     if (!currentLevel) return;
     if (!acquireTurnLock()) return;
     const id = gameInstanceIdRef.current;
+    if (damageOverride == null) {
+      streakRef.current = 0;
+      wrongCountRef.current += 1;
+      questionWrongThisTurnRef.current = true;
+      const missedQ = battleQuestionsRef.current[gameStateRef.current.currentQuestionIndex];
+      if (missedQ) {
+        sessionMistakesRef.current = upsertBattleMistake(sessionMistakesRef.current, currentLevel.id, missedQ, isTimeout);
+        recordMistakeInNotebook(currentLevel.id, missedQ);
+      }
+    }
     try {
       setGameState(p => ({ ...p, isTurnActive: false }));
       setIsInputErrorDimmed(true); setSuppressExitAnim(false);
@@ -1072,13 +1135,13 @@ const App: React.FC = () => {
 
       {isLoggedIn && gameState.status === GameStatus.GAME_OVER && (
         <Suspense fallback={<SoftFallback />}>
-          <GameOverScreen onRestart={resetToStart} staminaRefunded={staminaRefunded} levelId={currentLevel?.id} />
+          <GameOverScreen onRestart={resetToStart} staminaRefunded={staminaRefunded} levelId={currentLevel?.id} mistakes={battleSummary?.mistakes} />
         </Suspense>
       )}
 
       {isLoggedIn && gameState.status === GameStatus.VICTORY && (
         <Suspense fallback={<SoftFallback />}>
-          <VictoryScreen onRestart={resetToStart} expGained={victoryExpGained} levelId={currentLevel?.id} />
+          <VictoryScreen onRestart={resetToStart} expGained={victoryExpGained} levelId={currentLevel?.id} summary={battleSummary} />
         </Suspense>
       )}
 

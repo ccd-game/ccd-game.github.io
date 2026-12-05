@@ -1,7 +1,8 @@
-
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { STAMINA_COPY } from '../src/config/staminaCopy';
 import { getLevelEndCopy } from '../src/config/levelEndCopy';
+import type { BattleMistakeItem } from '../src/lib/mistakeNotebook';
+import MistakeNotebookDrawer, { type MistakeDisplayItem } from './MistakeNotebookDrawer';
 
 interface GameOverScreenProps {
   onRestart: () => void;
@@ -9,37 +10,63 @@ interface GameOverScreenProps {
   staminaRefunded?: boolean;
   /** 關卡編號：決定戰敗引文（預設 L2） */
   levelId?: number;
+  /** 本場失誤與致敗題目（供學生即時查閱正解） */
+  mistakes?: readonly BattleMistakeItem[];
 }
 
-const GameOverScreen: React.FC<GameOverScreenProps> = ({ onRestart, staminaRefunded = false, levelId }) => {
+const GameOverScreen: React.FC<GameOverScreenProps> = ({
+  onRestart,
+  staminaRefunded = false,
+  levelId,
+  mistakes = [],
+}) => {
   const { defeatLines } = getLevelEndCopy(levelId);
+  const [notebookOpen, setNotebookOpen] = useState(false);
+
+  const drawerItems = useMemo<MistakeDisplayItem[]>(
+    () =>
+      mistakes.map((m) => ({
+        key: m.key,
+        type: m.type,
+        question: m.question,
+        answerDisplay: m.answerDisplay,
+        count: m.wrongCount,
+        timedOut: m.timedOut,
+      })),
+    [mistakes]
+  );
+
   return (
-    <div 
-      className="absolute inset-0 z-[99999] flex flex-col items-center justify-center p-6 text-center animate-[fadeIn_0.5s_forwards]" 
-      style={{ 
+    <div
+      className="absolute inset-0 z-[99999] flex flex-col items-center justify-center p-6 text-center animate-[fadeIn_0.5s_forwards]"
+      style={{
         background: '#1a0000', // 精確對齊墨染最終色值
-        fontFamily: "'LXGW WenKai Mono TC', monospace"
+        fontFamily: "'LXGW WenKai Mono TC', monospace",
       }}
     >
-      <div className="w-full flex flex-col items-center">
+      <div className="w-full max-w-[342px] flex flex-col items-center">
         {/* 標題 */}
-        <h2 className="text-[#ff4444] text-4xl font-bold mb-16 tracking-[8px] drop-shadow-[0_0_20px_rgba(255,0,0,0.5)] whitespace-nowrap">
+        <h2 className="text-[#ff4444] text-4xl font-bold mb-12 tracking-[8px] drop-shadow-[0_0_20px_rgba(255,0,0,0.5)] whitespace-nowrap">
           勝敗乃兵家常事
         </h2>
-        
+
         {/* 引言容器 */}
-        <div className="relative inline-block px-10 mb-20">
-          <span className="absolute top-[-26px] left-[-15px] text-[3.5rem] text-[#d4af37] leading-none opacity-60 select-none pointer-events-none"
-                style={{ fontFamily: 'serif' }}>
+        <div className="relative inline-block px-10 mb-14">
+          <span
+            className="absolute top-[-26px] left-[-15px] text-[3.5rem] text-[#d4af37] leading-none opacity-60 select-none pointer-events-none"
+            style={{ fontFamily: 'serif' }}
+          >
             「
           </span>
 
-          <p className="text-white text-[16px] tracking-[4px] leading-[2.4] font-medium text-center" 
-             style={{ 
-               textShadow: '0 0 20px rgba(255,255,255,0.4)',
-               fontFamily: "'LXGW WenKai Mono TC', monospace",
-               transform: 'translate(5px, 5px)'
-             }}>
+          <p
+            className="text-white text-[16px] tracking-[4px] leading-[2.4] font-medium text-center"
+            style={{
+              textShadow: '0 0 20px rgba(255,255,255,0.4)',
+              fontFamily: "'LXGW WenKai Mono TC', monospace",
+              transform: 'translate(5px, 5px)',
+            }}
+          >
             {defeatLines.map((line, i) => (
               <React.Fragment key={i}>
                 {i > 0 && <br />}
@@ -48,21 +75,34 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ onRestart, staminaRefun
             ))}
           </p>
 
-          <span className="absolute bottom-[-26px] right-[-15px] text-[3.5rem] text-[#d4af37] leading-none opacity-60 select-none pointer-events-none"
-                style={{ fontFamily: 'serif' }}>
+          <span
+            className="absolute bottom-[-26px] right-[-15px] text-[3.5rem] text-[#d4af37] leading-none opacity-60 select-none pointer-events-none"
+            style={{ fontFamily: 'serif' }}
+          >
             」
           </span>
         </div>
 
         {staminaRefunded && (
-          <p data-testid="stamina-refunded" className="text-[#d4af37]/90 text-[0.85rem] tracking-widest mb-8 -mt-8">
+          <p data-testid="stamina-refunded" className="text-[#d4af37]/90 text-[0.85rem] tracking-widest mb-6 -mt-4">
             {STAMINA_COPY.refunded}
           </p>
         )}
-        
+
         {/* 按鈕容器 */}
-        <div className="flex justify-center w-full">
-          <button 
+        <div className="flex flex-col items-center gap-3.5 w-full">
+          {mistakes.length > 0 && (
+            <button
+              type="button"
+              data-testid="gameover-mistakes-btn"
+              onClick={() => setNotebookOpen(true)}
+              className="modern-glass-btn active:scale-95 !bg-[#16241f]/90 !border-[#d4af37]/55 !text-[#f0d484]"
+            >
+              查閱錯題正解（{mistakes.length} 題）
+            </button>
+          )}
+          <button
+            type="button"
             onClick={onRestart}
             className="modern-glass-btn active:scale-95 !bg-white/10 !border-white/20 !text-white"
           >
@@ -70,6 +110,15 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ onRestart, staminaRefun
           </button>
         </div>
       </div>
+
+      {notebookOpen && (
+        <MistakeNotebookDrawer
+          title="敗陣錯題正解"
+          subtitle="已自動收入溫故手札，入陣前可再溫習"
+          items={drawerItems}
+          onClose={() => setNotebookOpen(false)}
+        />
+      )}
     </div>
   );
 };
