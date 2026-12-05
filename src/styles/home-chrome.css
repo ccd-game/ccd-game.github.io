@@ -358,10 +358,10 @@ html.is-standalone .home-chrome-shell-segs {
   font-variant-numeric: normal;
 }
 
-/* B fb 1000：缺碼／空殼 → GenWan；須先 wrapSoukouFb；禁只靠 stack；暫無描邊 */
+/* B fb 600：缺碼／空殼 → GenWan SB（與 @font-face 600 一致，禁 1000 偽粗）；須先 wrapSoukouFb */
 .home-hud-vnext .fb {
   font-family: 'GenWan Mincho SB', 'Source Han Serif TC', 'Noto Serif CJK TC', serif !important;
-  font-weight: 1000 !important;
+  font-weight: 600 !important;
 }
 
 .home-hud-vnext-orb {

@@ -1365,7 +1365,7 @@ html[data-home-pause="1"] .home-hero, html[data-home-pause="1"] .home-hero * { a
 }
 .codex-inner-desc .fb {
     font-family: 'GenWan Mincho SB', 'Source Han Serif TC', 'Noto Serif CJK TC', serif !important;
-    font-weight: 1000 !important;
+    font-weight: 600 !important;
 }
 /* 描述紙色仍是抽屜的 (244,240,232)。
    裸紙 α0.80 是抽屜標題列和列間縫；列卡再疊一層後，山水只剩約 0.124。

@@ -1,14 +1,18 @@
 
 import React from 'react';
 import { STAMINA_COPY } from '../src/config/staminaCopy';
+import { getLevelEndCopy } from '../src/config/levelEndCopy';
 
 interface GameOverScreenProps {
   onRestart: () => void;
   /** 本場戰敗已實際返還體力時顯示一行提示 */
   staminaRefunded?: boolean;
+  /** 關卡編號：決定戰敗引文（預設 L2） */
+  levelId?: number;
 }
 
-const GameOverScreen: React.FC<GameOverScreenProps> = ({ onRestart, staminaRefunded = false }) => {
+const GameOverScreen: React.FC<GameOverScreenProps> = ({ onRestart, staminaRefunded = false, levelId }) => {
+  const { defeatLines } = getLevelEndCopy(levelId);
   return (
     <div 
       className="absolute inset-0 z-[99999] flex flex-col items-center justify-center p-6 text-center animate-[fadeIn_0.5s_forwards]" 
@@ -36,8 +40,12 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ onRestart, staminaRefun
                fontFamily: "'LXGW WenKai Mono TC', monospace",
                transform: 'translate(5px, 5px)'
              }}>
-            墮入西山之陰，<br/>
-            終未能與培塿為類。
+            {defeatLines.map((line, i) => (
+              <React.Fragment key={i}>
+                {i > 0 && <br />}
+                {line}
+              </React.Fragment>
+            ))}
           </p>
 
           <span className="absolute bottom-[-26px] right-[-15px] text-[3.5rem] text-[#d4af37] leading-none opacity-60 select-none pointer-events-none"

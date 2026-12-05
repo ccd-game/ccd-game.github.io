@@ -129,8 +129,11 @@ const CharacterDetailView: React.FC<CharacterDetailProps> = ({ char, onBack }) =
       `}</style>
       
       <button 
+        type="button"
+        aria-label="返回豪杰圖鑑"
         onClick={onBack}
-        className="absolute top-4 left-4 z-[100] w-8 h-8 rounded-full border border-[var(--gold-accent)]/20 flex items-center justify-center bg-white/10 backdrop-blur-md active:scale-90 transition-all shadow-sm"
+        className="absolute top-4 left-4 z-[100] w-8 h-8 rounded-full border border-[var(--gold-accent)]/35 flex items-center justify-center active:scale-90 transition-all shadow-sm"
+        style={{ backgroundColor: 'var(--panel-bg)' }}
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gold-accent)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="m15 18-6-6 6-6"/>
@@ -264,7 +267,7 @@ const CharacterDetailView: React.FC<CharacterDetailProps> = ({ char, onBack }) =
                  src={char.img}
                  alt=""
                  draggable="false"
-                 className="filter drop-shadow(0 15px 30px rgba(0,0,0,0.3)) pointer-events-none"
+                 className="drop-shadow-[0_15px_30px_rgba(0,0,0,0.3)] pointer-events-none"
                  style={portraitStyle(char.img, 'inner')}
                />
              </div>
@@ -326,7 +329,7 @@ const CharacterDetailView: React.FC<CharacterDetailProps> = ({ char, onBack }) =
               {detailData.activeSkills.map((skill, i) => (
                 <div key={i} className="py-1.5 px-3 rounded-xl border border-[var(--gold-accent)]/30 bg-transparent">
                    <div className="flex gap-3 items-start">
-                     <div className="w-6 h-6 shrink-0 rounded-md bg-white/10 flex items-center justify-center border border-[var(--gold-accent)]/20 shadow-md mt-0.5">
+                     <div className="w-6 h-6 shrink-0 rounded-md flex items-center justify-center border border-[var(--gold-accent)]/35 shadow-md mt-0.5" style={{ backgroundColor: 'var(--panel-bg)' }}>
                        <span className="text-[var(--gold-accent)] font-black text-[8.5px]">主</span>
                      </div>
                      <div className="flex flex-col min-w-0">

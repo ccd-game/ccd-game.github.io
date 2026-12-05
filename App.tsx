@@ -1072,13 +1072,13 @@ const App: React.FC = () => {
 
       {isLoggedIn && gameState.status === GameStatus.GAME_OVER && (
         <Suspense fallback={<SoftFallback />}>
-          <GameOverScreen onRestart={resetToStart} staminaRefunded={staminaRefunded} />
+          <GameOverScreen onRestart={resetToStart} staminaRefunded={staminaRefunded} levelId={currentLevel?.id} />
         </Suspense>
       )}
 
       {isLoggedIn && gameState.status === GameStatus.VICTORY && (
         <Suspense fallback={<SoftFallback />}>
-          <VictoryScreen onRestart={resetToStart} expGained={victoryExpGained} />
+          <VictoryScreen onRestart={resetToStart} expGained={victoryExpGained} levelId={currentLevel?.id} />
         </Suspense>
       )}
 
