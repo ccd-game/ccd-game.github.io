@@ -8,6 +8,7 @@ import { newBattleOrder, isQuestionsExhausted } from './src/lib/battleQuestions'
 import { deriveCinematicActive, isBattleIntroStage, useCinematicAttribute } from './src/lib/cinematic';
 import type { DamagePopupData } from './components/DamageMultiplierPopup';
 import type { CharacterDetailProps } from './components/CharacterDetailView';
+import { AlignDebugOverlay } from './components/AlignDebugOverlay';
 import { LEVELS_DATA } from './data/levels';
 import { collectHomeTabArt, preloadAllArtInBackground, preloadHomeFonts } from './src/lib/artPreload';
 import { evaluateInput, editableCellCount } from './src/utils/answerMatch';
@@ -1464,6 +1465,7 @@ const App: React.FC = () => {
           </GuofengCard>
         </div>
       )}
+      <AlignDebugOverlay />
     </div>
   );
 };

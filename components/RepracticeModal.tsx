@@ -280,7 +280,7 @@ const RepracticeModal: React.FC<RepracticeModalProps> = ({ levelId = null, theme
                 此處暫無錯題，溫故無虞。
               </p>
               <GuofengButton variant="back" onClick={onClose} className="w-[70%]">
-                返回通习
+                返回
               </GuofengButton>
             </div>
           ) : loadingBank ? (

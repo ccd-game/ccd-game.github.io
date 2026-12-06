@@ -245,7 +245,7 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
       >
         <div className="mb-3 flex items-center justify-start gap-2 shrink-0">
           <GuofengButton variant="back" data-testid="miaotang-back-hub" onClick={() => setView({ kind: 'hub' })}>
-            返回廟堂
+            返回
           </GuofengButton>
         </div>
 
@@ -272,7 +272,7 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
       >
         <div className="mb-3 flex items-center justify-start gap-2 shrink-0">
           <GuofengButton variant="back" data-testid="miaotang-back-hub" onClick={() => setView({ kind: 'hub' })}>
-            返回廟堂
+            返回
           </GuofengButton>
         </div>
 
@@ -385,7 +385,7 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
             data-testid="guild-back-to-list"
             onClick={() => setView({ kind: view.returnTo })}
           >
-            {view.returnTo === 'district' ? '返回十八區' : '返回廟堂'}
+            {view.returnTo === 'district' ? '返回' : '返回'}
           </GuofengButton>
         </div>
 

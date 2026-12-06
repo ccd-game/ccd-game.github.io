@@ -135,7 +135,7 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBac
       {onBack && (
         <div className="mb-3.5 flex items-center justify-between">
           <GuofengButton variant="back" data-testid="codex-back-to-party" onClick={onBack}>
-            返回編成
+            返回
           </GuofengButton>
           <span className="text-[10.5px] font-bold tracking-[0.2em]" style={{ color: 'var(--gf-gold-bright)' }}>
             豪杰圖鑒

@@ -41,7 +41,7 @@ const RankTab: React.FC<{ isActive?: boolean; onBack?: () => void }> = ({ isActi
   const backBar = onBack ? (
     <div className="mb-4 flex items-center justify-between">
       <GuofengButton variant="back" data-testid="rank-back-to-settings" onClick={onBack}>
-        返回通習
+        返回
       </GuofengButton>
     </div>
   ) : null;

@@ -172,8 +172,8 @@
   background: rgba(247, 243, 234, 0.92);
   border-color: rgba(176, 140, 58, 0.56);
   color: #243029;
-  min-height: 32px;
-  padding: 5px 14px;
+  min-height: var(--back-btn-h, 32px);
+  padding: var(--back-btn-pad-y, 5px) var(--back-btn-pad-x, 14px);
   font-size: 11.5px;
   letter-spacing: 0.12em;
   box-shadow: 0 2px 8px rgba(24, 20, 12, 0.12);

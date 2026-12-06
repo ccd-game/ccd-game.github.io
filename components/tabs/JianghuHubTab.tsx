@@ -67,7 +67,7 @@ const JianghuHubTab: React.FC<JianghuHubTabProps> = ({
             data-testid="campaign-back-to-hub"
             onClick={() => setInCampaign(false)}
           >
-            返回江湖
+            返回
           </GuofengButton>
         </div>
         <div className="flex-1 min-h-0 flex flex-col">

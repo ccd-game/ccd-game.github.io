@@ -109,7 +109,7 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({
             onClick={onRestart}
             className="w-full max-w-[230px]"
           >
-            孰能無惑
+            返回
           </GuofengButton>
         </div>
       </div>

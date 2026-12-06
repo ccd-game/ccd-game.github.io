@@ -5,6 +5,7 @@ import { HERO_SCENES, SCENE_TILES, computeHeroFit, heroBgFrameStyle, heroFigStyl
 import { hasBossVoice, playBossVoice } from '../src/lib/bossVoice';
 import { wrapSoukouFbParts } from '../src/lib/wrapSoukouFb';
 import { codexDetailBand, designScaleFromRoot, viewportYToDesign } from './codexDetailLayout';
+import { GuofengButton } from './ui/GuofengUI';
 
 /**
  * onesource-peek-r1：圖鑑內頁 peek ≡ 主頁 CSS
@@ -128,17 +129,14 @@ const CharacterDetailView: React.FC<CharacterDetailProps> = ({ char, onBack }) =
         }
       `}</style>
       
-      <button 
-        type="button"
-        aria-label="返回豪杰圖鑑"
+      <GuofengButton
+        variant="back"
+        aria-label="返回"
         onClick={onBack}
-        className="absolute top-4 left-4 z-[100] w-8 h-8 rounded-full border border-[var(--gold-accent)]/35 flex items-center justify-center active:scale-90 transition-all shadow-sm"
-        style={{ backgroundColor: 'var(--panel-bg)' }}
+        className="absolute top-3 left-4 z-[100]"
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gold-accent)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="m15 18-6-6 6-6"/>
-        </svg>
-      </button>
+        返回
+      </GuofengButton>
 
       <div
         className="codex-inner-stage relative w-full flex items-end justify-center overflow-hidden shrink-0 z-10 no-select-drag"

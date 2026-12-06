@@ -180,7 +180,7 @@ const VictoryScreen: React.FC<VictoryScreenProps> = ({
             onClick={onRestart}
             className="w-full max-w-[230px]"
           >
-            還於舊都
+            返回
           </GuofengButton>
         </div>
       </div>
