@@ -115,6 +115,9 @@ const JianghuHubTab: React.FC<JianghuHubTabProps> = ({
       available: isGuest,
       artWebp: `${MODES_BASE}/mode-guild-war.webp`,
       artPng: `${MODES_BASE}/mode-guild-war.png`,
+      artNightWebp: `${MODES_BASE}/mode-guild-war-night.webp`,
+      artNightPng: `${MODES_BASE}/mode-guild-war-night.png`,
+      objectPosition: '50% 48%',
       accentHex: '#93c5fd',
     },
   ];
