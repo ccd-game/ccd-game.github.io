@@ -70,16 +70,24 @@ const CharacterSquareTile: React.FC<{
   equipCount?: number;
   breakthrough?: number;
   compact?: boolean;
-}> = ({ entry, isLeader = false, equipCount = 0, breakthrough = 0, compact = false }) => (
+  isFocused?: boolean;
+  isDropTarget?: boolean;
+}> = ({ entry, isLeader = false, equipCount = 0, breakthrough = 0, compact = false, isFocused = false, isDropTarget = false }) => (
   <div
-    className={`relative w-full aspect-square rounded-xl overflow-hidden border flex items-center justify-center select-none ${
-      isLeader ? 'border-[#f0d484]' : 'border-[#d4af37]/45'
+    className={`relative w-full aspect-square rounded-xl overflow-hidden border transition-all flex items-center justify-center select-none ${
+      isDropTarget || isFocused
+        ? 'border-[#f0d484] ring-2 ring-[#d4af37]/75'
+        : isLeader
+          ? 'border-[#d4af37]'
+          : 'border-[#d4af37]/45'
     }`}
     style={{
       backgroundColor: '#12211c',
-      boxShadow: isLeader
-        ? '0 0 12px rgba(212, 175, 55, 0.35), inset 0 0 0 1px rgba(255, 240, 180, 0.25)'
-        : 'inset 0 0 0 1px rgba(212, 175, 55, 0.14)',
+      boxShadow: isDropTarget || isFocused
+        ? '0 0 14px rgba(212, 175, 55, 0.55), inset 0 0 0 1px rgba(255, 240, 180, 0.35)'
+        : isLeader
+          ? '0 2px 8px rgba(212, 175, 55, 0.28), inset 0 0 0 1px rgba(255, 240, 180, 0.22)'
+          : '0 2px 6px rgba(0, 0, 0, 0.16)',
     }}
   >
     {entry.bg && (
@@ -595,26 +603,13 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
                   if (charId != null) beginPointerDrag(e, { kind: 'slot', slotIndex: idx, charId });
                 }}
                 onClick={() => handleSlotClick(idx)}
-                className={`relative flex flex-col items-center p-1 rounded-xl border transition-all cursor-pointer select-none touch-none ${
+                className={`relative flex flex-col items-center gap-0.5 transition-all cursor-pointer select-none touch-none ${
                   isDraggingOrigin ? 'opacity-35 scale-95' : ''
                 }`}
-                style={{
-                  backgroundColor: isDropTarget
-                    ? 'rgba(212, 175, 55, 0.28)'
-                    : isFocused
-                      ? (isDark ? 'rgba(212, 175, 55, 0.16)' : 'rgba(212, 175, 55, 0.22)')
-                      : (isDark ? 'rgba(13, 24, 20, 0.72)' : 'rgba(255, 252, 244, 0.76)'),
-                  borderColor: isDropTarget || isFocused
-                    ? '#f0d484'
-                    : isLeader
-                      ? 'rgba(212, 175, 55, 0.65)'
-                      : 'var(--panel-border)',
-                  boxShadow: isFocused ? '0 0 12px rgba(212, 175, 55, 0.30)' : 'none',
-                }}
               >
                 <span
-                  className="text-[8.5px] font-black tracking-wider mb-0.5"
-                  style={{ color: isLeader ? 'var(--gf-gold-bright)' : 'var(--text-sub)' }}
+                  className="text-[8.5px] font-black tracking-wider leading-none mb-0.5"
+                  style={{ color: isFocused || isLeader ? 'var(--gf-gold-bright)' : 'var(--text-sub)' }}
                 >
                   {isLeader ? '★ 隊長' : `隊員 ${idx}`}
                 </span>
@@ -625,10 +620,12 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
                       isLeader={isLeader}
                       equipCount={equipCount}
                       breakthrough={bt}
+                      isFocused={isFocused}
+                      isDropTarget={isDropTarget}
                       compact
                     />
                     <span
-                      className="mt-0.5 text-[10px] font-black truncate w-full text-center"
+                      className="mt-0.5 text-[10px] font-black truncate w-full text-center leading-tight"
                       style={{ color: 'var(--text-main)' }}
                     >
                       {entry.name}
@@ -637,12 +634,18 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
                 ) : (
                   <>
                     <div
-                      className="w-full aspect-square rounded-xl border border-dashed flex items-center justify-center text-lg opacity-45"
-                      style={{ borderColor: 'var(--gf-card-border)', color: 'var(--text-sub)' }}
+                      className={`w-full aspect-square rounded-xl border border-dashed flex items-center justify-center text-lg transition-all ${
+                        isDropTarget || isFocused ? 'opacity-90 border-[#f0d484] ring-2 ring-[#d4af37]/60' : 'opacity-45'
+                      }`}
+                      style={{
+                        borderColor: isDropTarget || isFocused ? '#f0d484' : 'var(--gf-card-border)',
+                        backgroundColor: isDark ? 'rgba(13, 24, 20, 0.45)' : 'rgba(255, 252, 244, 0.55)',
+                        color: 'var(--text-sub)',
+                      }}
                     >
                       ＋
                     </div>
-                    <span className="mt-0.5 text-[9.5px] opacity-60" style={{ color: 'var(--text-sub)' }}>
+                    <span className="mt-0.5 text-[9.5px] opacity-60 leading-tight" style={{ color: 'var(--text-sub)' }}>
                       空位
                     </span>
                   </>
