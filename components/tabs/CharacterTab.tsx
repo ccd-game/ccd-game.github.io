@@ -156,7 +156,10 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBac
       />
       
       <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar" data-testid="codex-grid-viewport">
-      <div className="grid grid-cols-2 gap-x-5 gap-y-7">
+      <div
+        className="grid grid-cols-2 gap-x-4 gap-y-4 h-full"
+        style={{ gridAutoRows: 'calc((100% - 16px) / 2)' }}
+      >
         {allCharacters.map((char) => {
           const interactive = char.unlocked && char.hasArt;
           return (
@@ -173,7 +176,7 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBac
               }
             }}
             className={`
-              gf-card aspect-[3/4.6] relative transition-all duration-700 home-focus
+              gf-card h-full relative transition-all duration-700 home-focus
               ${char.unlocked 
                 ? 'shadow-[0_15px_35px_rgba(0,0,0,0.2)] active:scale-[0.98] cursor-pointer' 
                 : 'grayscale-[0.8] opacity-100 shadow-sm'} 
@@ -300,7 +303,6 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBac
           );
         })}
       </div>
-      <div className="h-4"></div>
       </div>
     </div>
   );
