@@ -20,15 +20,11 @@ export interface PortraitAnchor {
 }
 
 export const PORTRAIT_ANCHORS: Record<string, PortraitAnchor> = {
-  // faceH 68＝face.chin−face.top（舊 52 低估致外頁爆大）；cx 對齊鼻樑；髮際→頦不含冠
-  liu_zong_yuan: { w: 1280, h: 720,  faceX: 820,  eyeY: 125, faceH: 68,  face: { top: 108, chin: 176, cx: 820 } },
-  // 孔子三層立繪 v3（kong_zi_character.webp 1280×720）：額頂 256、眼線 271、下巴（不含鬍）291，臉心 x≈508；faceH 35＝髮際→頦不含髻
-  kong_zi:       { w: 1280, h: 720,  faceX: 508,  eyeY: 271, faceH: 35,  face: { top: 256, chin: 291, cx: 508 } },
-  // 廉藺 solo（1280×720）；錨＝solo-face-center NOTES；faceH＝肉色髮際→頦不含冠
-  // r3：eyeY＝183（源瞳標線≈180，+3 對孔青線肉眼殘差；禁 190）；faceH 50；faceX 495
-  lin_xiang_ru:  { w: 1280, h: 720,  faceX: 495,  eyeY: 183, faceH: 50,  face: { top: 155, chin: 205, cx: 495 } },
-  // r3：eyeY＝181（源瞳≈178，+3；低於 r2=182）；faceH 50；faceX 800
-  lian_po:       { w: 1280, h: 720,  faceX: 800,  eyeY: 181, faceH: 50,  face: { top: 158, chin: 208, cx: 800 } },
+  // 2026-12-07 RL 視覺中軸校準（以「頭顱／頭冠＋軀幹視覺重心」為 faceX、雙瞳水平中線為 eyeY，取代舊鼻樑尖錨點）
+  liu_zong_yuan: { w: 1280, h: 720,  faceX: 837,  eyeY: 128, faceH: 68,  face: { top: 108, chin: 176, cx: 837 } },
+  kong_zi:       { w: 1280, h: 720,  faceX: 502,  eyeY: 269, faceH: 35,  face: { top: 256, chin: 291, cx: 502 } },
+  lin_xiang_ru:  { w: 1280, h: 720,  faceX: 483,  eyeY: 177, faceH: 50,  face: { top: 155, chin: 205, cx: 483 } },
+  lian_po:       { w: 1280, h: 720,  faceX: 829,  eyeY: 174, faceH: 50,  face: { top: 158, chin: 208, cx: 829 } },
 };
 
 export type PortraitPage = 'outer' | 'inner';
@@ -51,21 +47,19 @@ export const PORTRAIT_TARGET: Record<PortraitPage, { faceH: number; eyeY: number
  */
 export const PORTRAIT_TARGET_OVERRIDE: Record<string, Partial<Record<PortraitPage, { faceH: number; eyeY: number; faceX: number }>>> = {
   liu_zong_yuan: {
-    // 外頁：同孔尺準 faceH／eyeY；faceX=-0.043（r2 再左≈3px／165；禁改孔／蔺／廉／ANCHOR）
-    outer: { faceH: 0.126, eyeY: 0.2252, faceX: -0.043 },
+    // 外頁：faceX 已於 PORTRAIT_ANCHORS 校準為視覺中軸，全體歸零無需個別橫移
+    outer: { faceH: 0.126, eyeY: 0.2252, faceX: 0 },
     // 內頁已改用 LAYERED_PORTRAITS 分層立繪；此值僅在未登錄分層資料時作後備
     inner: { faceH: 0.0609, eyeY: 0.2198, faceX: 0.12 },
   },
-  // 孔子外頁：鎖 guides-review／v1.3.15 紅格（faceH 0.126／eyeY 0.2252／faceX mid＝0）；禁 0.1949 整卡放大
   kong_zi: {
     outer: { faceH: 0.126, eyeY: 0.2252, faceX: 0 },
   },
-  // 外頁蔺／廉：孔尺 faceH/eyeY；r5 再調 faceX（眼／faceH 鎖 r3／r4）
   lin_xiang_ru: {
-    outer: { faceH: 0.126, eyeY: 0.2252, faceX: 0.05 },  // r5：+0.01→+0.05 再右移
+    outer: { faceH: 0.126, eyeY: 0.2252, faceX: 0 },
   },
   lian_po: {
-    outer: { faceH: 0.126, eyeY: 0.2252, faceX: -0.12 }, // r5：−0.08→−0.12 再左移
+    outer: { faceH: 0.126, eyeY: 0.2252, faceX: 0 },
   },
 };
 

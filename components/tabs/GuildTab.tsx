@@ -11,7 +11,6 @@ import {
 } from '../../src/lib/schoolGuild';
 import { GuofengButton, GuofengCard, GuofengModalShell, GuofengSectionHeader } from '../ui/GuofengUI';
 import { anchorStyle } from '../home/heroUtils';
-import { portraitKey } from '../../data/portraits';
 
 interface GuildTabProps {
   theme: 'light' | 'dark';
@@ -114,7 +113,7 @@ const PlayerProfileModal: React.FC<{
                       style={anchorStyle(entry.avatar, {
                         faceH: 0.44,
                         eyeY: 0.48,
-                        faceX: portraitKey(entry.avatar) === 'lian_po' ? -0.09 : 0,
+                        faceX: 0,
                       })}
                       className="z-10 pointer-events-none"
                     />

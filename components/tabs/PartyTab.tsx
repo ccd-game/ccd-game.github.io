@@ -33,14 +33,6 @@ import {
 } from '../../src/lib/partySystem';
 import { GuofengButton, GuofengCard } from '../ui/GuofengUI';
 import { anchorStyle } from '../home/heroUtils';
-import { portraitKey } from '../../data/portraits';
-
-/** 依各立繪非對稱身形實測修正視覺水平重心，確保全員在預覽舞台正中央 */
-const PARTY_VISUAL_FACE_X: Record<string, number> = {
-  lin_xiang_ru: 0.032,
-  lian_po: -0.064,
-  kong_zi: -0.034,
-};
 
 interface PartyTabProps {
   theme: 'light' | 'dark';
@@ -107,7 +99,7 @@ const CharacterSquareTile: React.FC<{
         style={anchorStyle(entry.avatar, {
           faceH: 0.44,
           eyeY: 0.48,
-          faceX: portraitKey(entry.avatar) === 'lian_po' ? -0.09 : 0,
+          faceX: 0,
         })}
         className="z-10 pointer-events-none"
       />
@@ -448,7 +440,7 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
                   style={anchorStyle(focusedEntry.avatar, {
                     faceH: 0.16,
                     eyeY: 0.30,
-                    faceX: PARTY_VISUAL_FACE_X[portraitKey(focusedEntry.avatar)] ?? 0,
+                    faceX: 0,
                   })}
                   className="drop-shadow-[0_14px_24px_rgba(0,0,0,0.58)] animate-[heroBreath_4.2s_ease-in-out_infinite]"
                 />
