@@ -169,6 +169,8 @@
 
 /* 返回上頁鈕（日／夜統一簡約細金膠囊） */
 .gf-btn--back {
+  display: inline-flex;
+  width: auto;
   background: rgba(247, 243, 234, 0.92);
   border-color: rgba(176, 140, 58, 0.56);
   color: #243029;

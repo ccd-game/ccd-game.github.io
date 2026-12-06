@@ -129,14 +129,15 @@ const CharacterDetailView: React.FC<CharacterDetailProps> = ({ char, onBack }) =
         }
       `}</style>
       
-      <GuofengButton
-        variant="back"
-        aria-label="返回"
-        onClick={onBack}
-        className="absolute top-3 left-4 z-[100]"
-      >
-        返回
-      </GuofengButton>
+      <div className="absolute top-3 left-4 z-[100]">
+        <GuofengButton
+          variant="back"
+          aria-label="返回"
+          onClick={onBack}
+        >
+          返回
+        </GuofengButton>
+      </div>
 
       <div
         className="codex-inner-stage relative w-full flex items-end justify-center overflow-hidden shrink-0 z-10 no-select-drag"
