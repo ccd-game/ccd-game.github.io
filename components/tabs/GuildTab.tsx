@@ -478,9 +478,7 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
                 alt=""
                 draggable={false}
                 className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${
-                  theme === 'dark'
-                    ? 'brightness-[0.68] contrast-[1.08] saturate-[0.90]'
-                    : 'brightness-[1.16] contrast-[0.97] saturate-[1.04]'
+                  theme === 'dark' ? 'brightness-[0.68] contrast-[1.08] saturate-[0.90]' : ''
                 }`}
               />
             </picture>

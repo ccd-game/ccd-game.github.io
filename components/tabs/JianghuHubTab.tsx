@@ -153,7 +153,7 @@ const JianghuHubTab: React.FC<JianghuHubTabProps> = ({
                     ? 'brightness-[0.52] saturate-[0.65]'
                     : theme === 'dark'
                       ? 'brightness-[0.68] contrast-[1.08] saturate-[0.90]'
-                      : 'brightness-[1.16] contrast-[0.97] saturate-[1.04]'
+                      : ''
                 }`}
               />
             </picture>
