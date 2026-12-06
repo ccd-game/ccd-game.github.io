@@ -16,7 +16,7 @@
   --font-meiren: 'Aa MeiRen Zhuan', 'GenWan Mincho SB', serif;
 
   /* ── Wave 1 Layout Contract (@390) ── */
-  --chrome-top-h: 98px;
+  --chrome-top-h: 118px;
   --chrome-bottom-h: 76px;
   --chrome-sab: env(safe-area-inset-bottom, 0px);
   --content-top: var(--chrome-top-h);

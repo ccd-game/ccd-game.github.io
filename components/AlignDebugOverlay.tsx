@@ -2,7 +2,7 @@ import React from 'react';
 
 /**
  * 波次 1 虛線對位層（僅於 URL 含 `?align=1` 時顯示）。
- * 標示頂殼底邊（98px）、底殼頂邊（76px+sab）、content inset（16px）、
+ * 標示頂殼底邊（118px）、底殼頂邊（76px+sab）、content inset（16px）、
  * 返回鈕槽（32px）、BannerCard 外框與立繪金區（20%–82%）。
  */
 export const AlignDebugOverlay: React.FC = () => {
@@ -18,13 +18,13 @@ export const AlignDebugOverlay: React.FC = () => {
       className="pointer-events-none fixed inset-0 z-[99999] overflow-hidden"
       aria-hidden="true"
     >
-      {/* chrome.top 底邊 (y = 98px) */}
+      {/* chrome.top 底邊 (y = 118px) */}
       <div
         className="absolute left-0 right-0 border-b border-dashed border-[#00e5ff]/80"
-        style={{ top: 'var(--chrome-top-h, 98px)' }}
+        style={{ top: 'var(--chrome-top-h, 118px)' }}
       >
         <span className="absolute right-1 -top-3.5 text-[9px] font-mono px-1 rounded bg-black/70 text-[#00e5ff]">
-          top 98
+          top 118
         </span>
       </div>
 
@@ -42,7 +42,7 @@ export const AlignDebugOverlay: React.FC = () => {
       <div
         className="absolute border-x border-dashed border-[#ff4081]/65"
         style={{
-          top: 'var(--content-top, 98px)',
+          top: 'var(--content-top, 118px)',
           bottom: 'calc(var(--chrome-bottom-h, 76px) + var(--chrome-sab, 0px))',
           left: 'var(--content-inset-x, 16px)',
           right: 'var(--content-inset-x, 16px)',
@@ -53,7 +53,7 @@ export const AlignDebugOverlay: React.FC = () => {
       <div
         className="absolute border border-dashed border-[#76ff03]/80 rounded-full"
         style={{
-          top: 'calc(var(--content-top, 98px) + 8px)',
+          top: 'calc(var(--content-top, 118px) + 8px)',
           left: 'var(--content-inset-x, 16px)',
           width: '72px',
           height: 'var(--back-btn-h, 32px)',
@@ -68,7 +68,7 @@ export const AlignDebugOverlay: React.FC = () => {
       <div
         className="absolute border border-dashed border-[#ffab40]/70"
         style={{
-          top: 'calc(var(--content-top, 98px) + 14px)',
+          top: 'calc(var(--content-top, 118px) + 14px)',
           left: 'var(--content-inset-x, 16px)',
           right: 'var(--content-inset-x, 16px)',
           height: 'var(--banner-card-h, clamp(148px, 24dvh, 180px))',

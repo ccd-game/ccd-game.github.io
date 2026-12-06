@@ -117,7 +117,7 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({
         </div>
       </div>
 
-      <div className="absolute top-[calc(var(--content-top,98px)+8px)] left-[var(--content-inset-x,16px)] z-20">
+      <div className="absolute top-[calc(var(--content-top,118px)+8px)] left-[var(--content-inset-x,16px)] z-20">
         <GuofengButton
           variant="back"
           size="md"
