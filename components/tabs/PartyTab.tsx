@@ -104,7 +104,12 @@ const CharacterSquareTile: React.FC<{
         src={entry.avatar}
         alt={entry.name}
         draggable={false}
-        className="relative z-10 w-full h-full object-cover object-top scale-[1.22] pointer-events-none"
+        style={anchorStyle(entry.avatar, {
+          faceH: 0.44,
+          eyeY: 0.48,
+          faceX: portraitKey(entry.avatar) === 'lian_po' ? -0.09 : 0,
+        })}
+        className="z-10 pointer-events-none"
       />
     ) : (
       <div className="relative z-10 flex flex-col items-center justify-center pointer-events-none">

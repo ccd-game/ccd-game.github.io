@@ -10,6 +10,8 @@ import {
   type SchoolGuildSummary,
 } from '../../src/lib/schoolGuild';
 import { GuofengButton, GuofengCard, GuofengModalShell, GuofengSectionHeader } from '../ui/GuofengUI';
+import { anchorStyle } from '../home/heroUtils';
+import { portraitKey } from '../../data/portraits';
 
 interface GuildTabProps {
   theme: 'light' | 'dark';
@@ -109,7 +111,12 @@ const PlayerProfileModal: React.FC<{
                       src={entry.avatar}
                       alt={entry.name}
                       draggable={false}
-                      className="relative z-10 w-full h-full object-cover object-top scale-[1.22]"
+                      style={anchorStyle(entry.avatar, {
+                        faceH: 0.44,
+                        eyeY: 0.48,
+                        faceX: portraitKey(entry.avatar) === 'lian_po' ? -0.09 : 0,
+                      })}
+                      className="z-10 pointer-events-none"
                     />
                   ) : (
                     <span className="relative z-10 text-[18px] font-black text-[#f5e3ad]">
