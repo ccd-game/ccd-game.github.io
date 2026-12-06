@@ -106,6 +106,9 @@ const JianghuHubTab: React.FC<JianghuHubTabProps> = ({
       available: isGuest,
       artWebp: `${MODES_BASE}/mode-coop-boss.webp`,
       artPng: `${MODES_BASE}/mode-coop-boss.png`,
+      artNightWebp: `${MODES_BASE}/mode-coop-boss-night.webp`,
+      artNightPng: `${MODES_BASE}/mode-coop-boss-night.png`,
+      objectPosition: '50% 48%',
       accentHex: '#f59e0b',
     },
     {

@@ -433,23 +433,39 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
 
   // ── 廟堂主視圖：三大極簡金榜卡片（全服／全區／全校；移除冗餘標籤與說明文字，留白予畫作） ──
   const MODES_BASE = `${import.meta.env.BASE_URL}resources/ui/modes`;
-  const cards = [
+  interface MiaotangCardMeta {
+    id: 'global' | 'district' | 'school';
+    title: string;
+    artWebp: string;
+    artPng: string;
+    artNightWebp?: string;
+    artNightPng?: string;
+    objectPosition?: string;
+    onClick: () => void;
+  }
+  const cards: MiaotangCardMeta[] = [
     {
-      id: 'global' as const,
+      id: 'global',
       title: '全服',
       artWebp: `${MODES_BASE}/rank-global.webp`,
       artPng: `${MODES_BASE}/rank-global.png`,
+      artNightWebp: `${MODES_BASE}/rank-global-night.webp`,
+      artNightPng: `${MODES_BASE}/rank-global-night.png`,
+      objectPosition: '50% 48%',
       onClick: () => setView({ kind: 'global' }),
     },
     {
-      id: 'district' as const,
+      id: 'district',
       title: '全區',
       artWebp: `${MODES_BASE}/rank-district.webp`,
       artPng: `${MODES_BASE}/rank-district.png`,
+      artNightWebp: `${MODES_BASE}/rank-district-night.webp`,
+      artNightPng: `${MODES_BASE}/rank-district-night.png`,
+      objectPosition: '50% 48%',
       onClick: () => setView({ kind: 'district' }),
     },
     {
-      id: 'school' as const,
+      id: 'school',
       title: '全校',
       artWebp: `${MODES_BASE}/rank-school.webp`,
       artPng: `${MODES_BASE}/rank-school.png`,
@@ -469,7 +485,12 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
       />
 
       <div className="flex-1 flex flex-col gap-3.5 justify-start">
-        {cards.map((card) => (
+        {cards.map((card) => {
+          const hasNightArt = Boolean(card.artNightWebp && card.artNightPng);
+          const useNightArt = theme === 'dark' && hasNightArt;
+          const activeWebp = useNightArt ? card.artNightWebp! : card.artWebp;
+          const activePng = useNightArt ? card.artNightPng! : card.artPng;
+          return (
           <button
             key={card.id}
             type="button"
@@ -477,14 +498,18 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
             onClick={card.onClick}
             className="gf-card gf-card--banner group relative w-full min-h-[148px] flex-1 max-h-[180px] text-left transition-transform active:scale-[0.985]"
           >
-            <picture className="absolute inset-0 block w-full h-full pointer-events-none">
-              <source srcSet={card.artWebp} type="image/webp" />
+            <picture
+              key={`${card.id}-${useNightArt ? 'night' : 'day'}`}
+              className="absolute inset-0 block w-full h-full pointer-events-none"
+            >
+              <source srcSet={activeWebp} type="image/webp" />
               <img
-                src={card.artPng}
+                src={activePng}
                 alt=""
                 draggable={false}
+                style={card.objectPosition ? { objectPosition: card.objectPosition } : undefined}
                 className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${
-                  theme === 'dark' ? 'brightness-[0.68] contrast-[1.08] saturate-[0.90]' : ''
+                  theme === 'dark' && !hasNightArt ? 'brightness-[0.68] contrast-[1.08] saturate-[0.90]' : ''
                 }`}
               />
             </picture>
@@ -515,7 +540,8 @@ const GuildTab: React.FC<GuildTabProps> = ({ theme, ownSchoolName, ownSchoolDoma
               </h2>
             </div>
           </button>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
