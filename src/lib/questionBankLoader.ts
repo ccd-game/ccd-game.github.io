@@ -51,3 +51,8 @@ export function buildQuestionsForLevel(level: LevelConfig): Question[] {
 export function buildFallbackBoard(q: Question): string[] {
   return buildQuestionBoard(q);
 }
+
+/** 取得完整解析後的題庫（供溫故重煉場解析手札題目與盤面使用） */
+export function getAllQuestions(): Question[] {
+  return getQuestionBank();
+}

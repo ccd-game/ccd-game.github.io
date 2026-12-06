@@ -240,7 +240,7 @@ export function guestStaminaView(nowMs: number = Date.now()) {
   return staminaAt(staminaStateOf(guestData), nowMs);
 }
 
-/** 遊客勝利：與登入用戶相同的經驗及最佳紀錄邏輯，只存本機 sessionStorage */
+/** 遊客勝利：與登入用戶相同的經驗、機緣水龍頭（首通 +15／重打 +3）及最佳紀錄邏輯，只存本機 sessionStorage */
 export function recordGuestClear(input: ClearInput): ClearOutcome {
   const outcome = applyClear(guestData, input);
   if (outcome.recorded) patchGuestUserData(outcome.progress);

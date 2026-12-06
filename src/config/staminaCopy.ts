@@ -17,6 +17,7 @@ export const STAMINA_COPY = {
       `入陣需要 ${STAMINA_COST} 點體力，請先休整片刻。`,
       `每 ${REGEN_MINUTES} 分鐘回復 ${REGEN_POINTS} 點，約 ${formatFullIn(fullInMs)} 後回滿。`,
     ],
+    repractice: '改去溫故重煉',
     back: '暫且休整',
   },
   /** 主頁體力條：倒數或已滿 */

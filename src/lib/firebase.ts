@@ -904,14 +904,19 @@ export async function recordLevelClear(input: ClearInput): Promise<ClearOutcome 
       const snap = await tx.get(userRef);
       if (!snap.exists()) throw new Error('個人檔案不存在');
       const data = snap.data();
-      const outcome = applyClear({ level: data.level, exp: data.exp, levels: normalizeLevels(data.levels) }, input);
+      const curJiyuan = typeof data.jiyuan === 'number' ? data.jiyuan : (typeof data.gold === 'number' ? data.gold : 0);
+      const outcome = applyClear(
+        { level: data.level, exp: data.exp, levels: normalizeLevels(data.levels), jiyuan: curJiyuan },
+        input
+      );
       if (outcome.recorded) {
-        const { level, exp, score } = outcome.progress;
+        const { level, exp, score, jiyuan } = outcome.progress;
         tx.update(userRef, {
           ...(outcome.improved ? { [`levels.${outcome.levelId}`]: outcome.entry } : {}),
           level,
           exp,
           score,
+          ...(jiyuan !== undefined ? { jiyuan } : {}),
           updatedAt: serverTimestamp(),
         });
       }

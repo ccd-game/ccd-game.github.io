@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  JIYUAN_FIRST_CLEAR_GAIN,
+  JIYUAN_REPLAY_GAIN,
   NEW_PLAYER_PROGRESS,
+  PLAYER_LIMITS,
   PUBLIC_PROFILE_FIELDS,
   applyClear,
   isLevelBest,
+  jiyuanGainForClear,
   migrateGameFields,
   normalizeLevels,
   scoreFor,
@@ -157,5 +161,56 @@ describe('公開欄位', () => {
   });
   it('白名單含 staminaUpdatedAt', () => {
     expect(PUBLIC_PROFILE_FIELDS).toContain('staminaUpdatedAt');
+  });
+});
+
+describe('通關機緣水龍頭：首通 +15／重打 +3', () => {
+  it('jiyuanGainForClear：無紀錄 +15；有紀錄 +3', () => {
+    expect(JIYUAN_FIRST_CLEAR_GAIN).toBe(15);
+    expect(JIYUAN_REPLAY_GAIN).toBe(3);
+    expect(jiyuanGainForClear(null)).toBe(15);
+    expect(jiyuanGainForClear({ bestTimeMs: 90000, bestScore: 816 })).toBe(3);
+  });
+
+  it('applyClear：首通 +15；重打（即使刷新最佳）只得 +3；未刷新亦得 +3；無效時間 0', () => {
+    const first = applyClear({ level: 1, exp: 0, levels: {}, jiyuan: 10 }, { levelId: 1, timeMs: 120000, correctAnswers: 20 });
+    if (!first.recorded) throw new Error('expected recorded');
+    expect(first.previous).toBeNull();
+    expect(first.jiyuanGained).toBe(15);
+    expect(first.progress.jiyuan).toBe(25);
+
+    // 刷新最佳，但因為 previous !== null，不可誤發 +15
+    const faster = applyClear(
+      { level: first.progress.level, exp: first.progress.exp, levels: first.progress.levels, jiyuan: first.progress.jiyuan },
+      { levelId: 1, timeMs: 60000, correctAnswers: 20 }
+    );
+    if (!faster.recorded) throw new Error('expected recorded');
+    expect(faster.improved).toBe(true);
+    expect(faster.previous).not.toBeNull();
+    expect(faster.jiyuanGained).toBe(3);
+    expect(faster.progress.jiyuan).toBe(28);
+
+    // 未刷新最佳亦得 +3
+    const slower = applyClear(
+      { level: faster.progress.level, exp: faster.progress.exp, levels: faster.progress.levels, jiyuan: faster.progress.jiyuan },
+      { levelId: 1, timeMs: 300000, correctAnswers: 20 }
+    );
+    if (!slower.recorded) throw new Error('expected recorded');
+    expect(slower.improved).toBe(false);
+    expect(slower.jiyuanGained).toBe(3);
+    expect(slower.progress.jiyuan).toBe(31);
+
+    // 無效時間：不記錄
+    const invalid = applyClear({ level: 1, exp: 0, levels: {}, jiyuan: 10 }, { levelId: 2, timeMs: 11999, correctAnswers: 20 });
+    expect(invalid.recorded).toBe(false);
+  });
+
+  it('applyClear：機緣上限夾取至 PLAYER_LIMITS.jiyuan.max', () => {
+    const r = applyClear(
+      { level: 1, exp: 0, levels: {}, jiyuan: PLAYER_LIMITS.jiyuan.max - 5 },
+      { levelId: 1, timeMs: 90000, correctAnswers: 20 }
+    );
+    if (!r.recorded) throw new Error('expected recorded');
+    expect(r.progress.jiyuan).toBe(PLAYER_LIMITS.jiyuan.max);
   });
 });

@@ -156,6 +156,7 @@ interface MenuScreenProps {
   onVolumeChange: (val: number) => void;
   /** 主頁 HUD 可見（MENU／角色詳情）；通關入帳時若為 false 則延至回主頁再播弧填動畫 */
   hudLive?: boolean;
+  onOpenRepractice?: () => void;
 }
 
 
@@ -172,7 +173,7 @@ const SoukouFb: React.FC<{ text: string }> = ({ text }) => (
   </>
 );
 
-const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharacter, onShowCharacterDetail, onBackFromDetail, theme, onThemeToggle, bgmEnabled, onBgmToggle, bgmVolume, onVolumeChange, hudLive = true }) => {
+const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharacter, onShowCharacterDetail, onBackFromDetail, theme, onThemeToggle, bgmEnabled, onBgmToggle, bgmVolume, onVolumeChange, hudLive = true, onOpenRepractice }) => {
   const [activeTab, setActiveTab] = useState<MenuTab>('dungeon');
   const [dungeonDrawerOpen, setDungeonDrawerOpen] = useState(false);
   const [isSummoning, setIsSummoning] = useState(false);
@@ -362,6 +363,7 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
             bgmVolume={bgmVolume}
             onVolumeChange={onVolumeChange}
             isActive={hudLive && showTabs && activeTab === 'settings'}
+            onOpenRepractice={onOpenRepractice}
           />
         </div>
         {viewingCharacter && (

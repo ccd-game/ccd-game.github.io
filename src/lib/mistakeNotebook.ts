@@ -181,6 +181,9 @@ function saveMistakeNotebook(items: readonly StoredMistakeItem[], storage: Stora
       .sort((a, b) => b.lastMissedAt - a.lastMissedAt)
       .slice(0, MAX_STORED_MISTAKES);
     storage.setItem(MISTAKE_STORAGE_KEY, JSON.stringify(trimmed));
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('ccd-mistakes-changed'));
+    }
   } catch {
     // 無痕模式或配額已滿時靜默略過，不影響戰鬥流程
   }
@@ -245,6 +248,28 @@ export function markMasteredInNotebook(
   next[idx] = { ...next[idx], masteryStreak: nextStreak };
   saveMistakeNotebook(next, storage);
   return false;
+}
+
+/**
+ * 溫故重煉場專用：首次作答即對時最多推到 1；已是 1 則維持；達 2 不在此處消記（消記須在關卡實戰）。
+ * 答錯或空白提交（firstTryCorrect === false）時重置 masteryStreak 為 0。回傳更新後的 streak。
+ */
+export function markPracticeProgressInNotebook(
+  levelId: number,
+  questionText: string,
+  firstTryCorrect: boolean,
+  storage: StorageLike | null = defaultStorage()
+): number {
+  const items = loadMistakeNotebook(storage);
+  const key = mistakeKeyOf(levelId, questionText);
+  const idx = items.findIndex(item => item.key === key);
+  if (idx < 0) return 0;
+  const nextStreak = firstTryCorrect ? 1 : 0;
+  if ((items[idx].masteryStreak ?? 0) === nextStreak) return nextStreak;
+  const next = items.slice();
+  next[idx] = { ...next[idx], masteryStreak: nextStreak };
+  saveMistakeNotebook(next, storage);
+  return nextStreak;
 }
 
 /** 取得指定關卡的溫故手札（按錯題次數多→少、時間新→舊排序） */

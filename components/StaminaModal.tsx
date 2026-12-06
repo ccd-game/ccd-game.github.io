@@ -5,7 +5,12 @@ import { GuofengButton } from './ui/GuofengUI';
 /**
  * 「體力不足」視窗：全面升級為實繪九宮格國風卡片框與實繪玄玉按鈕。
  */
-const StaminaModal: React.FC<{ fullInMs: number; onBack: () => void }> = ({ fullInMs, onBack }) => {
+const StaminaModal: React.FC<{
+  fullInMs: number;
+  onBack: () => void;
+  mistakeCount?: number;
+  onOpenRepractice?: () => void;
+}> = ({ fullInMs, onBack, mistakeCount = 0, onOpenRepractice }) => {
   const c = STAMINA_COPY.insufficient;
   const [line1, line2] = c.body(fullInMs);
 
@@ -28,6 +33,17 @@ const StaminaModal: React.FC<{ fullInMs: number; onBack: () => void }> = ({ full
         <p className="text-[0.95rem] leading-relaxed tracking-widest mb-6 px-2" style={{ color: 'var(--text-main)' }}>
           {line1}<br />{line2}
         </p>
+        {onOpenRepractice && mistakeCount > 0 && (
+          <GuofengButton
+            variant="jade"
+            size="md"
+            data-testid="stamina-open-repractice"
+            onClick={onOpenRepractice}
+            className="w-[84%] mb-3"
+          >
+            {c.repractice}
+          </GuofengButton>
+        )}
         <GuofengButton variant="cancel" size="md" onClick={onBack} className="w-[84%]">
           {c.back}
         </GuofengButton>

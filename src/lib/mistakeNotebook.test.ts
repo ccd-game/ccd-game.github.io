@@ -9,6 +9,7 @@ import {
   getMistakesForLevel,
   loadMistakeNotebook,
   markMasteredInNotebook,
+  markPracticeProgressInNotebook,
   recordMistakeInNotebook,
   upsertBattleMistake,
   type StorageLike,
@@ -108,5 +109,28 @@ describe('mistakeNotebook（溫故手札與戰績工具）', () => {
       recordMistakeInNotebook(2, { type: '語譯', question: `題目_${i}`, answer: `答_${i}`, answers: [`答_${i}`] }, store, i + 1);
     }
     expect(loadMistakeNotebook(store)).toHaveLength(MAX_STORED_MISTAKES);
+  });
+
+  it('重煉場 markPracticeProgressInNotebook：最多推至 1/2，不可在此消記，錯則歸零', () => {
+    const store = createMemoryStorage();
+    recordMistakeInNotebook(2, { type: '語譯', question: '「施施」解作？', answer: '緩慢行走的樣子', answers: ['緩慢行走的樣子'] }, store, 1000);
+
+    // 首次作答即對：0 -> 1
+    expect(markPracticeProgressInNotebook(2, '「施施」解作？', true, store)).toBe(1);
+    expect(getMistakesForLevel(2, store)[0].masteryStreak).toBe(1);
+
+    // 再次於重煉場首次答對：仍維持 1（封頂 1/2，不得消記）
+    expect(markPracticeProgressInNotebook(2, '「施施」解作？', true, store)).toBe(1);
+    expect(getMistakesForLevel(2, store)).toHaveLength(1);
+    expect(getMistakesForLevel(2, store)[0].masteryStreak).toBe(1);
+
+    // 重煉場答錯或看正解：重置為 0
+    expect(markPracticeProgressInNotebook(2, '「施施」解作？', false, store)).toBe(0);
+    expect(getMistakesForLevel(2, store)[0].masteryStreak).toBe(0);
+
+    // 回到實戰（markMasteredInNotebook）才可由 1 -> 2 完成消記
+    expect(markPracticeProgressInNotebook(2, '「施施」解作？', true, store)).toBe(1);
+    expect(markMasteredInNotebook(2, '「施施」解作？', store)).toBe(true);
+    expect(getMistakesForLevel(2, store)).toEqual([]);
   });
 });

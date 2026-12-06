@@ -3,7 +3,8 @@ import React, { useEffect, useState } from 'react';
 import { watchAuthState, signOutUser, exitGuestMode, watchSurnameState, setSurnameEditorOpen, SurnameState, applyAuthPersistence } from '../../src/lib/firebase';
 import { labelFor } from '../../src/lib/displayLabel';
 import { loadSettings, updateSettings, pushSettingsIfSynced } from '../../src/lib/settingsStore';
-import { GuofengSectionHeader } from '../ui/GuofengUI';
+import { loadMistakeNotebook } from '../../src/lib/mistakeNotebook';
+import { GuofengButton, GuofengSectionHeader } from '../ui/GuofengUI';
 
 interface SettingsTabProps {
   theme: 'light' | 'dark';
@@ -13,6 +14,7 @@ interface SettingsTabProps {
   bgmVolume: number;
   onVolumeChange: (val: number) => void;
   isActive?: boolean;
+  onOpenRepractice?: () => void;
 }
 
 const AudioVisualizer = ({ active }: { active: boolean }) => (
@@ -38,14 +40,25 @@ const IconSpeaker = ({ active }: { active: boolean }) => (
   </svg>
 );
 
-const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnabled, onBgmToggle, bgmVolume, onVolumeChange, isActive = true }) => {
+const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnabled, onBgmToggle, bgmVolume, onVolumeChange, isActive = true, onOpenRepractice }) => {
   const [accountEmail, setAccountEmail] = useState<string | null>(null);
   const [accountUid, setAccountUid] = useState<string | null>(null);
   const [isGuest, setIsGuest] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [rememberMe, setRememberMe] = useState(() => loadSettings().rememberMe);
+  const [mistakeCount, setMistakeCount] = useState(() => loadMistakeNotebook().length);
 
   const [surname, setSurname] = useState<SurnameState | null>(null);
+
+  useEffect(() => {
+    setMistakeCount(loadMistakeNotebook().length);
+  }, [isActive]);
+
+  useEffect(() => {
+    const syncMistakes = () => setMistakeCount(loadMistakeNotebook().length);
+    window.addEventListener('ccd-mistakes-changed', syncMistakes);
+    return () => window.removeEventListener('ccd-mistakes-changed', syncMistakes);
+  }, []);
 
   useEffect(() => watchAuthState((s) => {
     setIsGuest(s.status === 'guest' || s.isGuest === true);
@@ -89,6 +102,39 @@ const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnab
       />
 
       <div className="w-full space-y-5">
+        {/* 溫故重煉場入口（通习入口，免體力不入金榜） */}
+        <div
+          data-testid="settings-open-repractice"
+          className="gf-card flex items-center justify-between gap-3 p-4"
+        >
+          <div className="flex flex-col gap-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="text-base font-bold tracking-[2px]" style={{ color: 'var(--text-main)' }}>
+                溫故重煉
+              </span>
+              <span
+                className="text-[9.5px] px-1.5 py-0.5 rounded-full border font-bold tracking-wider shrink-0"
+                style={{ borderColor: 'var(--gf-card-border)', color: 'var(--gf-gold-bright)' }}
+              >
+                免體力
+              </span>
+            </div>
+            <span className="text-[11px] opacity-80 leading-snug" style={{ color: 'var(--text-sub)' }}>
+              {mistakeCount > 0
+                ? `手札 ${mistakeCount} 題，專練錯題、不入金榜`
+                : '手札尚空，先在關卡中答錯過再來'}
+            </span>
+          </div>
+          <GuofengButton
+            variant="jade"
+            size="sm"
+            onClick={() => onOpenRepractice?.()}
+            className="shrink-0"
+          >
+            開始重煉
+          </GuofengButton>
+        </div>
+
         {/* 帳戶 */}
         <div className="gf-card flex flex-col gap-4 p-4">
           <div className="flex items-center justify-between gap-3">

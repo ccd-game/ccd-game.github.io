@@ -9,6 +9,10 @@ interface VictoryScreenProps {
   onRestart: () => void;
   /** 本場通關經驗（預設 EXP_PER_CLEAR） */
   expGained?: number;
+  /** 本場通關機緣（首通 +15／重打 +3；未入帳或調試 WIN 為 0） */
+  jiyuanGained?: number;
+  /** 是否為本關首次通關 */
+  isFirstClear?: boolean;
   /** 關卡編號：決定通關引文（預設 L2） */
   levelId?: number;
   /** 本場戰績與錯題回顧（可選，缺省時維持極簡結算） */
@@ -18,6 +22,8 @@ interface VictoryScreenProps {
 const VictoryScreen: React.FC<VictoryScreenProps> = ({
   onRestart,
   expGained = EXP_PER_CLEAR,
+  jiyuanGained = 0,
+  isFirstClear = false,
   levelId,
   summary = null,
 }) => {
@@ -140,10 +146,19 @@ const VictoryScreen: React.FC<VictoryScreenProps> = ({
           </div>
         )}
 
-        {expGained > 0 && (
-          <p data-testid="victory-exp" className="text-[#d4af37]/90 text-[0.85rem] tracking-widest mb-6">
-            經驗 +{expGained}
-          </p>
+        {(expGained > 0 || jiyuanGained > 0) && (
+          <div className="flex items-center justify-center gap-4 text-[#d4af37]/90 text-[0.85rem] tracking-widest mb-6">
+            {expGained > 0 && (
+              <span data-testid="victory-exp">
+                經驗 +{expGained}
+              </span>
+            )}
+            {jiyuanGained > 0 && (
+              <span data-testid="victory-jiyuan">
+                {isFirstClear ? '首通機緣' : '再戰機緣'} +{jiyuanGained}
+              </span>
+            )}
+          </div>
         )}
 
         {/* 按鈕容器 */}

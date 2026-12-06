@@ -20,7 +20,9 @@ const EnterModeModal: React.FC<{
   busy?: boolean;
   /** 陣前展開過錯題正解時回報外層（供勝關角標「陣前溫習」） */
   onPreBattleReveal?: () => void;
-}> = ({ level, isLoading, onConfirm, onCancel, closing = false, busy = false, onPreBattleReveal }) => {
+  /** 免體力直接進入該關錯題溫故重煉場（不扣體力、不走入陣） */
+  onOpenLevelRepractice?: (levelId: number) => void;
+}> = ({ level, isLoading, onConfirm, onCancel, closing = false, busy = false, onPreBattleReveal, onOpenLevelRepractice }) => {
   const levelId = level?.id ?? null;
   const [openForLevelId, setOpenForLevelId] = useState<number | null>(null);
   const [clearedLevelId, setClearedLevelId] = useState<number | null>(null);
@@ -81,15 +83,27 @@ const EnterModeModal: React.FC<{
         </p>
 
         {storedMistakes.length > 0 && (
-          <GuofengButton
-            variant="jade"
-            size="sm"
-            data-testid="enter-mistakes-btn"
-            onClick={() => setOpenForLevelId(levelId)}
-            className="relative z-[3] mb-5"
-          >
-            溫故手札：本關曾錯 {storedMistakes.length} 題 ▸
-          </GuofengButton>
+          <div className="relative z-[3] mb-5 flex flex-col items-center gap-2 w-full">
+            <GuofengButton
+              variant="jade"
+              size="sm"
+              data-testid="enter-mistakes-btn"
+              onClick={() => setOpenForLevelId(levelId)}
+            >
+              溫故手札：本關曾錯 {storedMistakes.length} 題 ▸
+            </GuofengButton>
+            {onOpenLevelRepractice && levelId !== null && (
+              <button
+                type="button"
+                data-testid="enter-repractice-btn"
+                onClick={() => onOpenLevelRepractice(levelId)}
+                className="text-[11.5px] font-bold tracking-[0.16em] underline underline-offset-4 opacity-85 hover:opacity-100 active:scale-95 transition-opacity"
+                style={{ color: 'var(--gf-gold-bright)' }}
+              >
+                重煉本關錯題（免體力）
+              </button>
+            )}
+          </div>
         )}
 
         <div className="relative z-[3] w-full flex flex-col items-center gap-3.5">

@@ -170,6 +170,34 @@ service cloud.firestore {
         && d.score == prevScore() + bestsDelta(d.levels, prevLevels) + expScore(d.exp) - expScore(prevExp());
     }
 
+    // 機緣 jiyuan 水龍頭（與 src/lib/playerData.ts JIYUAN_FIRST_CLEAR_GAIN / JIYUAN_REPLAY_GAIN 同步）：
+    // 不變或扣減（尋訪）一律放行；增加必須同時有經驗增加、距上次寫入 ≥ minClearTimeSec() 秒，
+    // 且首通（levels 新增 1 關）最多 +15、重打最多 +3。
+    function jiyuanFirstClearGain() { return 15; }
+    function jiyuanReplayGain() { return 3; }
+    function prevJiyuan() {
+      return existing().get('jiyuan', existing().get('gold', 0));
+    }
+    function jiyuanGainLimit(nextLevels, prevLevels) {
+      return nextLevels.diff(prevLevels).addedKeys().size() == 1
+        ? jiyuanFirstClearGain()
+        : jiyuanReplayGain();
+    }
+    function jiyuanOk(d, prevLevels) {
+      let delta = d.jiyuan - prevJiyuan();
+      return d.jiyuan is int
+        && d.jiyuan >= 0
+        && d.jiyuan <= 100000000
+        && (
+          delta <= 0
+          || (
+            d.exp > prevExp()
+            && request.time >= existing().updatedAt + duration.value(minClearTimeSec(), 's')
+            && delta <= jiyuanGainLimit(d.levels, prevLevels)
+          )
+        );
+    }
+
     // 個人檔案（亦即排行榜、總分 score 及機緣 jiyuan 的資料來源）。所有學校用戶都可讀取，
     // 所以只允許以下欄位：不可存全名、英文拼寫、name、displayName、fullName、email、photoURL 等。
     // surname 只可為一至兩個中文字或空字串（英文拼寫已不再接受）。
@@ -223,6 +251,7 @@ service cloud.firestore {
         && levelsOk(incoming().levels, existing().get('levels', {}))
         && expOk(incoming())
         && scoreOk(incoming(), existing().get('levels', {}))
+        && jiyuanOk(incoming(), existing().get('levels', {}))
         && staminaOk(incoming())
         && incoming().level >= existing().level
         && incoming().level <= existing().level + maxLevelUpsPerWrite();

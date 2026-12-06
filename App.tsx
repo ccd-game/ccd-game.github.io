@@ -24,6 +24,7 @@ import { GuofengButton, GuofengCard } from './components/ui/GuofengUI';
 import { StaminaAttemptGuard } from './src/lib/stamina';
 import type { VictoryClear } from './src/lib/battleRecorder';
 import {
+  loadMistakeNotebook,
   markMasteredInNotebook,
   recordMistakeInNotebook,
   upsertBattleMistake,
@@ -80,6 +81,7 @@ const QuestionBox = preloadableLazy(() => import('./components/QuestionBox'));
 const SlotsInterface = preloadableLazy(() => import('./components/SlotsInterface'));
 const BossSpeech = preloadableLazy(() => import('./components/BossSpeech'));
 const SurnamePicker = lazy(() => import('./components/SurnamePicker'));
+const RepracticeModal = lazy(() => import('./components/RepracticeModal'));
 
 /** Minimal Suspense fallback matching boot ink (dark, no flash). */
 const SoftFallback: React.FC = () => (
@@ -175,6 +177,8 @@ const App: React.FC = () => {
   const [isQuestionsFetching, setIsQuestionsFetching] = useState(false);
   /** 體力不足視窗：fullInMs 供文案「約 {time} 後回滿」 */
   const [staminaModalFullInMs, setStaminaModalFullInMs] = useState<number | null>(null);
+  /** 溫故重煉場彈窗狀態（levelId 為 null 代表通习入口全庫抽題；不扣體力） */
+  const [repracticeTarget, setRepracticeTarget] = useState<{ open: false } | { open: true; levelId: number | null }>({ open: false });
   /** 本場戰敗已實際返還體力（供戰敗畫面一行提示） */
   const [staminaRefunded, setStaminaRefunded] = useState(false);
   const staminaGuardRef = useRef(new StaminaAttemptGuard());
@@ -287,6 +291,9 @@ const App: React.FC = () => {
   // 通關計時及紀錄（只在 VICTORY 記錄；見 src/lib/battleRecorder.ts）
   /** 結算畫面顯示的實際入帳經驗（未達防作弊下限／調試 WIN 為 0） */
   const [victoryExpGained, setVictoryExpGained] = useState(0);
+  /** 結算畫面顯示的實際入帳機緣與是否首通 */
+  const [victoryJiyuanGained, setVictoryJiyuanGained] = useState(0);
+  const [victoryIsFirstClear, setVictoryIsFirstClear] = useState(false);
   /** 結算畫面顯示的本場戰績與錯題手札 */
   const [battleSummary, setBattleSummary] = useState<BattleSummary | null>(null);
   const streakRef = useRef(0);
@@ -315,7 +322,11 @@ const App: React.FC = () => {
   const handleVictoryClear = useCallback((clear: VictoryClear) => {
     recordLevelClear(clear)
       .then((outcome) => {
-        if (outcome?.recorded) setVictoryExpGained(outcome.expGained);
+        if (outcome?.recorded) {
+          setVictoryExpGained(outcome.expGained);
+          setVictoryJiyuanGained(outcome.jiyuanGained);
+          setVictoryIsFirstClear(outcome.previous === null);
+        }
       })
       .catch((e) => console.error('通關紀錄寫入失敗', e));
   }, []);
@@ -564,6 +575,8 @@ const App: React.FC = () => {
 
     const instanceId = ++gameInstanceIdRef.current;
     setVictoryExpGained(0);
+    setVictoryJiyuanGained(0);
+    setVictoryIsFirstClear(false);
     battleRecorder.begin(currentLevel.id, !testMode);
     audioManagerRef.current?.resetBattleMusic();
     try {
@@ -637,6 +650,8 @@ const App: React.FC = () => {
     // 結算當刻入帳：先 takeVictoryClear，再 recordLevelClear（與 useBattleRecorder 備援互斥，只寫一次）
     const clear = battleRecorder.takeVictoryClear();
     let gained = 0;
+    let jiyuanGained = 0;
+    let isFirstClear = false;
     let clearScore: number | null = null;
     let isNewBest = false;
     if (clear) {
@@ -644,6 +659,8 @@ const App: React.FC = () => {
         const outcome = await recordLevelClear(clear);
         if (outcome?.recorded) {
           gained = outcome.expGained;
+          jiyuanGained = outcome.jiyuanGained;
+          isFirstClear = outcome.previous === null;
           clearScore = outcome.clearScore;
           isNewBest = outcome.improved;
         }
@@ -663,6 +680,8 @@ const App: React.FC = () => {
       preBattleReviewed: preBattleReviewedRef.current,
     });
     setVictoryExpGained(gained);
+    setVictoryJiyuanGained(jiyuanGained);
+    setVictoryIsFirstClear(isFirstClear);
     setGameState(p => ({ ...p, status: GameStatus.VICTORY, isTurnActive: false }));
   }, [currentLevel, triggerBossSpeechAction, settleStamina, battleRecorder]);
 
@@ -1310,7 +1329,7 @@ const App: React.FC = () => {
           }} onSpeedToggle={() => {
               // 倍數：1X → 3X → 5X → 1X（AUTO 開啟時才可見）
               setSpeedMultiplier(m => m === 1 ? 3 : m === 3 ? 5 : 1);
-          }} onDebugVictory={() => { setVictoryExpGained(0); setGameState(p => ({ ...p, status: GameStatus.VICTORY })); }} onDebugGameOver={() => triggerEnemyAttack(true, MAX_HP)} isDimmed={introStage === 'none' || introStage === 'starting'} theme={theme} multiBoss={level1State} onSelectBossTarget={(idx) => {
+          }} onDebugVictory={() => { setVictoryExpGained(0); setVictoryJiyuanGained(0); setVictoryIsFirstClear(false); setGameState(p => ({ ...p, status: GameStatus.VICTORY })); }} onDebugGameOver={() => triggerEnemyAttack(true, MAX_HP)} isDimmed={introStage === 'none' || introStage === 'starting'} theme={theme} multiBoss={level1State} onSelectBossTarget={(idx) => {
             if (!level1StateRef.current) return;
             const updated = { ...level1StateRef.current, targetIdx: idx };
             level1StateRef.current = updated;
@@ -1341,6 +1360,7 @@ const App: React.FC = () => {
           onBgmToggle={handleBgmToggle}
           bgmVolume={bgmVolume}
           onVolumeChange={handleVolumeChange}
+          onOpenRepractice={() => setRepracticeTarget({ open: true, levelId: null })}
         />
         </Suspense>
       </div>
@@ -1355,19 +1375,41 @@ const App: React.FC = () => {
 
       {isLoggedIn && gameState.status === GameStatus.VICTORY && (
         <Suspense fallback={<SoftFallback />}>
-          <VictoryScreen onRestart={resetToStart} expGained={victoryExpGained} levelId={currentLevel?.id} summary={battleSummary} />
+          <VictoryScreen onRestart={resetToStart} expGained={victoryExpGained} jiyuanGained={victoryJiyuanGained} isFirstClear={victoryIsFirstClear} levelId={currentLevel?.id} summary={battleSummary} />
         </Suspense>
       )}
 
       {staminaModalFullInMs != null && (
-        <StaminaModal fullInMs={staminaModalFullInMs} onBack={() => setStaminaModalFullInMs(null)} />
+        <StaminaModal
+          fullInMs={staminaModalFullInMs}
+          onBack={() => setStaminaModalFullInMs(null)}
+          mistakeCount={loadMistakeNotebook().length}
+          onOpenRepractice={() => {
+            setStaminaModalFullInMs(null);
+            setRepracticeTarget({ open: true, levelId: null });
+          }}
+        />
       )}
 
       {isLoggedIn && (gameState.status === GameStatus.LOADING || (enterPhase !== 'idle' && enterPhase !== 'done')) && (
         // 深入不毛後小視窗留到主頁 UI 開始滑出才淡出：場景由主頁換成（同位置的）戰鬥畫面就在視窗的模糊遮罩底下完成
         <EnterModeModal level={currentLevel} isLoading={isQuestionsFetching} onConfirm={handleDeepIn} onCancel={handleEnterCancel}
           closing={enterPhase === 'exit'} busy={enterPhase !== 'idle'}
-          onPreBattleReveal={() => { preBattleReviewedRef.current = true; }} />
+          onPreBattleReveal={() => { preBattleReviewedRef.current = true; }}
+          onOpenLevelRepractice={(lid) => {
+            handleEnterCancel();
+            setRepracticeTarget({ open: true, levelId: lid });
+          }} />
+      )}
+
+      {repracticeTarget.open && (
+        <Suspense fallback={<SoftFallback />}>
+          <RepracticeModal
+            levelId={repracticeTarget.levelId}
+            theme={theme}
+            onClose={() => setRepracticeTarget({ open: false })}
+          />
+        </Suspense>
       )}
 
       {isLoggedIn && gameState.isPaused && (
