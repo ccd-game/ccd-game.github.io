@@ -411,11 +411,11 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
       ══════════════════════════════════════════════════════════════════ */}
       <GuofengCard
         variant="elevated"
-        className="mb-2 shrink-0"
+        className="mb-2.5 flex-1 min-h-[240px]"
         data-testid="party-hero-preview-stage"
       >
         <div
-          className="relative min-h-[214px] flex flex-col justify-between overflow-hidden"
+          className="relative h-full min-h-[240px] flex flex-col justify-between overflow-hidden"
           style={{
             backgroundColor: '#0e1916',
             backgroundImage: `url('${import.meta.env.BASE_URL}resources/ui/kit/party-command-tent.webp')`,
@@ -558,10 +558,10 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
       </GuofengCard>
 
       {/* ══════════════════════════════════════════════════════════════════
-          下半區：五格 P&D 隊伍編成（1 隊長 ＋ 4 隊員，支援拖放互換與點擊換人）
+          下半區：五格 P&D 隊伍編成（去冗外框，直接以五張獨立將格承載）
       ══════════════════════════════════════════════════════════════════ */}
-      <GuofengCard variant="panel" className="p-2.5 mb-3 shrink-0">
-        <div className="flex items-center justify-between mb-1.5 px-1">
+      <div className="mb-2.5 shrink-0">
+        <div className="flex items-center justify-between mb-1.5 px-0.5">
           <div className="flex items-center gap-2 text-[10px] font-black tracking-[0.16em]">
             <span style={{ color: 'var(--gf-gold-bright)' }}>隊長（1）＋ 隊員（4）</span>
             <span className="opacity-65 font-normal" style={{ color: 'var(--text-sub)' }}>
@@ -651,7 +651,7 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
             );
           })}
         </div>
-      </GuofengCard>
+      </div>
 
       {/* ── 下半區實繪國風頁籤按鈕：隊伍總數值 / 名士武庫 / 四槽裝備庫 ── */}
       <div className="flex items-center gap-1.5 mb-2 w-full min-w-0 shrink-0">
@@ -678,35 +678,31 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
         })}
       </div>
 
-      {/* ── 下半區主內容 ── */}
+      {/* ── 下半區主內容（單層底卡＋細線分隔，去內嵌冗框） ── */}
       {lowerMode === 'summary' && (
-        <GuofengCard variant="panel" className="p-3 space-y-2.5 shrink-0" data-testid="party-summary-panel">
-          <div className="grid grid-cols-2 gap-2">
-            <GuofengCard variant="inset" className="p-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[10.5px] font-bold" style={{ color: 'var(--text-sub)' }}>全隊總氣血</span>
-                <span className="text-[15px] font-black font-mono text-emerald-500">
-                  {summary.totalHp.toLocaleString()}
-                </span>
-              </div>
-            </GuofengCard>
-            <GuofengCard variant="inset" className="p-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[10.5px] font-bold" style={{ color: 'var(--text-sub)' }}>全隊總文攻</span>
-                <span className="text-[15px] font-black font-mono" style={{ color: 'var(--gf-gold-bright)' }}>
-                  {summary.totalAtk.toLocaleString()}
-                </span>
-              </div>
-            </GuofengCard>
+        <GuofengCard variant="panel" className="px-3.5 py-2.5 shrink-0" data-testid="party-summary-panel">
+          <div className="grid grid-cols-2 pb-2 mb-2 border-b border-[#b08c3a]/25">
+            <div className="flex items-baseline justify-between pr-3 border-r border-[#b08c3a]/25">
+              <span className="text-[10.5px] font-bold" style={{ color: 'var(--text-sub)' }}>全隊總氣血</span>
+              <span className="text-[16px] font-black font-mono text-emerald-600 dark:text-emerald-400">
+                {summary.totalHp.toLocaleString()}
+              </span>
+            </div>
+            <div className="flex items-baseline justify-between pl-3">
+              <span className="text-[10.5px] font-bold" style={{ color: 'var(--text-sub)' }}>全隊總文攻</span>
+              <span className="text-[16px] font-black font-mono" style={{ color: 'var(--gf-gold-bright)' }}>
+                {summary.totalAtk.toLocaleString()}
+              </span>
+            </div>
           </div>
 
-          <GuofengCard variant="inset" className="p-2.5 space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="text-[10.5px] font-black tracking-wider" style={{ color: 'var(--gf-gold-bright)' }}>
+          <div className="space-y-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-black tracking-wider" style={{ color: 'var(--gf-gold-bright)' }}>
                 主將技：{summary.leaderSkill?.name ?? '未設隊長'}
               </span>
               {isGuest && (
-                <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-950/50 border border-emerald-400/40 text-emerald-300 font-bold">
+                <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-950/65 border border-emerald-400/35 text-emerald-300 font-bold shrink-0">
                   遊客全 17 角色開通
                 </span>
               )}
@@ -715,11 +711,11 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
               {summary.leaderSkill?.desc ?? '請於上方五格配置隊長以啟動主將技。'}
             </p>
             {summary.synergyNote && (
-              <p className="text-[10px] opacity-80 pt-0.5" style={{ color: 'var(--text-sub)' }}>
+              <p className="text-[10px] opacity-75 pt-0.5" style={{ color: 'var(--text-sub)' }}>
                 ✦ {summary.synergyNote}
               </p>
             )}
-          </GuofengCard>
+          </div>
         </GuofengCard>
       )}
 
