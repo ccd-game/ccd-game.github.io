@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { LevelConfig } from '../../types';
+import { isGuestAuth, watchAuthState } from '../../src/lib/firebase';
 import { portraitKey } from '../../data/portraits';
 import { anchorStyle } from '../home/heroUtils';
 
@@ -39,7 +40,11 @@ interface DungeonTabProps {
  * - 以柳宗元為基準錨點對齊全角色頭像比例；第一篇解鎖並並排呈現藺相如＋廉頗雙人立繪。
  */
 const DungeonTab: React.FC<DungeonTabProps> = ({ levels, onSelect, theme, onDrawerOpenChange }) => {
-  const featured = levels.filter((l) => !l.locked);
+  const [isGuest, setIsGuest] = useState(() => isGuestAuth());
+  useEffect(() => watchAuthState((s) => {
+    setIsGuest(s.status === 'guest' || s.isGuest === true);
+  }), []);
+  const featured = isGuest ? levels : levels.filter((l) => !l.locked);
   const [activeId, setActiveId] = useState<number>(featured[0]?.id ?? levels[0]?.id);
   const isDark = theme === 'dark';
 
@@ -60,7 +65,7 @@ const DungeonTab: React.FC<DungeonTabProps> = ({ levels, onSelect, theme, onDraw
     >
       <div className="grid grid-cols-2 gap-2.5">
         {levels.map((level, index) => {
-          const open = !level.locked;
+          const open = isGuest || !level.locked;
           const isActive = level.id === activeId;
           const label = chapterPieceLabel(index);
           const title = cleanTitle(level.title);

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { LevelConfig } from '../../types';
+import { isGuestAuth, watchAuthState } from '../../src/lib/firebase';
 import DungeonTab from './DungeonTab';
 import { GuofengButton, GuofengSectionHeader } from '../ui/GuofengUI';
 import { CoopBossPreviewModal, GuildWarPreviewModal } from '../modals/GuildModeModals';
@@ -33,8 +34,13 @@ const JianghuHubTab: React.FC<JianghuHubTabProps> = ({
 }) => {
   const [inCampaign, setInCampaign] = useState(false);
   const [previewModal, setPreviewModal] = useState<'coop-boss' | 'guild-war' | null>(null);
+  const [isGuest, setIsGuest] = useState(() => isGuestAuth());
 
-  const openLevelsCount = levels.filter((l) => !l.locked).length;
+  useEffect(() => watchAuthState((s) => {
+    setIsGuest(s.status === 'guest' || s.isGuest === true);
+  }), []);
+
+  const openLevelsCount = isGuest ? levels.length : levels.filter((l) => !l.locked).length;
 
   useEffect(() => {
     // 江湖大廳不覆蓋主頁山水底圖；進入闖關時交回 DungeonTab 控制抽屜底紙狀態
@@ -90,8 +96,8 @@ const JianghuHubTab: React.FC<JianghuHubTabProps> = ({
     {
       id: 'coop-boss',
       title: '共鬥',
-      badge: '暫未開放',
-      available: false,
+      badge: isGuest ? '預覽開放' : '暫未開放',
+      available: isGuest,
       artWebp: `${MODES_BASE}/mode-coop-boss.webp`,
       artPng: `${MODES_BASE}/mode-coop-boss.png`,
       accentHex: '#f59e0b',
@@ -99,8 +105,8 @@ const JianghuHubTab: React.FC<JianghuHubTabProps> = ({
     {
       id: 'guild-war',
       title: '公會戰',
-      badge: '暫未開放',
-      available: false,
+      badge: isGuest ? '預覽開放' : '暫未開放',
+      available: isGuest,
       artWebp: `${MODES_BASE}/mode-guild-war.webp`,
       artPng: `${MODES_BASE}/mode-guild-war.png`,
       accentHex: '#93c5fd',

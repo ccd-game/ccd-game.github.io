@@ -42,6 +42,9 @@ export const BATTLE_ANCHORS: Record<string, BattleSpriteAnchor> = {
   zhu_ge_liang: { w: 768, h: 1344, faceX: 392, eyeY: 144, faceH: 97, headTopY: 35, fitX0: 54, fitX1: 739, bottomY: 1343 },
   // li_bai.png 1645×1503：頭頂＝髮頂；身形含舉杯的手與兩側衣袖（左側衣袖末端可裁切約 8% 畫面寬，酒杯不會被裁）
   li_bai: { w: 1645, h: 1503, faceX: 1040, eyeY: 205, faceH: 125, headTopY: 103, fitX0: 281, fitX1: 1644, cropL: 0.08, bottomY: 1502 },
+  // 藺相如／廉頗 solo（1280×720，對標第二篇柳宗元臉高與置中位置）
+  lin_xiang_ru_character: { w: 1280, h: 720, faceX: 495, eyeY: 183, faceH: 50, headTopY: 120, fitX0: 270, fitX1: 720, bottomY: 715 },
+  lian_po_character: { w: 1280, h: 720, faceX: 800, eyeY: 181, faceH: 50, headTopY: 120, fitX0: 560, fitX1: 1020, bottomY: 715 },
 };
 
 /** 全體共用的版面參數（以戰鬥區＝畫面上方 62% 為基準） */
@@ -209,10 +212,13 @@ export const BATTLE_SCENES: Record<string, BattleScene> = {
   // 孔子 v3：坐於戰車、雙馬在前；三層與背景同尺寸逐像素對齊（輪／蹄本來就踏在背景路面上）。
   // heroSync：縮放／位置與首頁預覽同 viewport 相同；front＝雙馬（武器層）疊在人物之上
   kong_zi_character: { bgW: 1280, bgH: 720, fig: [0, 0, 1280, 720], foot: 640.9, ax: 533, breathY: 0, heroSync: 'kong_zi', front: `${import.meta.env.BASE_URL}resources/avatar/kong_zi/kong_zi_weapon.webp` },
-  // 立於殿前木棧（欄杆右側地板）
-  zhu_ge_liang: { bgW: 1408, bgH: 768, fig: [860, 140, 320, 560], foot: 712, ax: 1020 },
-  // 立於月下岩台
-  li_bai: { bgW: 2760, bgH: 1504, fig: [804, 270, 985, 900], foot: 1200, ax: 1380 },
+  // 立於殿前木棧（欄杆右側地板）— 對標第二篇柳宗元置中與頭頂高度
+  zhu_ge_liang: { bgW: 1408, bgH: 768, fig: [860, 140, 320, 560], foot: 712, ax: 1020, bgOffsetX: 20, charShiftY: -22 },
+  // 立於月下岩台 — 對標第二篇柳宗元置中與頭頂高度
+  li_bai: { bgW: 2760, bgH: 1504, fig: [804, 270, 985, 900], foot: 1200, ax: 1380, bgOffsetX: 20, charShiftY: -78 },
+  // 第一篇 藺相如／廉頗 — 對標第二篇柳宗元臉高與置中位置（不裁頭頂）
+  lin_xiang_ru_character: { bgW: 1280, bgH: 720, fig: [0, 0, 1280, 720], foot: 715, ax: 495, charScale: 0.78, bgOffsetX: 20, charShiftY: 24, breathY: 0 },
+  lian_po_character: { bgW: 1280, bgH: 720, fig: [0, 0, 1280, 720], foot: 715, ax: 800, charScale: 0.78, bgOffsetX: 20, charShiftY: 24, breathY: 0 },
 };
 
 export interface BattleSceneBox {

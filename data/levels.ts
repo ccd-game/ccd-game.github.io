@@ -33,6 +33,7 @@ export const LEVELS_DATA: LevelConfig[] = [
   {
     id: 3, title: "《岳陽樓記》", subTitle: "范仲淹", sheetIds: [3], bossName: "范仲淹",
     bossImg: `${import.meta.env.BASE_URL}resources/avatar/liu_zong_yuan/liu_zong_yuan.webp`, // 暫代
+    battleImg: `${import.meta.env.BASE_URL}resources/avatar/liu_zong_yuan/liu_zong_yuan_battle.webp`, // 暫代（對標第二篇）
     bgImg: `${import.meta.env.BASE_URL}resources/background/bg_level_2.png`, // 暫代
     quote: '先天下之憂而憂，後天下之樂而樂',
     locked: true
@@ -40,6 +41,7 @@ export const LEVELS_DATA: LevelConfig[] = [
   {
     id: 4, title: "《師說》", subTitle: "韓愈", sheetIds: [4], bossName: "韓愈",
     bossImg: `${import.meta.env.BASE_URL}resources/avatar/liu_zong_yuan/liu_zong_yuan.webp`, // 暫代
+    battleImg: `${import.meta.env.BASE_URL}resources/avatar/liu_zong_yuan/liu_zong_yuan_battle.webp`, // 暫代（對標第二篇）
     bgImg: `${import.meta.env.BASE_URL}resources/background/bg_level_2.png`, // 暫代
     quote: '師者，所以傳道、受業、解惑也。',
     locked: true
@@ -82,6 +84,7 @@ export const LEVELS_DATA: LevelConfig[] = [
   {
     id: 10, title: "《六國論》", subTitle: "蘇洵", sheetIds: [10], bossName: "蘇洵",
     bossImg: `${import.meta.env.BASE_URL}resources/avatar/liu_zong_yuan/liu_zong_yuan.webp`, // 暫代
+    battleImg: `${import.meta.env.BASE_URL}resources/avatar/liu_zong_yuan/liu_zong_yuan_battle.webp`, // 暫代（對標第二篇）
     bgImg: `${import.meta.env.BASE_URL}resources/background/bg_level_9.webp`, // 暫代
     quote: '六國破滅，非兵不利，戰不善，弊在賂秦。',
     locked: true
