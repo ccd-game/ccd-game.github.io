@@ -75,7 +75,7 @@ const HUD: React.FC<HUDProps> = React.memo(({
     <>
       {dualBosses ? (
         <div
-          className={`absolute top-0 left-0 w-full z-[100] grid grid-cols-2 gap-[2px] transition-all duration-500 ${showEnemyHpBar ? 'opacity-100' : 'opacity-0'} bg-black/50`}
+          className={`absolute top-0 left-0 w-full z-[100] flex flex-col gap-[2px] transition-all duration-500 ${showEnemyHpBar ? 'opacity-100' : 'opacity-0'} bg-black/50`}
           data-testid="dual-boss-hp-bars"
         >
           {dualBosses.map((boss, idx) => {
@@ -89,7 +89,7 @@ const HUD: React.FC<HUDProps> = React.memo(({
                 disabled={!alive}
                 onClick={() => alive && onSelectBossTarget?.(idx)}
                 data-testid={`dual-boss-hp-${idx}`}
-                className={`relative h-[16px] overflow-hidden text-left transition-opacity ${
+                className={`relative w-full h-[14px] overflow-hidden text-left transition-opacity ${
                   !alive ? 'opacity-45' : isTarget ? 'ring-1 ring-[#fde047]' : 'opacity-85 hover:opacity-100'
                 }`}
                 style={{ backgroundColor: 'rgba(10, 14, 12, 0.78)' }}
@@ -102,14 +102,14 @@ const HUD: React.FC<HUDProps> = React.memo(({
                   }`}
                   style={{ transform: `scaleX(${pct})` }}
                 />
-                <div className="relative z-[3] h-full px-1.5 flex items-center justify-between text-[9px] font-black text-white drop-shadow-[0_1px_2px_#000]">
+                <div className="relative z-[3] h-full px-2 flex items-center justify-between text-[9px] font-black text-white drop-shadow-[0_1px_2px_#000]">
                   <span className="truncate">
                     {boss.name}
                     {boss.enraged && (
                       <span className="ml-1 px-1 rounded bg-amber-400 text-[#1a0505] text-[8px]">狂暴</span>
                     )}
                   </span>
-                  <span className="font-mono tabular-nums">{Math.max(0, Math.floor(boss.hp))}</span>
+                  <span className="font-mono tabular-nums">{`${Math.max(0, Math.floor(boss.hp))} / ${boss.maxHp}`}</span>
                 </div>
               </button>
             );
@@ -129,7 +129,7 @@ const HUD: React.FC<HUDProps> = React.memo(({
 
       {multiBoss && showEnemyHpBar && (
         <div
-          className="absolute top-[18px] left-1/2 -translate-x-1/2 z-[105] px-2.5 py-0.5 rounded-full bg-black/60 border border-[#d4af37]/45 text-[9.5px] font-black tracking-widest text-[#f7e6ba] pointer-events-none whitespace-nowrap"
+          className={`absolute ${dualBosses ? 'top-[34px]' : 'top-[18px]'} left-1/2 -translate-x-1/2 z-[105] px-2.5 py-0.5 rounded-full bg-black/60 border border-[#d4af37]/45 text-[9.5px] font-black tracking-widest text-[#f7e6ba] pointer-events-none whitespace-nowrap`}
           data-testid="level1-phase-badge"
         >
           {multiBoss.storyTitle}

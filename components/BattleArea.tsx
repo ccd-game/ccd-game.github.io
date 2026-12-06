@@ -271,12 +271,15 @@ const BattleArea: React.FC<BattleAreaProps> = memo(({
   const frontImg = scene?.front;
   const maskSrc = frontImg ? `url("${bossImg}"), url("${frontImg}")` : `url("${bossImg}")`;
   const grounded = !!(scene && sceneBox && bgImg);
-  const spriteBoxStyle: React.CSSProperties = layout
-    ? { position: 'absolute', left: layout.left, top: layout.top, width: layout.width, height: layout.height }
-    : levelId === 1
-      ? { position: 'absolute', left: 0, right: 0, bottom: -4, height: '104%', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }
-      : { position: 'absolute', left: 0, right: 0, bottom: 3, height: '88%' };
-  const spriteOrigin = layout ? `${layout.centerX}px ${layout.bottomY}px` : 'bottom center';
+  const isDualBossStage = !!(multiBoss && multiBoss.bosses.length === 2);
+  const spriteBoxStyle: React.CSSProperties = isDualBossStage
+    ? { position: 'absolute', left: 0, right: 0, bottom: 0, height: '100%' }
+    : layout
+      ? { position: 'absolute', left: layout.left, top: layout.top, width: layout.width, height: layout.height }
+      : levelId === 1
+        ? { position: 'absolute', left: 0, right: 0, bottom: -4, height: '104%', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }
+        : { position: 'absolute', left: 0, right: 0, bottom: 3, height: '88%' };
+  const spriteOrigin = isDualBossStage ? 'bottom center' : layout ? `${layout.centerX}px ${layout.bottomY}px` : 'bottom center';
 
   return (
     <div ref={rootRef} className="w-full h-full relative" style={cssVars({
@@ -440,12 +443,22 @@ const BattleArea: React.FC<BattleAreaProps> = memo(({
                 <div className="relative w-full h-full flex items-end justify-center pointer-events-none">
                   {multiBoss.bosses.map((b, idx) => {
                     const alive = b.hp > 0;
-                    const offsetClass = idx === 0 ? '-translate-x-[15%]' : 'translate-x-[15%]';
+                    const offsetClass = idx === 0 ? '-translate-x-[10%]' : 'translate-x-[10%]';
+                    const dualImgStyle: React.CSSProperties = {
+                      position: 'absolute',
+                      inset: 0,
+                      width: '100%',
+                      height: '100%',
+                      maxWidth: 'none',
+                      display: 'block',
+                      objectFit: 'cover',
+                      objectPosition: idx === 0 ? '39% bottom' : '62% bottom',
+                    };
                     return (
                       <div
                         key={b.id}
-                        className={`absolute inset-0 transition-all duration-500 scale-[1.10] origin-bottom ${offsetClass} ${
-                          !alive ? 'opacity-25 grayscale scale-95' : ''
+                        className={`absolute inset-0 transition-all duration-500 scale-[0.86] origin-bottom ${offsetClass} ${
+                          !alive ? 'opacity-25 grayscale scale-75' : ''
                         }`}
                         style={{
                           zIndex: b.enraged ? 14 : idx === 0 ? 12 : 11,
@@ -456,8 +469,8 @@ const BattleArea: React.FC<BattleAreaProps> = memo(({
                               : 'drop-shadow(0 0 8px rgba(0,0,0,0.8))',
                         }}
                       >
-                        <img src={b.weaponImg} alt="" style={imgFill} draggable={false} />
-                        <img src={b.img} alt={b.name} style={imgFill} draggable={false} />
+                        <img src={b.weaponImg} alt="" style={dualImgStyle} draggable={false} />
+                        <img src={b.img} alt={b.name} style={dualImgStyle} draggable={false} />
                       </div>
                     );
                   })}

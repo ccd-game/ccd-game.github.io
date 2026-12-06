@@ -1031,7 +1031,8 @@ const App: React.FC = () => {
   }, [isAuthorized]);
 
   // Boss 立繪版面＋落地場景（cover 填滿戰鬥區；背景與立繪同一 transform）
-  const battleImg = currentLevel ? (currentLevel.battleImg ?? currentLevel.bossImg) : '';
+  const activeMultiBossImg = level1State && level1State.bosses.length === 1 ? level1State.bosses[0].img : null;
+  const battleImg = currentLevel ? (activeMultiBossImg ?? currentLevel.battleImg ?? currentLevel.bossImg) : '';
   const battleKey = battleAnchorKey(battleImg);
   const battleAnchor = BATTLE_ANCHORS[battleKey];
   const battleScene = BATTLE_SCENES[battleKey] ?? null;
