@@ -103,15 +103,17 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({
               查閱錯題正解（{mistakes.length} 題）
             </GuofengButton>
           )}
-          <GuofengButton
-            variant="back"
-            size="md"
-            onClick={onRestart}
-            className="w-full max-w-[230px]"
-          >
-            返回
-          </GuofengButton>
         </div>
+      </div>
+
+      <div className="absolute top-[calc(var(--content-top,98px)+8px)] left-[var(--content-inset-x,16px)] z-20">
+        <GuofengButton
+          variant="back"
+          size="md"
+          onClick={onRestart}
+        >
+          返回
+        </GuofengButton>
       </div>
 
       {notebookOpen && (

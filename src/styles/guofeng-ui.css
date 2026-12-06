@@ -184,12 +184,6 @@
   color: #f3e4bc;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
 }
-.gf-btn--back::before {
-  content: '‹';
-  font-size: 15px;
-  line-height: 1;
-  margin-right: 2px;
-}
 
 .gf-btn--danger {
   background: rgba(142, 42, 42, 0.90);

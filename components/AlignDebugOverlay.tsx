@@ -15,7 +15,7 @@ export const AlignDebugOverlay: React.FC = () => {
   return (
     <div
       data-testid="align-debug-overlay"
-      className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-[99999] overflow-hidden"
       aria-hidden="true"
     >
       {/* chrome.top 底邊 (y = 98px) */}
@@ -59,7 +59,7 @@ export const AlignDebugOverlay: React.FC = () => {
           height: 'var(--back-btn-h, 32px)',
         }}
       >
-        <span className="absolute left-1 -bottom-3.5 text-[8px] font-mono px-1 rounded bg-black/70 text-[#76ff03]">
+        <span className="absolute left-full ml-1 top-1/2 -translate-y-1/2 text-[8px] font-mono px-1 rounded bg-black/70 text-[#76ff03] whitespace-nowrap">
           back 32
         </span>
       </div>
@@ -75,7 +75,7 @@ export const AlignDebugOverlay: React.FC = () => {
           borderRadius: 'var(--banner-card-radius, 14px)',
         }}
       >
-        <span className="absolute left-1.5 top-1 text-[8px] font-mono px-1 rounded bg-black/70 text-[#ffab40]">
+        <span className="absolute right-1.5 top-1 text-[8px] font-mono px-1 rounded bg-black/70 text-[#ffab40]">
           banner 148–180
         </span>
       </div>
