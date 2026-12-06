@@ -22,6 +22,9 @@ interface ModeCardMeta {
   available: boolean;
   artWebp: string;
   artPng: string;
+  artNightWebp?: string;
+  artNightPng?: string;
+  objectPosition?: string;
   accentHex: string;
 }
 
@@ -91,6 +94,9 @@ const JianghuHubTab: React.FC<JianghuHubTabProps> = ({
       available: true,
       artWebp: `${MODES_BASE}/mode-campaign.webp`,
       artPng: `${MODES_BASE}/mode-campaign.png`,
+      artNightWebp: `${MODES_BASE}/mode-campaign-night.webp`,
+      artNightPng: `${MODES_BASE}/mode-campaign-night.png`,
+      objectPosition: '50% 48%',
       accentHex: '#f0d484',
     },
     {
@@ -133,7 +139,12 @@ const JianghuHubTab: React.FC<JianghuHubTabProps> = ({
       />
 
       <div className="flex-1 flex flex-col gap-3.5 justify-start">
-        {modeCards.map((mode) => (
+        {modeCards.map((mode) => {
+          const hasNightArt = Boolean(mode.artNightWebp && mode.artNightPng);
+          const useNightArt = theme === 'dark' && hasNightArt;
+          const activeWebp = useNightArt ? mode.artNightWebp! : mode.artWebp;
+          const activePng = useNightArt ? mode.artNightPng! : mode.artPng;
+          return (
           <button
             key={mode.id}
             type="button"
@@ -141,17 +152,21 @@ const JianghuHubTab: React.FC<JianghuHubTabProps> = ({
             onClick={() => handleCardClick(mode)}
             className="gf-card gf-card--banner group relative w-full min-h-[148px] flex-1 max-h-[180px] text-left transition-transform active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37]"
           >
-            {/* 模式專屬宋韻清透底圖（未解鎖卡片套用變暗遮罩以明確區分） */}
-            <picture className="absolute inset-0 block w-full h-full pointer-events-none">
-              <source srcSet={mode.artWebp} type="image/webp" />
+            {/* 模式專屬宋韻清透底圖（已有專屬夜圖者於夜間直接換圖不重壓濾鏡；未解鎖卡片套用變暗遮罩） */}
+            <picture
+              key={`${mode.id}-${useNightArt ? 'night' : 'day'}`}
+              className="absolute inset-0 block w-full h-full pointer-events-none"
+            >
+              <source srcSet={activeWebp} type="image/webp" />
               <img
-                src={mode.artPng}
+                src={activePng}
                 alt=""
                 draggable={false}
+                style={mode.objectPosition ? { objectPosition: mode.objectPosition } : undefined}
                 className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${
                   !mode.available
                     ? 'brightness-[0.52] saturate-[0.65]'
-                    : theme === 'dark'
+                    : theme === 'dark' && !hasNightArt
                       ? 'brightness-[0.68] contrast-[1.08] saturate-[0.90]'
                       : ''
                 }`}
@@ -208,7 +223,8 @@ const JianghuHubTab: React.FC<JianghuHubTabProps> = ({
               </div>
             </div>
           </button>
-        ))}
+          );
+        })}
       </div>
 
       {previewModal === 'coop-boss' && (
