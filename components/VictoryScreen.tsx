@@ -70,11 +70,11 @@ const VictoryScreen: React.FC<VictoryScreenProps> = ({
           </span>
 
           <p
-            className="text-white text-[16px] tracking-[4px] leading-[2.3] font-medium text-center"
+            className="text-[16px] tracking-[4px] leading-[2.3] font-medium text-center"
             style={{
-              textShadow: '0 0 20px rgba(255,255,255,0.4)',
+              color: 'var(--text-main)',
               fontFamily: 'var(--font-body)',
-              transform: 'translate(5px, 5px)',
+              transform: 'translate(2px, 0)',
             }}
           >
             {victoryLines.map((line, i) => (

@@ -395,7 +395,16 @@ const BattleArea: React.FC<BattleAreaProps> = memo(({
         <div
           data-boss-name=""
           className="absolute z-[100] pointer-events-none"
-          style={layout ? {
+          style={multiBoss && multiBoss.bosses.length === 2 ? {
+            left: 0,
+            top: layout ? layout.headY : 100,
+            width: '100%',
+            height: BOSS_NAME_SLOT.h,
+            display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
+            transform: 'translate3d(0, -100%, 0)',
+            willChange: 'transform',
+            zIndex: 100,
+          } : layout ? {
             left: layout.headX,
             top: layout.headY,
             width: BOSS_NAME_SLOT.w,
@@ -411,14 +420,32 @@ const BattleArea: React.FC<BattleAreaProps> = memo(({
             willChange: 'transform'
           }}
         >
-          {/* 緊湊格式：名字 12px 在上、◆ 在下；整組水平置中 */}
-          <div className={`flex flex-col items-center justify-center gap-[2px] transition-opacity duration-500 ${isNameVisible ? 'boss-name-anim opacity-100' : 'opacity-0'}`} style={{ transitionDuration: `${500 * animScale}ms`, lineHeight: 1 }}>
-            <span className="text-white font-black tracking-[2px] mr-[-2px]" style={{ fontSize: 12, lineHeight: 1, WebkitTextStroke: '0.6px rgba(0,0,0,0.85)', paintOrder: 'stroke fill', textShadow: '0 0 2px #000, 0 0 4px rgba(0,0,0,1), 0 1px 3px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6)' }}>{bossName}</span>
-            {/* 窄菱形 ◆：高 8、寬 4.8（0.6 比例）；外框＝可見形狀，名字底→◆頂 恰 2px */}
-            <span data-boss-dia style={{ display: 'block', filter: 'drop-shadow(0 0 3px rgba(255,255,255,0.8)) drop-shadow(0 0 1.5px rgba(0,0,0,1))' }}>
-              <span style={{ display: 'block', width: 4.8, height: 8, background: '#fff', clipPath: 'polygon(50% 0, 100% 50%, 50% 100%, 0 50%)' }} />
-            </span>
-          </div>
+          {/* 緊湊格式：名字 12px 在上、◆ 在下；第三階段雙 Boss 各自定位於對應 Boss 頭頂 */}
+          {multiBoss && multiBoss.bosses.length === 2 ? (
+            <div className="relative w-[390px] h-[24px] pointer-events-none">
+              {multiBoss.bosses.map((b, idx) => (
+                <div
+                  key={b.id}
+                  data-testid={`dual-boss-name-${b.id}`}
+                  className={`absolute top-0 -translate-x-1/2 flex flex-col items-center justify-center gap-[2px] transition-opacity duration-500 ${isNameVisible && b.hp > 0 ? 'boss-name-anim opacity-100' : 'opacity-0'}`}
+                  style={{ left: idx === 0 ? '27%' : '73%', transitionDuration: `${500 * animScale}ms`, lineHeight: 1 }}
+                >
+                  <span className="text-white font-black tracking-[2px] mr-[-2px] whitespace-nowrap" style={{ fontSize: 12, lineHeight: 1, WebkitTextStroke: '0.6px rgba(0,0,0,0.85)', paintOrder: 'stroke fill', textShadow: '0 0 2px #000, 0 0 4px rgba(0,0,0,1), 0 1px 3px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6)' }}>{b.name}</span>
+                  <span data-boss-dia style={{ display: 'block', filter: 'drop-shadow(0 0 3px rgba(255,255,255,0.8)) drop-shadow(0 0 1.5px rgba(0,0,0,1))' }}>
+                    <span style={{ display: 'block', width: 4.8, height: 8, background: '#fff', clipPath: 'polygon(50% 0, 100% 50%, 50% 100%, 0 50%)' }} />
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className={`flex flex-col items-center justify-center gap-[2px] transition-opacity duration-500 ${isNameVisible ? 'boss-name-anim opacity-100' : 'opacity-0'}`} style={{ transitionDuration: `${500 * animScale}ms`, lineHeight: 1 }}>
+              <span className="text-white font-black tracking-[2px] mr-[-2px]" style={{ fontSize: 12, lineHeight: 1, WebkitTextStroke: '0.6px rgba(0,0,0,0.85)', paintOrder: 'stroke fill', textShadow: '0 0 2px #000, 0 0 4px rgba(0,0,0,1), 0 1px 3px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6)' }}>{bossName}</span>
+              {/* 窄菱形 ◆：高 8、寬 4.8（0.6 比例）；外框＝可見形狀，名字底→◆頂 恰 2px */}
+              <span data-boss-dia style={{ display: 'block', filter: 'drop-shadow(0 0 3px rgba(255,255,255,0.8)) drop-shadow(0 0 1.5px rgba(0,0,0,1))' }}>
+                <span style={{ display: 'block', width: 4.8, height: 8, background: '#fff', clipPath: 'polygon(50% 0, 100% 50%, 50% 100%, 0 50%)' }} />
+              </span>
+            </div>
+          )}
         </div>
 
         <div

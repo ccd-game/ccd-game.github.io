@@ -22,7 +22,7 @@ const DamageMultiplierPopup: React.FC<Props> = ({ popup, timeScale = 1 }) => {
   const isBonus = (popup?.multiplier ?? 1) > 1.0001;
   const isPenalty = (popup?.multiplier ?? 1) < 0.9999;
   return (
-    <div className="absolute left-0 w-full flex justify-center pointer-events-none z-[120]" style={{ top: '92px' }}>
+    <div className="absolute left-0 w-full flex justify-center pointer-events-none z-[120]" style={{ top: '164px' }}>
       <AnimatePresence>
         {popup && (
           <motion.div

@@ -218,7 +218,7 @@ export const BATTLE_SCENES: Record<string, BattleScene> = {
   li_bai: { bgW: 2760, bgH: 1504, fig: [804, 270, 985, 900], foot: 1200, ax: 1380, bgOffsetX: 20, charShiftY: -78 },
   // 第一篇 藺相如／廉頗 — 對標第二篇柳宗元臉高與置中位置（不裁頭頂）
   lin_xiang_ru_character: { bgW: 1280, bgH: 720, fig: [0, 0, 1280, 720], foot: 715, ax: 495, charScale: 0.78, bgOffsetX: 34, charShiftY: 24, breathY: 0 },
-  lian_po_character: { bgW: 1280, bgH: 720, fig: [0, 0, 1280, 720], foot: 715, ax: 800, charScale: 0.78, bgOffsetX: 20, charShiftY: 24, breathY: 0 },
+  lian_po_character: { bgW: 1280, bgH: 720, fig: [0, 0, 1280, 720], foot: 715, ax: 800, charScale: 0.78, bgOffsetX: 0, charShiftY: 24, breathY: 0 },
 };
 
 export interface BattleSceneBox {

@@ -1420,16 +1420,18 @@ const App: React.FC = () => {
             className="w-[86%] max-w-[332px] px-6 py-7 flex flex-col items-center relative"
             data-testid="pause-modal-card"
           >
-            <div className="relative inline-block px-6 mb-7">
+            <div className="relative inline-block px-5 mb-7">
               <span className="absolute top-[-20px] left-[-6px] text-[2.8rem] text-[#d4af37] leading-none opacity-65 select-none pointer-events-none" style={{ fontFamily: 'serif' }}>「</span>
               <p
-                className="text-[15px] tracking-[3px] leading-[2.2] font-medium text-center whitespace-pre-wrap"
+                className="text-[14px] tracking-[1.5px] mr-[-1.5px] leading-[2.2] font-medium text-center"
                 style={{
                   color: 'var(--text-main)',
                   fontFamily: 'var(--font-body)',
                 }}
               >
-                {UI_STATIC_TEXT.PAUSE.quote}
+                {UI_STATIC_TEXT.PAUSE.quote.split('\n').map((line, i) => (
+                  <span key={i} className="block whitespace-nowrap">{line}</span>
+                ))}
               </p>
               <span className="absolute bottom-[-20px] right-[-6px] text-[2.8rem] text-[#d4af37] leading-none opacity-65 select-none pointer-events-none" style={{ fontFamily: 'serif' }}>」</span>
             </div>

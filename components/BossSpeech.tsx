@@ -23,8 +23,8 @@ const BossSpeech: React.FC<BossSpeechProps> = ({ message, bossName, duration = 2
         animationDuration: isFatal ? '0.6s' : `${duration}ms` 
       }}
     >
-      <div className="relative py-5 px-7 max-w-full">
-        <span className="absolute -top-2 -left-1 text-[2.6rem] leading-none opacity-60 select-none pointer-events-none"
+      <div className="relative inline-block py-4 px-8 max-w-[90%]">
+        <span className="absolute top-0 left-0 text-[2.4rem] leading-none opacity-60 select-none pointer-events-none"
               style={{ 
                 fontFamily: 'serif', 
                 zIndex: 1,
@@ -33,10 +33,10 @@ const BossSpeech: React.FC<BossSpeechProps> = ({ message, bossName, duration = 2
           「
         </span>
 
-        <p className="text-[1.08rem] leading-[1.9] tracking-[4px] font-medium whitespace-pre-wrap break-keep transition-colors duration-300"
+        <p className="text-[1.08rem] leading-[1.9] tracking-[3px] mr-[-3px] font-medium text-center whitespace-pre-wrap break-keep transition-colors duration-300"
            style={{ 
              color: 'var(--text-main)',
-             textShadow: theme === 'dark' ? '0 0 20px rgba(255,255,255,0.35)' : '0 0 10px rgba(0,0,0,0.1)',
+             textShadow: theme === 'dark' ? '0 0 20px rgba(255,255,255,0.35)' : 'none',
              fontFamily: 'var(--font-body)',
              position: 'relative',
              zIndex: 2
@@ -44,7 +44,7 @@ const BossSpeech: React.FC<BossSpeechProps> = ({ message, bossName, duration = 2
           {message}
         </p>
 
-        <span className="absolute -bottom-2 -right-1 text-[2.6rem] leading-none opacity-60 select-none pointer-events-none"
+        <span className="absolute bottom-0 right-0 text-[2.4rem] leading-none opacity-60 select-none pointer-events-none"
               style={{ 
                 fontFamily: 'serif', 
                 zIndex: 1,
