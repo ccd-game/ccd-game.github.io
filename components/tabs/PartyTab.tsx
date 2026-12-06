@@ -354,12 +354,12 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
 
   return (
     <div
-      className="flex-1 flex flex-col px-3.5 pt-2 pb-4 overflow-y-auto custom-scrollbar tab-slide-active relative"
+      className="flex-1 flex flex-col px-4 pt-2 pb-4 overflow-y-auto custom-scrollbar tab-slide-active relative"
       style={{ backgroundColor: 'transparent' }}
       data-testid="party-tab"
     >
       {/* ── 頂部列：實繪國風陣容按鈕（陣容一／二／三）＋ 豪杰圖鑒 ＋ 重置 ── */}
-      <div className="flex items-center justify-between gap-1 mb-2.5 shrink-0">
+      <div className="flex items-center justify-between gap-1 min-h-[var(--section-header-h,28px)] mb-2 shrink-0">
         <div className="flex items-center gap-1 min-w-0">
           {partyState.presets.map((preset, idx) => {
             const active = idx === partyState.activePreset;
@@ -373,7 +373,7 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
                   commitState((prev) => setActivePreset(prev, idx));
                   setFocusedSlot(0);
                 }}
-                className="!min-h-[30px] !px-3 !py-1 !text-[10px] !tracking-[0.12em]"
+                className="!min-h-[28px] !px-2.5 !py-0.5 !text-[10px] !tracking-[0.08em]"
               >
                 {preset.name}
               </GuofengButton>
@@ -411,11 +411,11 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
       ══════════════════════════════════════════════════════════════════ */}
       <GuofengCard
         variant="elevated"
-        className="mb-3 shrink-0"
+        className="mb-2 shrink-0"
         data-testid="party-hero-preview-stage"
       >
         <div
-          className="relative min-h-[296px] flex flex-col justify-between overflow-hidden"
+          className="relative min-h-[236px] flex flex-col justify-between overflow-hidden"
           style={{
             backgroundColor: '#0e1916',
             backgroundImage: `url('${import.meta.env.BASE_URL}resources/ui/kit/party-command-tent.webp')`,
@@ -654,7 +654,7 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
       </GuofengCard>
 
       {/* ── 下半區實繪國風頁籤按鈕：隊伍總數值 / 名士武庫 / 四槽裝備庫 ── */}
-      <div className="flex items-center gap-1.5 mb-2 shrink-0">
+      <div className="flex items-center gap-1.5 mb-2 w-full min-w-0 shrink-0">
         {(
           [
             { id: 'summary', label: '隊伍總數值' },
@@ -670,7 +670,7 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
               size="sm"
               data-testid={`party-lower-tab-${tab.id}`}
               onClick={() => setLowerMode(tab.id)}
-              className="flex-1 !min-h-[34px] !px-2 !py-1 !text-[10.5px] !tracking-wider"
+              className="flex-1 min-w-0 !min-h-[32px] !px-1.5 !py-1 !text-[10px] !tracking-[0.02em] whitespace-nowrap"
             >
               {tab.label}
             </GuofengButton>

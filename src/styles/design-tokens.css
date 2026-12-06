@@ -23,6 +23,10 @@
   --content-h: calc(100dvh - var(--chrome-top-h) - var(--chrome-bottom-h) - var(--chrome-sab));
   --content-inset-x: 16px;
   --content-inset-x-chapter: 14px;
+  --content-pad-top: 8px;
+  --content-pad-bottom: 16px;
+  --section-header-h: 28px;
+  --section-header-mb: 12px;
   --banner-card-h: clamp(148px, 24dvh, 180px);
   --banner-card-radius: 14px;
   --banner-card-gap: 14px;

@@ -5,7 +5,7 @@ import { portraitStyle } from '../../data/portraits';
 import { watchAuthState } from '../../src/lib/firebase';
 import { wrapSoukouFbParts } from '../../src/lib/wrapSoukouFb';
 import type { CharacterDetailProps } from '../CharacterDetailView';
-import { GuofengButton } from '../ui/GuofengUI';
+import { GuofengButton, GuofengSectionHeader } from '../ui/GuofengUI';
 
 /** 主力：裝甲明朝 Display；降級：源雲明體 SB（缺字／空殼經 span.fb） */
 const SoukouFb: React.FC<{ text: string }> = ({ text }) => (
@@ -131,7 +131,7 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBac
   }, [levels, isGuest]);
 
   return (
-    <div className="codex-outer flex-1 overflow-y-auto p-5 custom-scrollbar tab-slide-active relative" style={{ backgroundColor: 'transparent' }}>
+    <div className="codex-outer flex-1 overflow-y-auto px-4 pt-2 pb-4 custom-scrollbar tab-slide-active relative" style={{ backgroundColor: 'transparent' }}>
       {onBack && (
         <div className="mb-3.5 flex items-center justify-between">
           <GuofengButton variant="back" data-testid="codex-back-to-party" onClick={onBack}>
@@ -142,13 +142,15 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBac
           </span>
         </div>
       )}
-      <div className="flex items-center justify-between mb-6 px-1">
-        <div className="flex items-center gap-3">
-          <div className="w-1 h-4 bg-[var(--gold-accent)]"></div>
-          <span className="codex-outer-heading text-[13px] tracking-[6px] uppercase" style={{ color: 'var(--text-main)' }}><SoukouFb text="聖賢珍藏" /></span>
-        </div>
-        <span className="text-[10px] font-bold opacity-40" style={{ color: 'var(--text-sub)' }}>COLLECTION / {allCharacters.length}</span>
-      </div>
+      <GuofengSectionHeader
+        title="聖賢珍藏"
+        right={
+          <span className="text-[10px] font-bold opacity-45 shrink-0" style={{ color: 'var(--text-sub)' }}>
+            COLLECTION / {allCharacters.length}
+          </span>
+        }
+        className="mb-3"
+      />
       
       <div className="grid grid-cols-2 gap-x-5 gap-y-7">
         {allCharacters.map((char) => {

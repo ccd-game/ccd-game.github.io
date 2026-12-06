@@ -548,8 +548,8 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
         onMouseDown={handleMouseDown}
         onMouseUp={handleMouseUp}
         style={{
-          paddingTop: isSummoning ? 0 : 'var(--hud-vnext-zone-h)', /* zone-lock-r1：內容區 top＝HUD 鎖區高 */
-          paddingBottom: isSummoning ? 0 : 'calc(76px + var(--sab, 0px))',
+          paddingTop: isSummoning ? 0 : 'var(--chrome-top-h, 118px)', /* 統一內容區頂界＝118px */
+          paddingBottom: isSummoning ? 0 : 'calc(var(--chrome-bottom-h, 76px) + var(--sab, 0px))',
           touchAction: 'pan-y', // 允許系統接管垂直滾動
           overflow: 'hidden'
         }}

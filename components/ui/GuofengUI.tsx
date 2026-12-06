@@ -62,7 +62,7 @@ export const GuofengSectionHeader: React.FC<{
   right?: React.ReactNode;
   className?: string;
 }> = ({ title, tag, right, className = '' }) => (
-  <div className={`flex items-center justify-between gap-2 px-1 ${className}`}>
+  <div className={`flex items-center justify-between gap-2 min-h-[var(--section-header-h,28px)] shrink-0 ${className}`}>
     <div className="flex items-center gap-2.5 min-w-0">
       <span
         className="w-1.5 h-4 rounded-full shrink-0"
