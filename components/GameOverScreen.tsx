@@ -45,7 +45,18 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({
         fontFamily: 'var(--font-body)',
       }}
     >
-      <div className="w-full max-w-[342px] flex flex-col items-center">
+      <img
+        src={`${import.meta.env.BASE_URL}resources/ui/defeat-v1.webp`}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
+        style={{ background: 'radial-gradient(circle at center, rgba(16, 4, 4, 0.45) 0%, rgba(12, 2, 2, 0.72) 100%)' }}
+      />
+      <div className="relative z-10 w-full max-w-[342px] flex flex-col items-center">
         {/* 標題 */}
         <h2 className="text-[#ff4444] text-4xl font-bold mb-12 tracking-[8px] drop-shadow-[0_0_20px_rgba(255,0,0,0.5)] whitespace-nowrap">
           勝敗乃兵家常事
