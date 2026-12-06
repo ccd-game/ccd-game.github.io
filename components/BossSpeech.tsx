@@ -23,15 +23,15 @@ const BossSpeech: React.FC<BossSpeechProps> = ({ message, bossName, duration = 2
         animationDuration: isFatal ? '0.6s' : `${duration}ms` 
       }}
     >
-      <div className="relative inline-block py-4 px-8 max-w-[90%]">
-        <span className="absolute top-0 left-0 text-[2.4rem] leading-none opacity-60 select-none pointer-events-none"
-              style={{ 
-                fontFamily: 'serif', 
-                zIndex: 1,
-                color: quoteColor
-              }}>
-          「
-        </span>
+      <div className="relative inline-block py-4 px-7 max-w-[88%]">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="absolute top-0 left-0 w-[22px] h-[22px] opacity-65 select-none pointer-events-none"
+          style={{ zIndex: 1 }}
+        >
+          <path d="M20 4H4V20" stroke={quoteColor} strokeWidth="2.5" strokeLinecap="square" fill="none" />
+        </svg>
 
         <p className="text-[1.08rem] leading-[1.9] tracking-[3px] mr-[-3px] font-medium text-center whitespace-pre-wrap break-keep transition-colors duration-300"
            style={{ 
@@ -44,14 +44,14 @@ const BossSpeech: React.FC<BossSpeechProps> = ({ message, bossName, duration = 2
           {message}
         </p>
 
-        <span className="absolute bottom-0 right-0 text-[2.4rem] leading-none opacity-60 select-none pointer-events-none"
-              style={{ 
-                fontFamily: 'serif', 
-                zIndex: 1,
-                color: quoteColor
-              }}>
-          」
-        </span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="absolute bottom-0 right-0 w-[22px] h-[22px] opacity-65 select-none pointer-events-none"
+          style={{ zIndex: 1 }}
+        >
+          <path d="M4 20H20V4" stroke={quoteColor} strokeWidth="2.5" strokeLinecap="square" fill="none" />
+        </svg>
       </div>
 
       <div className="absolute bottom-8 left-0 w-full opacity-70 flex items-center justify-center gap-4">
