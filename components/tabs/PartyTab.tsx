@@ -354,8 +354,8 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
 
   return (
     <div
-      className="flex-1 flex flex-col px-4 pt-2 pb-4 overflow-y-auto custom-scrollbar tab-slide-active relative"
-      style={{ backgroundColor: 'transparent' }}
+      className="flex-1 flex flex-col justify-between px-4 pt-2 overflow-y-auto custom-scrollbar tab-slide-active relative"
+      style={{ backgroundColor: 'transparent', paddingBottom: 'var(--content-card-bottom-gap, 34px)' }}
       data-testid="party-tab"
     >
       {/* ── 頂部列：實繪國風陣容按鈕（陣容一／二／三）＋ 豪杰圖鑒 ＋ 重置 ── */}
@@ -415,7 +415,7 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
         data-testid="party-hero-preview-stage"
       >
         <div
-          className="relative min-h-[236px] flex flex-col justify-between overflow-hidden"
+          className="relative min-h-[214px] flex flex-col justify-between overflow-hidden"
           style={{
             backgroundColor: '#0e1916',
             backgroundImage: `url('${import.meta.env.BASE_URL}resources/ui/kit/party-command-tent.webp')`,

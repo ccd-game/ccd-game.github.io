@@ -25,6 +25,8 @@
   --content-inset-x-chapter: 14px;
   --content-pad-top: 8px;
   --content-pad-bottom: 16px;
+  --content-card-bottom-gap: 34px;
+  --content-card-bottom: calc(var(--chrome-bottom-h, 76px) + var(--chrome-sab, 0px) + var(--content-card-bottom-gap, 34px));
   --section-header-h: 28px;
   --section-header-mb: 12px;
   --banner-card-h: clamp(148px, 24dvh, 180px);

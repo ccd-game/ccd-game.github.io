@@ -93,7 +93,10 @@ const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnab
   };
 
   return (
-    <div className="flex-1 flex flex-col px-4 pt-2 pb-4 tab-slide-active overflow-y-auto custom-scrollbar" style={{ backgroundColor: 'transparent' }}>
+    <div
+      className="flex-1 flex flex-col px-4 pt-2 tab-slide-active overflow-y-auto custom-scrollbar"
+      style={{ backgroundColor: 'transparent', paddingBottom: 'var(--content-card-bottom-gap, 34px)' }}
+    >
       {/* 統一標題樣式 */}
       <GuofengSectionHeader
         title="修煉環境設定"
@@ -101,7 +104,7 @@ const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnab
         className="mb-3"
       />
 
-      <div className="w-full space-y-3">
+      <div className="flex-1 w-full flex flex-col justify-between gap-2.5">
         {/* 溫故重煉場入口（通习入口，免體力不入金榜） */}
         <div
           data-testid="settings-open-repractice"
@@ -332,13 +335,12 @@ const SettingsTab: React.FC<SettingsTabProps> = ({ theme, onThemeToggle, bgmEnab
         </div>
 
         <div className="gf-card flex items-center justify-between p-3.5 opacity-80">
-          <span className="text-sm font-bold tracking-[2px]" style={{ color: 'var(--text-main)' }}>版本資訊</span>
+          <div className="flex items-baseline gap-2">
+            <span className="text-sm font-bold tracking-[2px]" style={{ color: 'var(--text-main)' }}>版本資訊</span>
+            <span className="text-[9.5px] opacity-50 tracking-[1.5px] uppercase" style={{ color: 'var(--text-sub)' }}>HKDSE Classics RPG © 2024</span>
+          </div>
           <span className="text-[10px] font-black" style={{ color: 'var(--gold-accent)' }}>v{__APP_VERSION__}</span>
         </div>
-      </div>
-      
-      <div className="mt-auto pt-3 pb-1 text-center">
-         <p className="text-[10px] opacity-40 tracking-[4px] uppercase" style={{ color: 'var(--text-sub)' }}>HKDSE Classics RPG © 2024</p>
       </div>
     </div>
   );

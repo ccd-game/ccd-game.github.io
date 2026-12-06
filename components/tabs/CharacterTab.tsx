@@ -131,7 +131,10 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBac
   }, [levels, isGuest]);
 
   return (
-    <div className="codex-outer flex-1 overflow-y-auto px-4 pt-2 pb-4 custom-scrollbar tab-slide-active relative" style={{ backgroundColor: 'transparent' }}>
+    <div
+      className="codex-outer flex-1 flex flex-col px-4 pt-2 overflow-hidden tab-slide-active relative"
+      style={{ backgroundColor: 'transparent', paddingBottom: 'var(--content-card-bottom-gap, 34px)' }}
+    >
       {onBack && (
         <div className="mb-3.5 flex items-center justify-between">
           <GuofengButton variant="back" data-testid="codex-back-to-party" onClick={onBack}>
@@ -152,6 +155,7 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBac
         className="mb-3"
       />
       
+      <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar" data-testid="codex-grid-viewport">
       <div className="grid grid-cols-2 gap-x-5 gap-y-7">
         {allCharacters.map((char) => {
           const interactive = char.unlocked && char.hasArt;
@@ -296,7 +300,8 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBac
           );
         })}
       </div>
-      <div className="h-10"></div>
+      <div className="h-4"></div>
+      </div>
     </div>
   );
 };

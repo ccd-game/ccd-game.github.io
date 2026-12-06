@@ -28,6 +28,16 @@ export const AlignDebugOverlay: React.FC = () => {
         </span>
       </div>
 
+      {/* 卡片統一底線 (card bottom = bottom 76 + sab + 34 = y 734 @844) */}
+      <div
+        className="absolute left-0 right-0 border-t border-dashed border-[#00e676]/90"
+        style={{ bottom: 'var(--content-card-bottom, calc(76px + 34px))' }}
+      >
+        <span className="absolute right-1 -top-3.5 text-[9px] font-mono px-1 rounded bg-black/75 text-[#00e676]">
+          card btm
+        </span>
+      </div>
+
       {/* chrome.bottom 頂邊 (bottom = 76px + sab) */}
       <div
         className="absolute left-0 right-0 border-t border-dashed border-[#00e5ff]/80"

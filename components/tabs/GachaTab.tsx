@@ -110,7 +110,10 @@ const GachaTab: React.FC<GachaTabProps> = ({ onIsSummoningChange, isActive = tru
   const hasEnoughFive = (userData?.jiyuan || 0) >= 45;
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center px-4 pt-2 pb-4 tab-slide-active relative overflow-y-auto overflow-x-hidden" style={{ backgroundColor: 'transparent' }}>
+    <div
+      className="flex-1 flex flex-col items-center justify-between px-4 pt-2 tab-slide-active relative overflow-y-auto overflow-x-hidden"
+      style={{ backgroundColor: 'transparent', paddingBottom: 'var(--content-card-bottom-gap, 34px)' }}
+    >
       {/* 背景裝飾法陣（僅在本分頁顯示時運轉，背景保活零耗電） */}
       <div className="absolute inset-0 pointer-events-none flex items-center justify-center opacity-10">
         <motion.div 
@@ -127,7 +130,7 @@ const GachaTab: React.FC<GachaTabProps> = ({ onIsSummoningChange, isActive = tru
         />
       </div>
 
-      <div className="relative z-10 flex flex-col items-center w-full max-w-sm mb-6">
+      <div className="relative z-10 flex-1 flex flex-col items-center justify-center w-full max-w-sm">
         {/* 召喚中心裝飾：實繪星宿羅盤法陣 PNG */}
         <div className="w-56 h-56 relative mb-8 flex items-center justify-center">
             <motion.img
