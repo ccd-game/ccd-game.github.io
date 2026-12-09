@@ -731,7 +731,6 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
               <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar grid grid-cols-5 gap-1.5 content-start pr-0.5">
                 {ownedRoster.map((entry) => {
                   const inSlotIdx = slots.indexOf(entry.id);
-                  const inParty = inSlotIdx !== -1;
                   const loadout = getCharacterLoadout(partyState, entry.id);
                   const eqCount = EQUIP_SLOTS_ORDER.filter((s) => Boolean(loadout[s])).length;
                   const bt = getBreakthroughLevel(partyState, entry.id);
@@ -740,7 +739,10 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
                       key={entry.id}
                       type="button"
                       onPointerDown={(e) => beginPointerDrag(e, { kind: 'roster', charId: entry.id })}
-                      onClick={() => handleRosterClick(entry.id)}
+                      onClick={() => {
+                        if (suppressClickRef.current) return;
+                        commitState((prev) => setSlotCharacter(prev, focusedSlot, entry.id));
+                      }}
                       className="flex flex-col items-center gap-0.5 transition-all select-none touch-none active:scale-95"
                     >
                       <CharacterSquareTile
@@ -749,7 +751,6 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
                         equipCount={eqCount}
                         breakthrough={bt}
                         isFocused={focusedCharId === entry.id}
-                        inParty={inParty}
                         compact
                       />
                       <span className="text-[10px] font-black truncate w-full text-center leading-tight" style={{ color: 'var(--text-main)' }}>
