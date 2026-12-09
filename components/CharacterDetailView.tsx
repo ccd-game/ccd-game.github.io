@@ -5,6 +5,7 @@ import { HERO_SCENES, SCENE_TILES, computeHeroFit, heroBgFrameStyle, heroFigStyl
 import { hasBossVoice, playBossVoice } from '../src/lib/bossVoice';
 import { wrapSoukouFbParts } from '../src/lib/wrapSoukouFb';
 import { codexDetailBand, designScaleFromRoot, viewportYToDesign } from './codexDetailLayout';
+import { GuofengButton } from './ui/GuofengUI';
 
 /**
  * onesource-peek-r1：圖鑑內頁 peek ≡ 主頁 CSS
@@ -73,7 +74,7 @@ const CharacterDetailView: React.FC<CharacterDetailProps> = ({ char, onBack }) =
   // stageH 跟 peek 聯動（＝H）；info 紙頂＝RECT（#14 marginTop=0）；height＝navTop−紙頂；禁 absolute 脫流
   useLayoutEffect(() => {
     const root = rootRef.current;
-    if (!root || typeof ResizeObserver === 'undefined') { setFit(null); setLayoutBox(null); return; }
+    if (!root || typeof ResizeObserver === 'undefined') return;
     const sync = () => {
       const nav = document.querySelector<HTMLElement>('.home-bar-bottom');
       const rootRect = root.getBoundingClientRect();
@@ -128,14 +129,15 @@ const CharacterDetailView: React.FC<CharacterDetailProps> = ({ char, onBack }) =
         }
       `}</style>
       
-      <button 
-        onClick={onBack}
-        className="absolute top-4 left-4 z-[100] w-8 h-8 rounded-full border border-[var(--gold-accent)]/20 flex items-center justify-center bg-white/10 backdrop-blur-md active:scale-90 transition-all shadow-sm"
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gold-accent)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="m15 18-6-6 6-6"/>
-        </svg>
-      </button>
+      <div className="absolute top-3 left-4 z-[100]">
+        <GuofengButton
+          variant="back"
+          aria-label="返回"
+          onClick={onBack}
+        >
+          返回
+        </GuofengButton>
+      </div>
 
       <div
         className="codex-inner-stage relative w-full flex items-end justify-center overflow-hidden shrink-0 z-10 no-select-drag"
@@ -158,7 +160,7 @@ const CharacterDetailView: React.FC<CharacterDetailProps> = ({ char, onBack }) =
          <div className="absolute inset-0 z-1 flex items-center justify-center pointer-events-none select-none overflow-hidden">
            <span className="text-[120px] font-black opacity-[0.015] leading-none" 
                  style={{ 
-                   fontFamily: "'LXGW WenKai Mono TC', serif", 
+                   fontFamily: 'var(--font-body)', 
                    writingMode: 'vertical-rl',
                    textOrientation: 'upright',
                    letterSpacing: '0.1em'
@@ -264,7 +266,7 @@ const CharacterDetailView: React.FC<CharacterDetailProps> = ({ char, onBack }) =
                  src={char.img}
                  alt=""
                  draggable="false"
-                 className="filter drop-shadow(0 15px 30px rgba(0,0,0,0.3)) pointer-events-none"
+                 className="drop-shadow-[0_15px_30px_rgba(0,0,0,0.3)] pointer-events-none"
                  style={portraitStyle(char.img, 'inner')}
                />
              </div>
@@ -311,10 +313,10 @@ const CharacterDetailView: React.FC<CharacterDetailProps> = ({ char, onBack }) =
         <div className="space-y-1.5" data-testid="codex-skill-block">
           {detailData ? (
             <>
-              <div className="py-1.5 px-3 rounded-xl border border-[var(--gold-accent)]/30 bg-transparent">
-                 <div className="flex gap-3 items-start">
-                   <div className="w-6 h-6 shrink-0 rounded-md bg-[var(--gold-accent)] flex items-center justify-center shadow-md mt-0.5">
-                     <span className="text-black font-black text-[8.5px]">隊</span>
+              <div className="codex-skill-card">
+                 <div className="flex gap-2.5 items-start">
+                   <div className="codex-skill-seal codex-skill-seal--leader mt-0.5">
+                     <span className="font-black text-[9.5px] leading-none">隊</span>
                    </div>
                    <div className="flex flex-col min-w-0">
                      <span className="font-black tracking-widest text-[13px] leading-tight" style={{ color: 'var(--text-main)' }}><SoukouFb text={detailData.leaderSkill.name} /></span>
@@ -324,10 +326,10 @@ const CharacterDetailView: React.FC<CharacterDetailProps> = ({ char, onBack }) =
               </div>
 
               {detailData.activeSkills.map((skill, i) => (
-                <div key={i} className="py-1.5 px-3 rounded-xl border border-[var(--gold-accent)]/30 bg-transparent">
-                   <div className="flex gap-3 items-start">
-                     <div className="w-6 h-6 shrink-0 rounded-md bg-white/10 flex items-center justify-center border border-[var(--gold-accent)]/20 shadow-md mt-0.5">
-                       <span className="text-[var(--gold-accent)] font-black text-[8.5px]">主</span>
+                <div key={i} className="codex-skill-card">
+                   <div className="flex gap-2.5 items-start">
+                     <div className="codex-skill-seal codex-skill-seal--active mt-0.5">
+                       <span className="font-black text-[9.5px] leading-none">主</span>
                      </div>
                      <div className="flex flex-col min-w-0">
                        <span className="font-black tracking-widest text-[13px] leading-tight" style={{ color: 'var(--text-main)' }}><SoukouFb text={skill.name} /></span>

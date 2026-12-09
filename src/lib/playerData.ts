@@ -120,6 +120,14 @@ export interface ClearInput {
   correctAnswers: number;
 }
 
+/** 通關機緣水龍頭：首次通關該關 +15；重打同關 +3（見 reply-007） */
+export const JIYUAN_FIRST_CLEAR_GAIN = 15;
+export const JIYUAN_REPLAY_GAIN = 3;
+
+export function jiyuanGainForClear(previous: LevelBest | null): number {
+  return previous === null ? JIYUAN_FIRST_CLEAR_GAIN : JIYUAN_REPLAY_GAIN;
+}
+
 export type ClearOutcome =
   | {
       recorded: true;
@@ -132,18 +140,24 @@ export type ClearOutcome =
       /** 本次通關的分數（未必是最佳） */
       clearScore: number;
       expGained: number;
-      progress: Pick<PlayerProgress, 'level' | 'exp' | 'score' | 'levels'>;
+      /** 本次通關入帳的機緣（首通 +15／重打 +3） */
+      jiyuanGained: number;
+      progress: Pick<PlayerProgress, 'level' | 'exp' | 'score' | 'levels'> & { jiyuan?: number };
     }
   | { recorded: false; reason: 'invalid-time'; levelId: string };
 
 /**
  * 套用一次勝利（不改動傳入物件）：
- * - 時間無效（低於下限等）→ 不記錄任何東西（包括經驗）。
+ * - 時間無效（低於下限等）→ 不記錄任何東西（包括經驗與機緣）。
  * - 經驗：+100（通關）；等級＝max(原等級, 由累計經驗推算的等級)。
+ * - 機緣：首通 +15（previous === null）、重打 +3；傳入 jiyuan 時同步計算夾取後數值。
  * - 最佳紀錄：只在新分數「高於」原有最佳分數時更新（同分不更新，保留原時間；與規則一致）。
  * - 總分＝各關最佳之和＋floor(exp × 0.3)。
  */
-export function applyClear(current: Pick<PlayerProgress, 'level' | 'exp' | 'levels'>, input: ClearInput): ClearOutcome {
+export function applyClear(
+  current: Pick<PlayerProgress, 'level' | 'exp' | 'levels'> & { jiyuan?: number },
+  input: ClearInput
+): ClearOutcome {
   const id = String(input.levelId);
   const clearScore = levelScoreForTime(id, input.timeMs);
   if (clearScore === null) return { recorded: false, reason: 'invalid-time', levelId: id };
@@ -154,6 +168,14 @@ export function applyClear(current: Pick<PlayerProgress, 'level' | 'exp' | 'leve
   const expGained = clearExpGain(input.correctAnswers);
   const exp = Math.min(PLAYER_LIMITS.exp.max, clampInt(current.exp, PLAYER_LIMITS.exp.min, PLAYER_LIMITS.exp.max, 0) + expGained);
   const level = Math.max(clampInt(current.level, PLAYER_LIMITS.level.min, PLAYER_LIMITS.level.max, 1), levelForExp(exp));
+  const jiyuanGained = jiyuanGainForClear(previous);
+  const nextJiyuan =
+    current.jiyuan !== undefined
+      ? Math.min(
+          PLAYER_LIMITS.jiyuan.max,
+          clampInt(current.jiyuan, PLAYER_LIMITS.jiyuan.min, PLAYER_LIMITS.jiyuan.max, 0) + jiyuanGained
+        )
+      : undefined;
   return {
     recorded: true,
     levelId: id,
@@ -162,7 +184,14 @@ export function applyClear(current: Pick<PlayerProgress, 'level' | 'exp' | 'leve
     previous,
     clearScore,
     expGained,
-    progress: { level, exp, levels: nextLevels, score: scoreFor(nextLevels, exp) },
+    jiyuanGained,
+    progress: {
+      level,
+      exp,
+      levels: nextLevels,
+      score: scoreFor(nextLevels, exp),
+      ...(nextJiyuan !== undefined ? { jiyuan: nextJiyuan } : {}),
+    },
   };
 }
 

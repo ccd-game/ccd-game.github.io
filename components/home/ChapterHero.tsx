@@ -4,7 +4,7 @@ import { LevelConfig } from '../../types';
 import { portraitKey, LAYERED_PORTRAITS } from '../../data/portraits';
 import { anchorStyle, chapterLabel, faceCircleStyle, type Target } from './heroUtils';
 import { useGyroParallax, type GyroLayer } from './useGyroParallax';
-import { HERO_SCENES, SCENE_TILES, INK_WASH_MASK, HOME_SHANSHUI, HOME_SHANSHUI_2X, SCROLL_ENTER_AXLE_LEFT, SCROLL_ENTER_PAPER, SCROLL_ENTER_AXLE_RIGHT, computeHeroFit, heroFigStyle, pct, sceneVars } from './heroScene';
+import { HERO_SCENES, SCENE_TILES, INK_WASH_MASK, HOME_SHANSHUI, HOME_SHANSHUI_2X, HOME_SHANSHUI_NIGHT, HOME_SHANSHUI_NIGHT_2X, SCROLL_ENTER_AXLE_LEFT, SCROLL_ENTER_PAPER, SCROLL_ENTER_AXLE_RIGHT, SCROLL_ENTER_AXLE_LEFT_NIGHT, SCROLL_ENTER_PAPER_NIGHT, SCROLL_ENTER_AXLE_RIGHT_NIGHT, computeHeroFit, heroFigStyle, pct, sceneVars } from './heroScene';
 
 /**
  * 英雄區立繪目標（相對於立繪框 .home-fig-stage：寬 100%、高寬比 47:39，置頂；
@@ -41,9 +41,13 @@ interface ChapterHeroProps {
   activeId: number;
   onActiveChange: (id: number) => void;
   onEnter: (level: LevelConfig) => void;
+  /** 日／夜主題：切換真實繪製之山水底圖與三層入陣卷軸 */
+  theme?: 'light' | 'dark';
+  /** 本分頁目前是否為前景顯示（背景保活時暫停陀螺儀與呼吸／飛劍動畫） */
+  isActive?: boolean;
 }
 
-const ChapterHero: React.FC<ChapterHeroProps> = ({ levels, featured, activeId, onActiveChange, onEnter }) => {
+const ChapterHero: React.FC<ChapterHeroProps> = ({ levels, featured, activeId, onActiveChange, onEnter, theme = 'light', isActive = true }) => {
   const reduce = useReducedMotion();
   const idx = Math.max(0, featured.findIndex(l => l.id === activeId));
   const level = featured[idx];
@@ -60,17 +64,17 @@ const ChapterHero: React.FC<ChapterHeroProps> = ({ levels, featured, activeId, o
     { ref: figGyro, ...DEPTH.fig },
     { ref: emberGyro, ...DEPTH.embers },
   ], []);
-  useGyroParallax(heroRef, gyroLayers);
+  useGyroParallax(heroRef, gyroLayers, isActive);
 
-  // 分頁隱藏時暫停飛劍／呼吸（與圖鑑內頁相同）
+  // 分頁隱藏或切換到其他標籤頁時暫停飛劍／呼吸／火星（與圖鑑內頁相同）
   useEffect(() => {
     const el = heroRef.current;
     if (!el) return;
-    const sync = () => { el.dataset.hidden = document.hidden ? '1' : '0'; };
+    const sync = () => { el.dataset.hidden = (!isActive || document.hidden) ? '1' : '0'; };
     sync();
     document.addEventListener('visibilitychange', sync);
     return () => document.removeEventListener('visibilitychange', sync);
-  }, []);
+  }, [isActive]);
 
   // 地面線＝篇名區下緣：量一次（尺寸改變時再量），寫入 CSS 變數 --ui（英雄區底至篇名區下緣的距離）
   const titleBoxRef = useRef<HTMLDivElement>(null);
@@ -155,11 +159,13 @@ const ChapterHero: React.FC<ChapterHeroProps> = ({ levels, featured, activeId, o
       onMouseDown={e => e.stopPropagation()}
       onMouseUp={e => e.stopPropagation()}
     >
-      {/* home-xuan-r11-tryfit：宣紙山水全頁底（full844）；人物／卷軸／HUD 在上；底欄叠淨紙 */}
+      {/* 方案三日／夜全頁山水底（full844）；人物／卷軸／HUD 在上；與 .home-menu-shell 同源無斷層 */}
       <div className="home-shanshui" aria-hidden="true">
         <img
-          src={HOME_SHANSHUI}
-          srcSet={`${HOME_SHANSHUI} 1x, ${HOME_SHANSHUI_2X} 2x`}
+          src={theme === 'dark' ? HOME_SHANSHUI_NIGHT : HOME_SHANSHUI}
+          srcSet={theme === 'dark'
+            ? `${HOME_SHANSHUI_NIGHT} 1x, ${HOME_SHANSHUI_NIGHT_2X} 2x`
+            : `${HOME_SHANSHUI} 1x, ${HOME_SHANSHUI_2X} 2x`}
           alt=""
           draggable={false}
           width={390}
@@ -351,13 +357,13 @@ const ChapterHero: React.FC<ChapterHeroProps> = ({ levels, featured, activeId, o
           {/* 入陣卷軸：雙軸 translateX＋畫心 reverse mask（≡ scroll-unroll-ref-r2；禁 scaleX／禁雙圖 ghost） */}
           <span className="home-cta-scroll" aria-hidden="true">
             <span className="home-cta-axle home-cta-axle-left">
-              <img src={SCROLL_ENTER_AXLE_LEFT} alt="" draggable={false} />
+              <img src={theme === 'dark' ? SCROLL_ENTER_AXLE_LEFT_NIGHT : SCROLL_ENTER_AXLE_LEFT} alt="" draggable={false} />
             </span>
             <span className="home-cta-paper">
-              <img src={SCROLL_ENTER_PAPER} alt="" draggable={false} />
+              <img src={theme === 'dark' ? SCROLL_ENTER_PAPER_NIGHT : SCROLL_ENTER_PAPER} alt="" draggable={false} />
             </span>
             <span className="home-cta-axle home-cta-axle-right">
-              <img src={SCROLL_ENTER_AXLE_RIGHT} alt="" draggable={false} />
+              <img src={theme === 'dark' ? SCROLL_ENTER_AXLE_RIGHT_NIGHT : SCROLL_ENTER_AXLE_RIGHT} alt="" draggable={false} />
             </span>
           </span>
           <span className="home-cta-label">入陣</span>

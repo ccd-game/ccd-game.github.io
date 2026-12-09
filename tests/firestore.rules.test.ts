@@ -596,6 +596,107 @@ describe('計分：各關最佳紀錄 levels、經驗 exp 與總分 score', () =
   });
 });
 
+describe('通關機緣水龍頭 jiyuanOk（首通 ≤+15／重打 ≤+3）', () => {
+  const ref = () => doc(alice(), 'users', ALICE);
+  const age = async (uid: string) => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await updateDoc(doc(ctx.firestore(), 'users', uid), { updatedAt: anHourAgo() });
+    });
+  };
+  const entry = (timeMs: number) => ({ bestTimeMs: timeMs, bestScore: levelScoreForTime(1, timeMs)! });
+
+  it('首通（新增關卡 key）+ exp+100 + jiyuan+15 通過；+16 被拒；exp 不變但 +15 被拒', async () => {
+    // jiyuan+16 超過首通上限
+    await assertFails(updateDoc(ref(), {
+      'levels.1': entry(90000),
+      level: 2,
+      exp: 100,
+      score: 816 + expScore(100),
+      jiyuan: 50 + 16,
+      updatedAt: serverTimestamp(),
+    }));
+    // exp 不變但加機緣被拒
+    await assertFails(updateDoc(ref(), {
+      'levels.1': entry(90000),
+      score: 816,
+      jiyuan: 50 + 15,
+      updatedAt: serverTimestamp(),
+    }));
+    // 合法首通 +15
+    await assertSucceeds(updateDoc(ref(), {
+      'levels.1': entry(90000),
+      exp: 100,
+      score: 816 + expScore(100),
+      jiyuan: 50 + 15,
+      updatedAt: serverTimestamp(),
+    }));
+    expect((await getDoc(ref())).data()!.jiyuan).toBe(65);
+  });
+
+  it('重打（已有該關）：levels 不變或刷新最佳 + exp+100 + jiyuan+3 通過；+4 或 +15 被拒', async () => {
+    await assertSucceeds(updateDoc(ref(), {
+      'levels.1': entry(120000),
+      exp: 100,
+      score: 707 + expScore(100),
+      jiyuan: 50 + 15,
+      updatedAt: serverTimestamp(),
+    }));
+    await age(ALICE);
+    // 重打超領 +4 / +15 被拒（即使刷新最佳）
+    await assertFails(updateDoc(ref(), {
+      'levels.1': entry(90000),
+      exp: 200,
+      score: 816 + expScore(200),
+      jiyuan: 65 + 4,
+      updatedAt: serverTimestamp(),
+    }));
+    await assertFails(updateDoc(ref(), {
+      'levels.1': entry(90000),
+      exp: 200,
+      score: 816 + expScore(200),
+      jiyuan: 65 + 15,
+      updatedAt: serverTimestamp(),
+    }));
+    // 刷新最佳 +3 通過
+    await assertSucceeds(updateDoc(ref(), {
+      'levels.1': entry(90000),
+      exp: 200,
+      score: 816 + expScore(200),
+      jiyuan: 65 + 3,
+      updatedAt: serverTimestamp(),
+    }));
+    await age(ALICE);
+    // levels 不變（較慢）+3 通過
+    await assertSucceeds(updateDoc(ref(), {
+      exp: 300,
+      score: 816 + expScore(300),
+      jiyuan: 68 + 3,
+      updatedAt: serverTimestamp(),
+    }));
+    expect((await getDoc(ref())).data()!.jiyuan).toBe(71);
+  });
+
+  it('只改 jiyuan+3 而 exp 不變被拒；距上次寫入 < 12 秒增機緣被拒', async () => {
+    await assertFails(updateDoc(ref(), { jiyuan: 53, updatedAt: serverTimestamp() }));
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await updateDoc(doc(ctx.firestore(), 'users', ALICE), { updatedAt: Timestamp.now() });
+    });
+    await assertFails(updateDoc(ref(), {
+      'levels.1': entry(90000),
+      exp: 100,
+      score: 816 + expScore(100),
+      jiyuan: 65,
+      updatedAt: serverTimestamp(),
+    }));
+  });
+
+  it('尋訪扣減（50→40）與未帶 jiyuan 的舊寫入仍通過', async () => {
+    await assertSucceeds(setDoc(ref(), { jiyuan: 40, updatedAt: serverTimestamp() }, { merge: true }));
+    await age(ALICE);
+    await assertSucceeds(updateDoc(ref(), { exp: 100, score: expScore(100), updatedAt: serverTimestamp() }));
+  });
+});
+
 
 describe('體力 stamina／staminaUpdatedAt', () => {
   const ref = () => doc(alice(), 'users', ALICE);

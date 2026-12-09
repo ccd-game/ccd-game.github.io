@@ -1,49 +1,59 @@
 
 import React, { useState, useEffect, useCallback, useRef, useMemo, lazy, Suspense } from 'react';
-import { GameStatus, GameState, Question, QuestionType, LevelConfig, getBossAttackStyle, isWeaponAttackStyle, weaponAttackTiming, X_SLASH_TIMING } from './types';
+import { GameStatus, GameState, Question, LevelConfig, getBossAttackStyle, isWeaponAttackStyle, weaponAttackTiming, X_SLASH_TIMING } from './types';
 import { BATTLE_ANCHORS, BATTLE_SCENES, battleAnchorKey, computeBattleLayout, computeGroundedBattle } from './data/battleLayout';
 import { MAX_HP, TURN_TIME, ANIMATION_CONFIG, UI_STATIC_TEXT, BOSS_MAX_HP, CORRECT_ANSWER_DAMAGE, WRONG_ANSWER_DAMAGE, BOSS_HP_SPEECH_THRESHOLDS, QUESTIONS_EXHAUSTED_POLICY } from './constants';
 import { computeDamageDetail, playerHpAfterBossHit } from './src/lib/battleRules';
 import { newBattleOrder, isQuestionsExhausted } from './src/lib/battleQuestions';
 import { deriveCinematicActive, isBattleIntroStage, useCinematicAttribute } from './src/lib/cinematic';
-import DamageMultiplierPopup, { DamagePopupData } from './components/DamageMultiplierPopup';
+import type { DamagePopupData } from './components/DamageMultiplierPopup';
+import type { CharacterDetailProps } from './components/CharacterDetailView';
+import { AlignDebugOverlay } from './components/AlignDebugOverlay';
 import { LEVELS_DATA } from './data/levels';
-import { collectAllArt, preloadAllArtInBackground } from './src/lib/artPreload';
-import { parseBossSpeeches } from './src/utils/speechParser';
-import { parseQuestionBank } from './src/utils/questionParser';
+import { collectHomeTabArt, preloadAllArtInBackground, preloadHomeFonts } from './src/lib/artPreload';
 import { evaluateInput, editableCellCount } from './src/utils/answerMatch';
-import { buildQuestionBoard } from './data/questionBoard';
-import bossSpeechesMd from './BOSS_SPEECHES.md?raw';
-import questionBankMd from './QUESTION_BANK.md?raw';
-
-// 在應用啟動前，解析本地題庫
-const FULL_QUESTION_BANK = parseQuestionBank(questionBankMd);
-
-// 在應用啟動前，從 Markdown 注入對話內容
-const enrichedSpeeches = parseBossSpeeches(bossSpeechesMd);
-LEVELS_DATA.forEach(level => {
-  const speeches = enrichedSpeeches[level.id];
-  if (speeches) {
-    level.startSpeech = speeches.startSpeech;
-    level.victorySpeech = speeches.victorySpeech;
-    level.defeatSpeech = speeches.defeatSpeech;
-    level.hpThresholds = speeches.hpThresholds;
-  }
-});
 import InkSplash from './components/InkSplash';
 import BootLoadingMask from './components/BootLoadingMask';
+import LoginGate from './components/LoginGate';
 import AudioManager, { AudioManagerHandle, applyVolumeToTracks } from './components/AudioManager';
-import { watchAuthState, signInWithGoogle, signOutUser, enterGuestMode, exitGuestMode, AuthState, canEnterGame, watchSurnameState, watchSurnameEditor, setSurnameEditorOpen, SurnameState, applyAuthPersistence, recordLevelClear, deductUserStamina, refundUserStamina, clearStaminaRefundable } from './src/lib/firebase';
+import { watchAuthState, AuthState, canEnterGame, watchSurnameState, watchSurnameEditor, setSurnameEditorOpen, SurnameState, recordLevelClear, deductUserStamina, refundUserStamina, clearStaminaRefundable } from './src/lib/firebase';
 import { useBattleRecorder } from './src/lib/useBattleRecorder';
 import { ENTER_EXIT_ITEM_MS, ENTER_EXIT_MS, ENTER_EXIT_STAGGER_MS, ENTER_REDUCED_FADE_MS, ENTER_REDUCED_SCENE_FADE_MS, ENTER_SCENE_FADE_MS, enterExitTotalMs, HomeSceneBox, measureHomeScene, preloadBattleImages, prefersReducedMotion, setEnterFreeze, setHomePause, syncHeroAnimations } from './src/lib/enterTransition';
 import EnterModeModal from './components/EnterModeModal';
 import StaminaModal from './components/StaminaModal';
+import { GuofengButton, GuofengCard } from './components/ui/GuofengUI';
 import { StaminaAttemptGuard } from './src/lib/stamina';
 import type { VictoryClear } from './src/lib/battleRecorder';
-import { ALLOWED_EMAIL_DOMAINS } from './src/config/auth';
+import {
+  loadMistakeNotebook,
+  markMasteredInNotebook,
+  recordMistakeInNotebook,
+  upsertBattleMistake,
+  type BattleMistakeItem,
+  type BattleSummary,
+} from './src/lib/mistakeNotebook';
+import {
+  applySkillDamageBoost,
+  applySkillStateDelta,
+  castBattleSkill,
+  emptyBattleBuffs,
+  initBattleSkillSlots,
+  tickBattleSkillsAfterTurn,
+  type BattleSkillBuffs,
+  type BattleSkillSlot,
+  type SkillCastToast,
+} from './src/lib/battleSkills';
+import { loadPartyState } from './src/lib/partySystem';
+import {
+  applyDamageToLevel1State,
+  createLevel1PhaseState,
+  ENRAGE_DAMAGE_MULTIPLIER,
+  pickQuestionIndexForPhase,
+  type Level1BattleState,
+} from './src/lib/level1MultiBoss';
 import { loadSettings, updateSettings, subscribeSettings, pushSettingsIfSynced } from './src/lib/settingsStore';
 
-import { motion, AnimatePresence } from 'motion/react';
+const loadQuestionBankModule = () => import('./src/lib/questionBankLoader');
 
 // 入陣轉場：戰鬥 UI 可先預載；預載完成後直接同步渲染（不經 Suspense，避免交接前多等一個 fallback 週期）
 function preloadableLazy<P extends object>(factory: () => Promise<{ default: React.ComponentType<P> }>) {
@@ -59,8 +69,10 @@ function preloadableLazy<P extends object>(factory: () => Promise<{ default: Rea
 }
 
 // Heavy screens / battle UI — code-split; LoginGate stays in this module for first paint.
-const MenuScreen = lazy(() => import('./components/MenuScreen'));
+// MenuScreen 改用 preloadableLazy：在登入頁預載完成後即可同步掛載，無 Suspense 黑屏閃爍
+const MenuScreen = preloadableLazy(() => import('./components/MenuScreen'));
 const BattleArea = preloadableLazy(() => import('./components/BattleArea'));
+const DamageMultiplierPopup = preloadableLazy(() => import('./components/DamageMultiplierPopup'));
 const SkillPanel = preloadableLazy(() => import('./components/SkillPanel'));
 const InputPad = preloadableLazy(() => import('./components/InputPad'));
 const GameOverScreen = lazy(() => import('./components/GameOverScreen'));
@@ -70,228 +82,17 @@ const QuestionBox = preloadableLazy(() => import('./components/QuestionBox'));
 const SlotsInterface = preloadableLazy(() => import('./components/SlotsInterface'));
 const BossSpeech = preloadableLazy(() => import('./components/BossSpeech'));
 const SurnamePicker = lazy(() => import('./components/SurnamePicker'));
+const RepracticeModal = lazy(() => import('./components/RepracticeModal'));
 
 /** Minimal Suspense fallback matching boot ink (dark, no flash). */
 const SoftFallback: React.FC = () => (
   <div className="absolute inset-0 bg-[#0a0a0a]" aria-hidden="true" data-soft-fallback />
 );
 
-/** 入陣：交接前先載入戰鬥畫面用到的程式碼分塊 */
+/** 入陣：交接前先載入戰鬥畫面與題庫分塊 */
 const preloadBattleChunks = () => Promise.all([
-  BattleArea.preload(), SkillPanel.preload(), InputPad.preload(), HUD.preload(), QuestionBox.preload(), SlotsInterface.preload(), BossSpeech.preload(),
+  BattleArea.preload(), DamageMultiplierPopup.preload(), SkillPanel.preload(), InputPad.preload(), HUD.preload(), QuestionBox.preload(), SlotsInterface.preload(), BossSpeech.preload(), loadQuestionBankModule(),
 ]).then(() => undefined, () => undefined);
-
-const FlickeringFire: React.FC<{ top: string, left: string, size?: string }> = ({ top, left, size = "40px" }) => {
-  const duration = useMemo(() => 1.5 + Math.random() * 2, []);
-  const delay = useMemo(() => Math.random() * -2, []); // 使用負數延遲讓動畫立即開始但相位不同
-
-  return (
-    <motion.div
-      style={{ top, left, width: size, height: size }}
-      className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none z-[6]"
-      animate={{
-        opacity: [0.4, 0.8, 0.5, 0.9, 0.4],
-        scale: [1, 1.2, 0.9, 1.15, 1],
-      }}
-      transition={{
-        duration,
-        repeat: Infinity,
-        ease: "easeInOut",
-        delay,
-      }}
-    >
-      {/* 外圍火光暈 */}
-      <div className="w-full h-full bg-[#ff6b00]/30 blur-2xl rounded-full" />
-      {/* 核心亮點 */}
-      <div className="absolute inset-0 m-auto w-1/2 h-1/2 bg-[#ffcc00]/50 blur-xl rounded-full" />
-    </motion.div>
-  );
-};
-
-const GoogleIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true">
-    <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
-    <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
-    <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
-    <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/>
-  </svg>
-);
-
-const ALLOWED_DOMAIN_LABEL = ALLOWED_EMAIL_DOMAINS.map(d => `@${d}`).join('、');
-
-const LoginGate: React.FC<{ onLogin: () => void, isExiting: boolean, authState: AuthState }> = ({ onLogin, isExiting, authState }) => {
-  const [isActivating, setIsActivating] = useState(false);
-  const [isSigningIn, setIsSigningIn] = useState(false);
-  const [rememberMe, setRememberMe] = useState(() => loadSettings().rememberMe);
-  const enterAfterSignIn = useRef(false);
-  const isAuthorized = canEnterGame(authState);
-  const isGuest = authState.status === 'guest' || authState.isGuest;
-
-  const handleRememberMeChange = async (checked: boolean) => {
-    setRememberMe(checked);
-    updateSettings({ rememberMe: checked });
-    try { await applyAuthPersistence(checked); } catch (e) { console.warn('applyAuthPersistence failed', e); }
-  };
-
-  // 登入頁不再播進場動畫（原本的透視形變＋推軌鏡頭已移除）：直接進入遊戲
-  const handleEnter = () => {
-    if (isActivating) return;
-    setIsActivating(true);
-    onLogin();
-  };
-
-  // 只使用 Google 登入；網域及電郵驗證檢查於 src/lib/firebase.ts 統一處理
-  const handleGoogleSignIn = async () => {
-    setIsSigningIn(true);
-    enterAfterSignIn.current = true;
-    try {
-      await signInWithGoogle();
-    } finally {
-      setIsSigningIn(false);
-    }
-  };
-
-  /** Teacher guest path: no Firebase Auth; domain gate does not apply. 按下即直接進入遊戲（按鈕不會先變成「進入地城」） */
-  const handleGuestEnter = () => {
-    if (isActivating || isSigningIn) return;
-    setIsActivating(true);
-    enterAfterSignIn.current = true;
-    enterGuestMode();
-  };
-
-  // 新登入／遊客進入後（身分已生效）直接進入遊戲，不播動畫
-  useEffect(() => {
-    if (canEnterGame(authState) && enterAfterSignIn.current) {
-      enterAfterSignIn.current = false;
-      setIsActivating(true);
-      onLogin();
-    } else if (authState.status === 'rejected' || authState.status === 'signedOut') {
-      if (!isSigningIn) enterAfterSignIn.current = false;
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authState.status]);
-
-  return (
-    <div className={`absolute inset-0 z-[99999] flex flex-col items-center justify-start bg-[#0f0f0f] transition-opacity duration-1000 ${isExiting ? 'opacity-0 pointer-events-none' : 'opacity-100'} overflow-hidden`}>
-      <div className="absolute inset-0 w-full h-full">
-        <img 
-          src={`${import.meta.env.BASE_URL}resources/background/bg_loginscreen.webp`} 
-          alt="背景" 
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/60 z-[5]"></div>
-        
-        {/* 地城火光閃爍效果 */}
-        <FlickeringFire top="13.5%" left="24.5%" size="60px" />  {/* 左上吊燈 */}
-        <FlickeringFire top="38.5%" left="13.2%" size="50px" />  {/* 左中吊燈 */}
-        <FlickeringFire top="48.5%" left="5.5%" size="40px" />   {/* 左壁火炬 */}
-        <FlickeringFire top="32.5%" left="88.2%" size="40px" />  {/* 右壁火炬 */}
-        <FlickeringFire top="59.5%" left="74.2%" size="80px" />  {/* 右下大型火盆 */}
-        <FlickeringFire top="57.5%" left="24.2%" size="30px" />  {/* 背景左側小火 */}
-        <FlickeringFire top="46.5%" left="27.8%" size="30px" />  {/* 背景深處小火 */}
-        <FlickeringFire top="43.5%" left="32.5%" size="30px" />  {/* 右側柱子小火 */}
-      </div>
-
-      <div className="absolute inset-0 z-10 flex justify-center items-end pointer-events-none">
-        <img 
-          src={`${import.meta.env.BASE_URL}resources/background/character1.webp`} 
-          alt="角色" 
-          className="h-[52%] w-auto object-contain object-bottom mb-[8vh]"
-        />
-      </div>
-
-      {/* 底部羽化邊緣 */}
-      <div className="absolute bottom-0 left-0 right-0 h-[12%] bg-gradient-to-t from-[#0f0f0f] via-[#0f0f0f]/80 to-transparent z-[15] pointer-events-none" />
-      {/* 控制區墨色襯底：登入按鈕與說明文字不直接壓在立繪上 */}
-      <div className={`login-scrim transition-opacity duration-700 ${isActivating ? 'opacity-0' : 'opacity-100'}`} aria-hidden="true" />
-
-      <div className="relative z-20 mt-[18vh] flex flex-col items-center w-full px-4">
-        <img 
-          src={`${import.meta.env.BASE_URL}resources/background/bg_logingamename.webp`} 
-          alt="遊戲名稱" 
-          className="w-[95%] max-w-[675px] h-auto drop-shadow-[0_0_15px_rgba(212,175,55,0.3)]"
-        />
-      </div>
-
-      <div className="absolute bottom-[10%] left-1/2 -translate-x-1/2 z-20 flex flex-col items-center w-full px-8"
-      >
-        {authState.message && (
-          <div
-            role="alert"
-            data-testid="login-error"
-            className="pointer-events-auto mb-4 w-full max-w-[360px] rounded-2xl border border-[#e0675a]/70 bg-black/80 px-5 py-4 text-center text-[15px] leading-relaxed text-[#ffd9d2] shadow-[0_0_30px_rgba(0,0,0,0.6)]"
-          >
-            {authState.message}
-          </div>
-        )}
-
-        {isAuthorized && !isActivating && !enterAfterSignIn.current ? (
-          <>
-            <div className="relative w-full max-w-[320px] pointer-events-auto">
-              <div className="absolute inset-0 bg-[#d4af37]/10 blur-2xl rounded-full"></div>
-              <button 
-                onClick={handleEnter}
-                disabled={isActivating}
-                className="w-full py-4 bg-black/70 text-[#d4af37] border-2 border-[#d4af37]/40 rounded-full font-bold text-2xl tracking-[16px] indent-[16px] transition-all duration-300 active:scale-95 active:bg-black/90 shadow-[0_0_30px_rgba(0,0,0,0.6)] hover:border-[#d4af37] relative z-30"
-                style={{ fontFamily: "'LXGW WenKai Mono TC', monospace" }}
-              >
-                進入地城
-              </button>
-            </div>
-
-
-            {!isActivating && (isGuest ? (
-              <p className="login-identity pointer-events-auto" data-testid="login-guest-identity">
-                目前身分：遊客
-                <button type="button" onClick={() => exitGuestMode()} className="login-link">改用學校帳戶登入</button>
-              </p>
-            ) : (
-              <p className="mt-3 pointer-events-auto text-center text-xs text-[#d4af37]/70">
-                已登入：{authState.user?.email}
-                <button onClick={() => signOutUser()} className="ml-2 underline hover:text-[#d4af37]">切換帳戶</button>
-              </p>
-            ))}
-          </>
-        ) : (
-          <>
-            <div className="relative w-full max-w-[320px] pointer-events-auto">
-              <div className="absolute inset-0 bg-[#d4af37]/10 blur-2xl rounded-full"></div>
-              <button
-                onClick={handleGoogleSignIn}
-                disabled={isSigningIn || authState.status === 'loading'}
-                data-testid="google-sign-in"
-                className="w-full py-4 px-4 bg-black/70 text-[#d4af37] border-2 border-[#d4af37]/40 rounded-full font-bold text-base tracking-[1px] whitespace-nowrap transition-all duration-300 active:scale-95 active:bg-black/90 shadow-[0_0_30px_rgba(0,0,0,0.6)] hover:border-[#d4af37] disabled:opacity-60 relative z-30 flex items-center justify-center gap-3"
-                style={{ fontFamily: "'LXGW WenKai Mono TC', monospace" }}
-              >
-                <span className="shrink-0 w-8 h-8 rounded-full bg-white flex items-center justify-center"><GoogleIcon /></span>
-                {authState.status === 'loading' ? '正在確認登入狀態…' : isSigningIn ? '登入中…' : '以學校 Google 帳戶登入'}
-              </button>
-            </div>
-            <label className="mt-4 pointer-events-auto flex items-center gap-2 text-sm text-[#d4af37]/80 cursor-pointer select-none">
-              <input type="checkbox" data-testid="remember-me" checked={rememberMe} onChange={(e) => handleRememberMeChange(e.target.checked)} className="accent-[#d4af37] w-4 h-4" />
-              記住我（關閉瀏覽器後保持登入）
-            </label>
-            <p className="mt-2 text-center text-sm text-[#d4af37]/70">只限 {ALLOWED_DOMAIN_LABEL} 學生帳戶</p>
-
-            {/* 次要入口：遊客（不經 Firebase Auth） */}
-            <div className="login-or" aria-hidden="true">或</div>
-            <button
-              type="button"
-              onClick={handleGuestEnter}
-              disabled={isSigningIn || isActivating || authState.status === 'loading'}
-              data-testid="guest-enter"
-              aria-describedby="guest-enter-caption"
-              className="login-guest-btn pointer-events-auto"
-            >
-              遊客進入
-            </button>
-            <p id="guest-enter-caption" className="login-guest-caption">遊客模式不會保存進度，亦不會登上排行榜</p>
-          </>
-        )}
-      </div>
-    </div>
-  );
-};
 
 const App: React.FC = () => {
   // Settings prefs: hydrate from localStorage before first paint/audio
@@ -377,6 +178,8 @@ const App: React.FC = () => {
   const [isQuestionsFetching, setIsQuestionsFetching] = useState(false);
   /** 體力不足視窗：fullInMs 供文案「約 {time} 後回滿」 */
   const [staminaModalFullInMs, setStaminaModalFullInMs] = useState<number | null>(null);
+  /** 溫故重煉場彈窗狀態（levelId 為 null 代表通习入口全庫抽題；不扣體力） */
+  const [repracticeTarget, setRepracticeTarget] = useState<{ open: false } | { open: true; levelId: number | null }>({ open: false });
   /** 本場戰敗已實際返還體力（供戰敗畫面一行提示） */
   const [staminaRefunded, setStaminaRefunded] = useState(false);
   const staminaGuardRef = useRef(new StaminaAttemptGuard());
@@ -385,7 +188,7 @@ const App: React.FC = () => {
   const [isDemoMode, setIsDemoMode] = useState(false);
   const [isAutoPlaying, setIsAutoPlaying] = useState(false);
   const [speedMultiplier, setSpeedMultiplier] = useState(1);
-  const [viewingCharacter, setViewingCharacter] = useState<any | null>(null);
+  const [viewingCharacter, setViewingCharacter] = useState<CharacterDetailProps['char'] | null>(null);
 
   const [gameState, setGameState] = useState<GameState>({
     playerHp: 0, maxPlayerHp: MAX_HP, enemyHp: BOSS_MAX_HP, maxEnemyHp: BOSS_MAX_HP,
@@ -408,7 +211,6 @@ const App: React.FC = () => {
   const [isSpeechDimmed, setIsSpeechDimmed] = useState(false);
   const [bgDimDuration, setBgDimDuration] = useState(400);
   const [showInputPadUI, setShowInputPadUI] = useState(false);
-  const [showQuestionUI, setShowQuestionUI] = useState(false);
   const [showSlotsUI, setShowSlotsUI] = useState(false);
   const [isInputPadExiting, setIsInputPadExiting] = useState(false);
   const [suppressExitAnim, setSuppressExitAnim] = useState(false);
@@ -428,7 +230,6 @@ const App: React.FC = () => {
   const [isPauseExiting, setIsPauseExiting] = useState(false);
   const [isFatalDefeat, setIsFatalDefeat] = useState(false);
   const [isInkActive, setIsInkActive] = useState(false);
-  const [isScreenFadingOut, setIsScreenFadingOut] = useState(false);
 
   const audioManagerRef = useRef<AudioManagerHandle>(null);
 
@@ -470,10 +271,13 @@ const App: React.FC = () => {
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
   }, []);
 
-  // 登入頁三張圖載完（開機遮罩結束）後，所有關卡背景與人物圖在背景以低優先度同時預載＋解碼（不擋登入按鈕）
+  // 登入頁三張圖載完（開機遮罩結束）後，立即在背景預載主頁五個標籤頁的程式碼、圖資與字型（不擋登入按鈕）
   useEffect(() => {
     if (isBooting) return;
-    void preloadAllArtInBackground(collectAllArt(LEVELS_DATA));
+    void MenuScreen.preload();
+    void import('./components/CharacterDetailView').catch(() => undefined);
+    void preloadHomeFonts();
+    void preloadAllArtInBackground(collectHomeTabArt(LEVELS_DATA));
   }, [isBooting]);
 
   // Boot preload: login screen trio first (level art follows in the background after boot, low priority).
@@ -488,11 +292,42 @@ const App: React.FC = () => {
   // 通關計時及紀錄（只在 VICTORY 記錄；見 src/lib/battleRecorder.ts）
   /** 結算畫面顯示的實際入帳經驗（未達防作弊下限／調試 WIN 為 0） */
   const [victoryExpGained, setVictoryExpGained] = useState(0);
+  /** 結算畫面顯示的實際入帳機緣與是否首通 */
+  const [victoryJiyuanGained, setVictoryJiyuanGained] = useState(0);
+  const [victoryIsFirstClear, setVictoryIsFirstClear] = useState(false);
+  /** 結算畫面顯示的本場戰績與錯題手札 */
+  const [battleSummary, setBattleSummary] = useState<BattleSummary | null>(null);
+  const streakRef = useRef(0);
+  const [currentStreak, setCurrentStreak] = useState(0);
+  const maxStreakRef = useRef(0);
+  const correctCountRef = useRef(0);
+  const wrongCountRef = useRef(0);
+  const questionWrongThisTurnRef = useRef(false);
+  const preBattleReviewedRef = useRef(false);
+  const sessionMistakesRef = useRef<BattleMistakeItem[]>([]);
+  // 戰鬥五槽主動技狀態（與廟堂隊伍聯動；見 src/lib/battleSkills.ts）
+  const [skillSlots, setSkillSlots] = useState<(BattleSkillSlot | null)[]>([null, null, null, null, null]);
+  const skillSlotsRef = useRef<(BattleSkillSlot | null)[]>(skillSlots);
+  const [skillBuffs, setSkillBuffs] = useState<BattleSkillBuffs>(() => emptyBattleBuffs());
+  const skillBuffsRef = useRef<BattleSkillBuffs>(skillBuffs);
+  const [skillToast, setSkillToast] = useState<SkillCastToast | null>(null);
+  const [skillCastVfx, setSkillCastVfx] = useState<(SkillCastToast & { avatar?: string }) | null>(null);
+  const skillToastIdRef = useRef(0);
+  const skillToastTimerRef = useRef<number | null>(null);
+  const skillVfxTimerRef = useRef<number | null>(null);
+  // 第一篇《廉頗藺相如列傳》三階段雙 Boss 戰狀態
+  const [level1State, setLevel1State] = useState<Level1BattleState | null>(null);
+  const level1StateRef = useRef<Level1BattleState | null>(null);
+  const usedL1QuestionsRef = useRef<Set<number>>(new Set());
   /** 備援：若 VICTORY 時 session 尚未被 runVictorySequence 取走，仍寫入 */
   const handleVictoryClear = useCallback((clear: VictoryClear) => {
     recordLevelClear(clear)
       .then((outcome) => {
-        if (outcome?.recorded) setVictoryExpGained(outcome.expGained);
+        if (outcome?.recorded) {
+          setVictoryExpGained(outcome.expGained);
+          setVictoryJiyuanGained(outcome.jiyuanGained);
+          setVictoryIsFirstClear(outcome.previous === null);
+        }
       })
       .catch((e) => console.error('通關紀錄寫入失敗', e));
   }, []);
@@ -514,6 +349,32 @@ const App: React.FC = () => {
     battleEndedRef.current = false; turnLockRef.current = false;
     triggeredHpThresholdsRef.current = new Set();
     answerRemainingRef.current = null; setDamagePopup(null);
+    streakRef.current = 0; setCurrentStreak(0); maxStreakRef.current = 0;
+    correctCountRef.current = 0; wrongCountRef.current = 0;
+    questionWrongThisTurnRef.current = false;
+    sessionMistakesRef.current = [];
+    setBattleSummary(null);
+    const party = loadPartyState();
+    const activeSlots = (party.presets[party.activePreset] ?? party.presets[0]).slots;
+    const initSlots = initBattleSkillSlots(activeSlots);
+    const cleanBuffs = emptyBattleBuffs();
+    skillSlotsRef.current = initSlots;
+    skillBuffsRef.current = cleanBuffs;
+    setSkillSlots(initSlots);
+    setSkillBuffs(cleanBuffs);
+    setSkillToast(null);
+    setSkillCastVfx(null);
+    if (skillToastTimerRef.current != null) {
+      window.clearTimeout(skillToastTimerRef.current);
+      skillToastTimerRef.current = null;
+    }
+    if (skillVfxTimerRef.current != null) {
+      window.clearTimeout(skillVfxTimerRef.current);
+      skillVfxTimerRef.current = null;
+    }
+    usedL1QuestionsRef.current = new Set();
+    level1StateRef.current = null;
+    setLevel1State(null);
   }, []);
   const settleStamina = useCallback((outcome: 'victory' | 'defeat' | 'exit') => {
     const shouldRefund = staminaGuardRef.current.settle(outcome);
@@ -576,7 +437,6 @@ const App: React.FC = () => {
     setStaminaRefunded(false);
     setIsInkActive(false);
     setIsPlayerHurt(false);
-    setIsScreenFadingOut(true);
 
     setTimeout(() => {
       gameInstanceIdRef.current++;
@@ -589,7 +449,6 @@ const App: React.FC = () => {
       setIsAutoPlaying(false);
       setSpeedMultiplier(1);
       setShowInputPadUI(false);
-      setShowQuestionUI(false);
       setShowSlotsUI(false);
       setSkillPanelShown(false);
       setShuffledOptions([]);
@@ -611,10 +470,6 @@ const App: React.FC = () => {
         usedIndices: new Set(),
         isPaused: false
       }));
-
-      setTimeout(() => {
-        setIsScreenFadingOut(false);
-      }, 50);
     }, 200);
   }, [clearVisualEffects, resetBattleRefs, settleStamina]);
 
@@ -640,15 +495,17 @@ const App: React.FC = () => {
       const elapsed = Math.min(Math.max((performance.now() - lastTickAtRef.current) / (1000 * timeScale), 0), 1);
       answerRemainingRef.current = Math.min(Math.max(gs.timer - elapsed, 0), TURN_TIME);
     }
+    const targetSlot = gs.userInput.findIndex(s => !s.char);
+    if (targetSlot === -1 || gs.usedIndices.has(idx)) return;
     setGameState(p => {
       const n = p.userInput.findIndex(s => !s.char);
       if (n === -1 || p.usedIndices.has(idx)) return p;
       const nInput = [...p.userInput];
       nInput[n] = { char, originIndex: idx };
-      setLastImpactIndex(n);
-      setTimeout(() => setLastImpactIndex(null), 400 * timeScale);
       return { ...p, userInput: nInput, usedIndices: new Set(p.usedIndices).add(idx) };
     });
+    setLastImpactIndex(targetSlot);
+    window.setTimeout(() => setLastImpactIndex(prev => (prev === targetSlot ? null : prev)), 400 * timeScale);
   }, [timeScale]);
 
   const startLevelSequence = useCallback(async (index: number, id: number, isRetry: boolean = false) => {
@@ -657,7 +514,7 @@ const App: React.FC = () => {
     if (!target || !target.answers || target.answers.length === 0) return;
 
     clearVisualEffects();
-    if (!isRetry) { setShowInputPadUI(false); setShowQuestionUI(false); setShowSlotsUI(false); }
+    if (!isRetry) { setShowInputPadUI(false); setShowSlotsUI(false); }
     await new Promise(r => setTimeout(r, (isRetry ? 50 : 100) * timeScale));
     if (gameInstanceIdRef.current !== id) return;
 
@@ -673,50 +530,54 @@ const App: React.FC = () => {
       usedIndices: new Set()
     }));
 
-    setShuffledOptions(target.options && target.options.length > 0 ? target.options : buildQuestionBoard(target));
+    if (target.options && target.options.length > 0) {
+      setShuffledOptions(target.options);
+    } else {
+      const { buildFallbackBoard } = await loadQuestionBankModule();
+      if (gameInstanceIdRef.current !== id) return;
+      setShuffledOptions(buildFallbackBoard(target));
+    }
 
-    if (!skillPanelShown) setSkillPanelShown(true);
+    setSkillPanelShown(true);
     setShowInputPadUI(true);
     await new Promise(r => setTimeout(r, (isRetry ? 50 : 250) * timeScale));
     if (gameInstanceIdRef.current !== id) return;
 
     if (battleEndedRef.current) return;
     setSuppressExitAnim(isRetry);
-    setShowQuestionUI(true);
     setShowSlotsUI(true);
     turnLockRef.current = false; // 新回合開始，重新接受結算
     answerRemainingRef.current = null;
     setGameState(p => ({ ...p, isTurnActive: true }));
-  }, [skillPanelShown, timeScale, clearVisualEffects]);
+  }, [timeScale, clearVisualEffects]);
 
-  const fetchQuestionsForLevel = async (level: LevelConfig, delayMs = 0) => {
+  const fetchQuestionsForLevel = useCallback(async (level: LevelConfig, delayMs = 0) => {
     setIsQuestionsFetching(true);
     try {
       // 入陣小視窗須立刻可按「深入不毛」：預設不再假裝感應延遲（delayMs 可覆寫）
-      if (delayMs > 0) await new Promise(r => setTimeout(r, delayMs));
+      const [qbMod] = await Promise.all([
+        loadQuestionBankModule(),
+        delayMs > 0 ? new Promise(r => setTimeout(r, delayMs)) : Promise.resolve(),
+      ]);
 
-      const filtered: Question[] = FULL_QUESTION_BANK
-        .filter(q => level.sheetIds.includes(Number(q.id)))
-        .map(q => ({
-          ...q,
-          options: buildQuestionBoard(q)
-        }))
-        .sort((a, b) => a.id - b.id);
-
-      setLevelQuestions(filtered);
+      const enrichedLevel = qbMod.enrichLevelWithSpeeches(level);
+      setCurrentLevel(prev => (prev && prev.id === level.id ? enrichedLevel : prev));
+      setLevelQuestions(qbMod.buildQuestionsForLevel(enrichedLevel));
     } catch (e) {
       console.error("題庫讀取失敗:", e);
       alert("題庫讀取失敗，請檢查題庫文件格式");
     } finally {
       setIsQuestionsFetching(false);
     }
-  };
+  }, []);
 
   const startGame = useCallback(async (testMode: boolean = false, waitBeforeIntro?: Promise<void>) => {
     if (!currentLevel || levelQuestions.length === 0 || isQuestionsFetching) return;
 
     const instanceId = ++gameInstanceIdRef.current;
     setVictoryExpGained(0);
+    setVictoryJiyuanGained(0);
+    setVictoryIsFirstClear(false);
     battleRecorder.begin(currentLevel.id, !testMode);
     audioManagerRef.current?.resetBattleMusic();
     try {
@@ -726,9 +587,17 @@ const App: React.FC = () => {
       const order = newBattleOrder(levelQuestions);
       battleQuestionsRef.current = order;
       setBattleQuestions(order);
+      let firstQuestionIdx = 0;
+      if (currentLevel.id === 1) {
+        const initL1 = createLevel1PhaseState(1);
+        level1StateRef.current = initL1;
+        setLevel1State(initL1);
+        firstQuestionIdx = pickQuestionIndexForPhase(order, 1, new Set(), 0);
+        usedL1QuestionsRef.current = new Set([firstQuestionIdx]);
+      }
       setGameState(prev => ({
         ...prev, status: GameStatus.PLAYING, isTurnActive: false, enemyHp: BOSS_MAX_HP, maxEnemyHp: BOSS_MAX_HP,
-        playerHp: 0, maxPlayerHp: MAX_HP, currentQuestionIndex: 0
+        playerHp: 0, maxPlayerHp: MAX_HP, currentQuestionIndex: firstQuestionIdx
       }));
       if (waitBeforeIntro) {
         // 入陣轉場：主頁滑出、交接完成後，才開始原有開場動畫
@@ -763,7 +632,9 @@ const App: React.FC = () => {
       setIntroStage('playing');
       battleRecorder.startClock();
       await startLevelSequence(0, instanceId);
-    } catch (e) { }
+    } catch (e) {
+      console.error('startGame failed:', e);
+    }
   }, [currentLevel, levelQuestions, isQuestionsFetching, triggerBossSpeechAction, startLevelSequence, battleRecorder, resetBattleRefs]);
 
   /** 勝利演出：門檻／勝利台詞 → 結算寫入 EXP（guest／Firebase）→ VICTORY 畫面 */
@@ -780,16 +651,38 @@ const App: React.FC = () => {
     // 結算當刻入帳：先 takeVictoryClear，再 recordLevelClear（與 useBattleRecorder 備援互斥，只寫一次）
     const clear = battleRecorder.takeVictoryClear();
     let gained = 0;
+    let jiyuanGained = 0;
+    let isFirstClear = false;
+    let clearScore: number | null = null;
+    let isNewBest = false;
     if (clear) {
       try {
         const outcome = await recordLevelClear(clear);
-        if (outcome?.recorded) gained = outcome.expGained;
+        if (outcome?.recorded) {
+          gained = outcome.expGained;
+          jiyuanGained = outcome.jiyuanGained;
+          isFirstClear = outcome.previous === null;
+          clearScore = outcome.clearScore;
+          isNewBest = outcome.improved;
+        }
       } catch (e) {
         console.error('通關紀錄寫入失敗', e);
       }
     }
     if (gameInstanceIdRef.current !== id) return;
+    setBattleSummary({
+      timeMs: clear ? clear.timeMs : null,
+      clearScore,
+      isNewBest,
+      correctCount: correctCountRef.current,
+      wrongCount: wrongCountRef.current,
+      maxStreak: maxStreakRef.current,
+      mistakes: sessionMistakesRef.current,
+      preBattleReviewed: preBattleReviewedRef.current,
+    });
     setVictoryExpGained(gained);
+    setVictoryJiyuanGained(jiyuanGained);
+    setVictoryIsFirstClear(isFirstClear);
     setGameState(p => ({ ...p, status: GameStatus.VICTORY, isTurnActive: false }));
   }, [currentLevel, triggerBossSpeechAction, settleStamina, battleRecorder]);
 
@@ -812,6 +705,16 @@ const App: React.FC = () => {
       }
     }
     if (gameInstanceIdRef.current !== id) return;
+    setBattleSummary({
+      timeMs: null,
+      clearScore: null,
+      isNewBest: false,
+      correctCount: correctCountRef.current,
+      wrongCount: wrongCountRef.current,
+      maxStreak: maxStreakRef.current,
+      mistakes: sessionMistakesRef.current,
+      preBattleReviewed: preBattleReviewedRef.current,
+    });
     setStaminaRefunded(refunded);
     setGameState(x => ({ ...x, status: GameStatus.GAME_OVER, isTurnActive: false }));
   }, [currentLevel, settleStamina]);
@@ -823,8 +726,19 @@ const App: React.FC = () => {
     // 速度傷害：以完成作答當刻的剩餘秒數計算（不受其後動畫延遲影響）
     const remainingSeconds = answerRemainingRef.current ?? gameStateRef.current.timer;
     answerRemainingRef.current = null;
-    const { damage, multiplier: speedMult } = computeDamageDetail({ baseDamage: CORRECT_ANSWER_DAMAGE, remainingSeconds, totalSeconds: TURN_TIME });
+    const { damage: rawDamage, multiplier: speedMult } = computeDamageDetail({ baseDamage: CORRECT_ANSWER_DAMAGE, remainingSeconds, totalSeconds: TURN_TIME });
+    const damage = applySkillDamageBoost(rawDamage, skillBuffsRef.current);
     battleRecorder.noteCorrectAnswer(); // 答對計數（經驗改為通關 +100）
+    correctCountRef.current += 1;
+    streakRef.current += 1;
+    setCurrentStreak(streakRef.current);
+    if (streakRef.current > maxStreakRef.current) maxStreakRef.current = streakRef.current;
+    const activeStreak = streakRef.current;
+    const answeredQ = battleQuestionsRef.current[gameStateRef.current.currentQuestionIndex];
+    if (answeredQ && !questionWrongThisTurnRef.current) {
+      markMasteredInNotebook(currentLevel.id, answeredQ.question);
+    }
+    questionWrongThisTurnRef.current = false;
     try {
       setGameState(p => ({ ...p, isTurnActive: false }));
       setIsConverging(true); setIsInputPadExiting(true);
@@ -835,20 +749,36 @@ const App: React.FC = () => {
       if (gameInstanceIdRef.current !== id) return;
       setIsConverging(false); setEnemyAnimState('hurt'); setIsScreenShaking(true); setIsPlayerSlashActive(true);
       const popupId = ++damagePopupIdRef.current;
-      setDamagePopup({ id: popupId, damage, multiplier: speedMult });
+      setDamagePopup({ id: popupId, damage, multiplier: speedMult, streak: activeStreak });
       setTimeout(() => setDamagePopup(p => (p && p.id === popupId ? null : p)), 1400 * timeScale);
-      const newHp = Math.max(0, gameStateRef.current.enemyHp - damage);
-      const isBossDefeated = newHp <= 0;
+      let newHp = Math.max(0, gameStateRef.current.enemyHp - damage);
+      let isBossDefeated = newHp <= 0;
+      let phaseAnnouncement: string | null = null;
+      let nextPhaseForQuestion: 1 | 2 | 3 | null = null;
+
+      if (currentLevel.id === 1 && level1StateRef.current) {
+        const l1Res = applyDamageToLevel1State(level1StateRef.current, damage);
+        level1StateRef.current = l1Res.nextState;
+        setLevel1State(l1Res.nextState);
+        newHp = l1Res.hudEnemyHp;
+        isBossDefeated = l1Res.allDefeated;
+        phaseAnnouncement = l1Res.announcement;
+        nextPhaseForQuestion = l1Res.nextState.phase;
+      }
+
       if (isBossDefeated) {
         battleEndedRef.current = true; // 立即封鎖計時器／其他結算
         battleRecorder.markVictoryDecided(); // 勝負已定：停止通關計時
       }
       setGameState(p => ({ ...p, enemyHp: newHp }));
-      const thresholdSpeeches = collectThresholdSpeeches(currentLevel, newHp);
+      const thresholdSpeeches = currentLevel.id === 1 ? [] : collectThresholdSpeeches(currentLevel, newHp);
       const questionIndex = gameStateRef.current.currentQuestionIndex;
-      const questionsExhausted = isQuestionsExhausted(battleQuestionsRef.current, questionIndex);
+      const questionsExhausted =
+        currentLevel.id === 1
+          ? usedL1QuestionsRef.current.size >= battleQuestionsRef.current.length
+          : isQuestionsExhausted(battleQuestionsRef.current, questionIndex);
       // 收起題目與格子，並保留原有的命中演出時間
-      setTimeout(() => { setShowQuestionUI(false); setShowSlotsUI(false); }, 200 * timeScale);
+      setTimeout(() => { setShowSlotsUI(false); }, 200 * timeScale);
       await new Promise(r => setTimeout(r, 1000 * timeScale));
       if (gameInstanceIdRef.current !== id) return;
       clearVisualEffects();
@@ -857,6 +787,11 @@ const App: React.FC = () => {
       if (isBossDefeated) {
         await runVictorySequence(id, thresholdSpeeches);
         return;
+      }
+
+      if (phaseAnnouncement) {
+        await triggerBossSpeechAction(phaseAnnouncement, id);
+        if (gameInstanceIdRef.current !== id) return;
       }
 
       for (const msg of thresholdSpeeches) {
@@ -875,10 +810,27 @@ const App: React.FC = () => {
         }
         return;
       }
-      const nextIndex = questionsExhausted ? 0 : questionIndex + 1; // 'loop'：由第一題重新開始
+      let nextIndex = questionsExhausted ? 0 : questionIndex + 1; // 'loop'：由第一題重新開始
+      if (currentLevel.id === 1 && nextPhaseForQuestion) {
+        if (questionsExhausted) usedL1QuestionsRef.current = new Set();
+        nextIndex = pickQuestionIndexForPhase(
+          battleQuestionsRef.current,
+          nextPhaseForQuestion,
+          usedL1QuestionsRef.current,
+          nextIndex,
+        );
+        usedL1QuestionsRef.current.add(nextIndex);
+      }
+      const ticked = tickBattleSkillsAfterTurn(skillSlotsRef.current, skillBuffsRef.current);
+      skillSlotsRef.current = ticked.slots;
+      skillBuffsRef.current = ticked.buffs;
+      setSkillSlots(ticked.slots);
+      setSkillBuffs(ticked.buffs);
       setGameState(p => ({ ...p, currentQuestionIndex: nextIndex }));
       startLevelSequence(nextIndex, id);
-    } catch (e) {}
+    } catch (e) {
+      console.error('onCorrectAnswer failed:', e);
+    }
   }, [currentLevel, timeScale, acquireTurnLock, collectThresholdSpeeches, runVictorySequence, runDefeatSequence, startLevelSequence, triggerBossSpeechAction, clearVisualEffects, battleRecorder]);
 
   /**
@@ -889,13 +841,31 @@ const App: React.FC = () => {
     if (!currentLevel) return;
     if (!acquireTurnLock()) return;
     const id = gameInstanceIdRef.current;
+    if (damageOverride == null) {
+      streakRef.current = 0;
+      setCurrentStreak(0);
+      wrongCountRef.current += 1;
+      questionWrongThisTurnRef.current = true;
+      const missedQ = battleQuestionsRef.current[gameStateRef.current.currentQuestionIndex];
+      if (missedQ) {
+        sessionMistakesRef.current = upsertBattleMistake(sessionMistakesRef.current, currentLevel.id, missedQ, isTimeout);
+        recordMistakeInNotebook(currentLevel.id, missedQ);
+      }
+    }
     try {
       setGameState(p => ({ ...p, isTurnActive: false }));
       setIsInputErrorDimmed(true); setSuppressExitAnim(false);
       await new Promise(r => setTimeout(r, 500 * timeScale));
       if (gameInstanceIdRef.current !== id) return;
       const attackStyle = getBossAttackStyle(currentLevel);
-      const newPlayerHp = playerHpAfterBossHit(gameStateRef.current.playerHp, damageOverride ?? WRONG_ANSWER_DAMAGE);
+      const hasEnragedBoss = Boolean(
+        currentLevel.id === 1 && level1StateRef.current?.bosses.some((b) => b.hp > 0 && b.enraged),
+      );
+      const rawAfterHit = playerHpAfterBossHit(gameStateRef.current.playerHp, damageOverride ?? WRONG_ANSWER_DAMAGE);
+      const newPlayerHp =
+        hasEnragedBoss && damageOverride == null
+          ? Math.max(0, rawAfterHit - Math.round(WRONG_ANSWER_DAMAGE * (ENRAGE_DAMAGE_MULTIPLIER - 1)))
+          : rawAfterHit;
       if (newPlayerHp <= 0) battleEndedRef.current = true;
       setEnemyAnimState('attack');
       if (isWeaponAttackStyle(attackStyle)) {
@@ -921,7 +891,7 @@ const App: React.FC = () => {
         setIsSlotsFalling(true);
         await new Promise(r => setTimeout(r, 300 * timeScale));
         if (gameInstanceIdRef.current !== id) return;
-        setShowSlotsUI(false); setShowQuestionUI(false);
+        setShowSlotsUI(false);
       } else {
         await new Promise(r => setTimeout(r, 640 * timeScale));
         if (gameInstanceIdRef.current !== id) return;
@@ -936,7 +906,7 @@ const App: React.FC = () => {
         setIsSlotsFalling(true);
         await new Promise(r => setTimeout(r, 300 * timeScale));
         if (gameInstanceIdRef.current !== id) return;
-        setShowSlotsUI(false); setShowQuestionUI(false);
+        setShowSlotsUI(false);
         setGameState(p => ({ ...p, playerHp: newPlayerHp }));
       }
       await new Promise(r => setTimeout(r, 1000 * timeScale));
@@ -950,7 +920,9 @@ const App: React.FC = () => {
       if (gameInstanceIdRef.current !== id) return;
       clearVisualEffects();
       startLevelSequence(gameStateRef.current.currentQuestionIndex, id, true);
-    } catch (e) {}
+    } catch (e) {
+      console.error('triggerEnemyAttack failed:', e);
+    }
   }, [currentLevel, timeScale, acquireTurnLock, runDefeatSequence, startLevelSequence, clearVisualEffects]);
 
   useEffect(() => {
@@ -977,16 +949,23 @@ const App: React.FC = () => {
   useEffect(() => {
     if (gameState.status === GameStatus.PLAYING && gameState.isTurnActive && !gameState.isPaused && !bossSpeechMsg) {
       lastTickAtRef.current = performance.now();
+      let pulseTimeout: number | null = null;
       timerRef.current = window.setInterval(() => {
         lastTickAtRef.current = performance.now();
-        setGameState(p => {
-          const newTime = p.timer <= 1 ? 0 : p.timer - 1;
-          if (newTime <= 10 && newTime > 0) { setIsTimerPulse(true); setTimeout(() => setIsTimerPulse(false), 500 * timeScale); }
-          return { ...p, timer: newTime };
-        });
+        const nextTime = gameStateRef.current.timer <= 1 ? 0 : gameStateRef.current.timer - 1;
+        setGameState(p => ({ ...p, timer: p.timer <= 1 ? 0 : p.timer - 1 }));
+        if (nextTime <= 10 && nextTime > 0) {
+          setIsTimerPulse(true);
+          if (pulseTimeout != null) window.clearTimeout(pulseTimeout);
+          pulseTimeout = window.setTimeout(() => setIsTimerPulse(false), 500 * timeScale);
+        }
       }, 1000 * timeScale);
+      return () => {
+        if (timerRef.current != null) clearInterval(timerRef.current);
+        if (pulseTimeout != null) window.clearTimeout(pulseTimeout);
+      };
     }
-    return () => clearInterval(timerRef.current!);
+    return () => { if (timerRef.current != null) clearInterval(timerRef.current); };
   }, [gameState.status, gameState.isTurnActive, gameState.isPaused, bossSpeechMsg, timeScale]);
 
   useEffect(() => { if (gameState.timer === 0 && gameState.isTurnActive) triggerEnemyAttack(true); }, [gameState.timer, gameState.isTurnActive, triggerEnemyAttack]);
@@ -1004,17 +983,57 @@ const App: React.FC = () => {
     }
   }, [gameState.userInput, gameState.isTurnActive, gameState.isPaused, currentQuestion, onCorrectAnswer, triggerEnemyAttack, bossSpeechMsg]);
 
+  const handleCastSkill = useCallback((slotIndex: number) => {
+    const gs = gameStateRef.current;
+    if (!gs.isTurnActive || gs.isPaused || battleEndedRef.current) return;
+    const q = battleQuestionsRef.current[gs.currentQuestionIndex];
+    const toastId = ++skillToastIdRef.current;
+    const res = castBattleSkill({
+      slots: skillSlotsRef.current,
+      slotIndex,
+      buffs: skillBuffsRef.current,
+      maxPlayerHp: gs.maxPlayerHp,
+      options: shuffledOptions,
+      answers: q?.answers ?? [],
+      usedIndices: gs.usedIndices,
+      toastId,
+      currentStreak: streakRef.current,
+    });
+    if (!res.casted) return;
+    skillSlotsRef.current = res.slots;
+    skillBuffsRef.current = res.buffs;
+    setSkillSlots(res.slots);
+    setSkillBuffs(res.buffs);
+    if (res.healAmount > 0 || res.timerBonusSec > 0) {
+      setGameState(p => applySkillStateDelta(p, res.healAmount, res.timerBonusSec, TURN_TIME));
+    }
+    if (res.toast) {
+      const casterSlot = res.slots[slotIndex];
+      setSkillToast(res.toast);
+      setSkillCastVfx({ ...res.toast, avatar: casterSlot?.avatar });
+      if (skillToastTimerRef.current != null) window.clearTimeout(skillToastTimerRef.current);
+      skillToastTimerRef.current = window.setTimeout(() => {
+        setSkillToast(cur => (cur && cur.id === toastId ? null : cur));
+      }, 2100);
+      if (skillVfxTimerRef.current != null) window.clearTimeout(skillVfxTimerRef.current);
+      skillVfxTimerRef.current = window.setTimeout(() => {
+        setSkillCastVfx(cur => (cur && cur.id === toastId ? null : cur));
+      }, 1200);
+    }
+  }, [shuffledOptions]);
+
   const handleLogin = useCallback(() => {
     if (!isAuthorized) return;
     audioManagerRef.current?.unlockAudio();
     setIsLoginExiting(true);
     setTimeout(() => {
       setIsLoggedIn(true);
-    }, 1000);
+    }, 450);
   }, [isAuthorized]);
 
   // Boss 立繪版面＋落地場景（cover 填滿戰鬥區；背景與立繪同一 transform）
-  const battleImg = currentLevel ? (currentLevel.battleImg ?? currentLevel.bossImg) : '';
+  const activeMultiBossImg = level1State && level1State.bosses.length === 1 ? level1State.bosses[0].img : null;
+  const battleImg = currentLevel ? (activeMultiBossImg ?? currentLevel.battleImg ?? currentLevel.bossImg) : '';
   const battleKey = battleAnchorKey(battleImg);
   const battleAnchor = BATTLE_ANCHORS[battleKey];
   const battleScene = BATTLE_SCENES[battleKey] ?? null;
@@ -1038,7 +1057,7 @@ const App: React.FC = () => {
     battleChunksWarmRef.current = true;
     const id = setTimeout(() => { preloadBattleChunks(); }, 1200);
     return () => clearTimeout(id);
-  });
+  }, [isAuthorized, isLoggedIn, gameState.status]);
 
   // 入陣：先跳出「深入不毛／驀然回首」小視窗（狀態 LOADING：讀題庫；主頁音樂照常播放），同時背景預載戰鬥資源。
   // 視窗開著時主頁預覽動畫原地暫停、陀螺儀凍結（取消後由同一位置繼續；深入不毛則由此進度接到戰鬥）
@@ -1049,10 +1068,21 @@ const App: React.FC = () => {
     setEnterAssetsReady(false);
     setHomeBox(null);
     setCurrentLevel(l);
+    preBattleReviewedRef.current = false;
     setGameState(p => ({ ...p, status: GameStatus.LOADING }));
-    fetchQuestionsForLevel(l, 0);
+    void fetchQuestionsForLevel(l, 0);
     Promise.all([preloadBattleImages(l), preloadBattleChunks()]).then(() => setEnterAssetsReady(true));
-  }, [enterPhase]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [enterPhase, fetchQuestionsForLevel]);
+
+  const handleShowCharacterDetail = useCallback((char: CharacterDetailProps['char']) => {
+    setViewingCharacter(char);
+    setGameState(p => ({ ...p, status: GameStatus.CHARACTER_DETAIL }));
+  }, []);
+
+  const handleBackFromDetail = useCallback(() => {
+    setViewingCharacter(null);
+    setGameState(p => ({ ...p, status: GameStatus.MENU }));
+  }, []);
 
   // 驀然回首：只關閉小視窗、留在主頁（不淡出整頁）；主頁音樂未曾停，預覽動畫與陀螺儀由暫停處繼續
   const handleEnterCancel = useCallback(() => {
@@ -1204,7 +1234,7 @@ const App: React.FC = () => {
       {/* 無落地場景資料時，沿用舊式獨立背景；有 BATTLE_SCENES 時改由 BattleArea 與立繪共用容器 */}
       {!battleScene && (
         <div className={`global-scene-bg battle-scene-layer absolute top-0 left-0 w-full h-[62%] z-[0] ${((enemyAnimState === 'attack' && currentLevel?.id !== 6) || isInputErrorDimmed || isSpeechDimmed) ? 'bg-attack-dim' : ''}`}
-          style={{ backgroundImage: currentLevel ? `url("${currentLevel.bgImg}")` : 'none', backgroundSize: 'cover', backgroundRepeat: 'no-repeat', backgroundPosition: 'center 40%', backgroundColor: '#0a0a0a', opacity: gameState.status === GameStatus.PLAYING && (introStage !== 'none' || enterHold) ? 1 : 0, transition: 'opacity 0.7s, filter var(--bg-dim-duration, 400ms)', '--bg-dim-duration': `${bgDimDuration}ms` } as any} />
+          style={{ backgroundImage: currentLevel ? `url("${currentLevel.bgImg}")` : 'none', backgroundSize: 'cover', backgroundRepeat: 'no-repeat', backgroundPosition: 'center 40%', backgroundColor: '#0a0a0a', opacity: gameState.status === GameStatus.PLAYING && (introStage !== 'none' || enterHold) ? 1 : 0, transition: 'opacity 0.7s, filter var(--bg-dim-duration, 400ms)', '--bg-dim-duration': `${bgDimDuration}ms` } as React.CSSProperties} />
       )}
 
       <div className={`gold-divider ${gameState.status === GameStatus.PLAYING && introStage !== 'none' ? 'active' : ''}`} style={{ bottom: "40%" }} />
@@ -1212,21 +1242,80 @@ const App: React.FC = () => {
       {isLoggedIn && gameState.status === GameStatus.PLAYING && (
         <Suspense fallback={<SoftFallback />}>
         <>
-          <BattleArea levelId={currentLevel?.id || 0} enemyAnim={enemyAnimState} isBossSlashActive={isBossSlashActive} isPlayerSlashActive={isPlayerSlashActive} introStage={introStage} bossName={currentLevel?.bossName || ""} bossImg={battleImg} bgImg={currentLevel?.bgImg} speedMultiplier={speedMultiplier} attackStyle={getBossAttackStyle(currentLevel)} weaponLayers={currentLevel?.weaponLayers} layout={battleLayout} scene={battleScene} sceneBox={battleSceneBox} bgDimmed={((enemyAnimState === 'attack' && currentLevel?.id !== 6) || isInputErrorDimmed || isSpeechDimmed)} bgDimDuration={bgDimDuration} holdScene={enterHold} inheritBreathOrigin={activeHomeBox?.breatheOrigin ?? null} />
+          <BattleArea levelId={currentLevel?.id || 0} enemyAnim={enemyAnimState} isBossSlashActive={isBossSlashActive} isPlayerSlashActive={isPlayerSlashActive} introStage={introStage} bossName={level1State ? level1State.bosses.map(b => b.name).join('・') : (currentLevel?.bossName || "")} bossImg={level1State?.bosses[0]?.img ?? battleImg} bgImg={currentLevel?.bgImg} speedMultiplier={speedMultiplier} attackStyle={getBossAttackStyle(currentLevel)} weaponLayers={currentLevel?.weaponLayers} layout={battleLayout} scene={battleScene} sceneBox={battleSceneBox} bgDimmed={((enemyAnimState === 'attack' && currentLevel?.id !== 6) || isInputErrorDimmed || isSpeechDimmed)} bgDimDuration={bgDimDuration} holdScene={enterHold} inheritBreathOrigin={activeHomeBox?.breatheOrigin ?? null} multiBoss={level1State} />
           <DamageMultiplierPopup popup={damagePopup} timeScale={timeScale} />
-          <div className="battle-input-zone absolute bottom-0 left-0 w-full z-[80] h-[40%] overflow-hidden" style={{ backgroundColor: 'var(--app-bg)' }}>
-            <InputPad options={shuffledOptions} usedIndices={gameState.usedIndices} disabled={!gameState.isTurnActive || gameState.isPaused} onOptionClick={handleOptionClickAction} isEnemyAttacking={isInputErrorDimmed} showUI={showInputPadUI} isExiting={isInputPadExiting} suppressExitAnim={suppressExitAnim} />
+          {/* 主動技發動國風水墨鎏金特效（非阻擋覆蓋層，1.2 秒自動卸載） */}
+          {skillCastVfx && (
+            <div
+              key={skillCastVfx.id}
+              data-testid="skill-cast-vfx"
+              className="absolute inset-0 z-[9600] pointer-events-none overflow-hidden flex items-start justify-center pt-[19%]"
+              aria-hidden="true"
+            >
+              <div className="gf-skill-vfx-ring" />
+              <div
+                className="gf-skill-vfx-banner relative w-[92%] max-w-[356px] px-4 py-2.5 rounded-2xl border flex items-center gap-3"
+                style={{
+                  background: 'linear-gradient(90deg, rgba(8,19,15,0.22) 0%, rgba(12,28,22,0.94) 18%, rgba(18,38,30,0.96) 50%, rgba(12,28,22,0.94) 82%, rgba(8,19,15,0.22) 100%)',
+                  borderColor: 'rgba(240, 212, 132, 0.78)',
+                  boxShadow: '0 0 32px rgba(212, 175, 55, 0.45), inset 0 0 18px rgba(253, 224, 71, 0.22)',
+                }}
+              >
+                {skillCastVfx.avatar && (
+                  <div className="w-11 h-11 rounded-full overflow-hidden border-2 border-[#f0d484] shrink-0 bg-[#0d1c17] shadow-[0_0_14px_rgba(240,212,132,0.55)]">
+                    <img
+                      src={skillCastVfx.avatar}
+                      alt=""
+                      draggable={false}
+                      className="w-full h-full object-cover object-top scale-125"
+                    />
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#d4af37] text-[#141008] font-black tracking-widest">
+                      {skillCastVfx.caster}
+                    </span>
+                    <span
+                      className="text-[18px] font-black tracking-[0.16em] text-[#fef3c7] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] truncate"
+                      style={{ fontFamily: 'var(--font-display)' }}
+                    >
+                      {skillCastVfx.skillName}
+                    </span>
+                  </div>
+                  <div
+                    className="text-[11px] font-bold text-[#fde68a] tracking-wider mt-0.5 truncate"
+                    style={{ fontFamily: 'var(--font-display)' }}
+                  >
+                    ✦ {skillCastVfx.summary}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+          <div className="battle-input-zone gf-shanshui-battle-tray absolute bottom-0 left-0 w-full z-[80] h-[40%] overflow-hidden">
+            <InputPad options={shuffledOptions} usedIndices={gameState.usedIndices} eliminatedIndices={skillBuffs.eliminatedIndices} disabled={!gameState.isTurnActive || gameState.isPaused} onOptionClick={handleOptionClickAction} isEnemyAttacking={isInputErrorDimmed} showUI={showInputPadUI} isExiting={isInputPadExiting} suppressExitAnim={suppressExitAnim} theme={theme} />
             <BossSpeech message={bossSpeechMsg} bossName={currentLevel?.bossName || ""} duration={isFatalDefeat ? 99999 : 2000 * timeScale} isFatal={isFatalDefeat} theme={theme} />
           </div>
           <div className="absolute left-0 w-full h-[10px] bg-black z-[90] transition-opacity duration-500" style={{ bottom: "calc(40% + 1px)" /* 頂緣 ≡ battlePlayerHpTopY（綠線三角） */, opacity: ['player_hp','input_pad','ready','playing'].includes(introStage) && !isFatalDefeat ? 1 : 0 }}>
             <div className="hp-text">{Math.floor(gameState.playerHp)} / {gameState.maxPlayerHp}</div>
             <div className={`absolute inset-0 bg-[#28a745] z-[33] hp-bar-gpu-layer ${introStage === 'player_hp' ? 'hp-fill-slow' : 'hp-fill-hit'}`} style={{ transform: `scaleX(${gameState.playerHp/gameState.maxPlayerHp})` }} />
           </div>
-          <div className={`absolute left-0 w-full h-[66px] z-[95] transition-all duration-700 transform ${skillPanelShown && !isFatalDefeat ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`} style={{ bottom: "calc(40% + 16px)" }}>
-            <SkillPanel />
+          <div className={`absolute left-0 w-full h-[66px] z-[130] transition-all duration-700 transform ${skillPanelShown && !isFatalDefeat ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`} style={{ bottom: "calc(40% + 16px)" }}>
+            <SkillPanel
+              slots={skillSlots}
+              buffs={skillBuffs}
+              currentStreak={currentStreak}
+              disabled={!gameState.isTurnActive || gameState.isPaused || Boolean(bossSpeechMsg)}
+              onCastSkill={handleCastSkill}
+              activeToast={skillToast}
+            />
             {isAutoPlaying && <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 px-6 py-2 bg-red-600 text-white text-[13px] font-black rounded-lg z-[110] animate-pulse border-2 border-white/40 shadow-[0_0_25px_red] tracking-[4px] uppercase">Auto Playing</div>}
           </div>
-          <div className="absolute left-0 w-full h-[42px] z-[100] flex flex-col items-center" style={{ bottom: "calc(40% + 82px)" }}>
+          <div className="absolute left-0 w-full z-[110] flex flex-col items-center" style={{ bottom: "calc(40% + 92px)" }}>
+             <QuestionBox question={currentQuestion} showUI={showSlotsUI && !isFatalDefeat} noExitAnim={suppressExitAnim} />
+          </div>
+          <div className="absolute left-0 w-full h-[42px] z-[100] flex flex-col items-center" style={{ bottom: "calc(40% + 144px)" }}>
              <SlotsInterface userInput={gameState.userInput} showUI={showSlotsUI && !isFatalDefeat} isFalling={isSlotsFalling} isConverging={isConverging} onSlotClear={idx => {
                 setGameState(p => {
                   const s = p.userInput[idx]; if (!s || !s.char || s.locked || p.isPaused) return p; // 預填格不能清除
@@ -1236,23 +1325,28 @@ const App: React.FC = () => {
                 });
              }} lastImpactIndex={lastImpactIndex} noExitAnim={suppressExitAnim} />
           </div>
-          <div className="absolute left-0 w-full z-[110] flex flex-col items-center" style={{ bottom: "calc(40% + 124px)" }}>
-             <QuestionBox question={currentQuestion} showUI={showSlotsUI && !isFatalDefeat} noExitAnim={suppressExitAnim} />
-          </div>
           <HUD gameState={gameState} introStage={introStage} onPause={() => setGameState(p => ({...p, isPaused: !p.isPaused}))} isTimerPulse={isTimerPulse} showInputPadUI={showInputPadUI && !isFatalDefeat} questionType={currentQuestion?.type} isDemoMode={isDemoMode} isAutoPlaying={isAutoPlaying} speedMultiplier={speedMultiplier} onAutoToggle={() => {
               if (!isAutoPlaying) { setIsAutoPlaying(true); setSpeedMultiplier(1); }
               else setIsAutoPlaying(false);
           }} onSpeedToggle={() => {
               // 倍數：1X → 3X → 5X → 1X（AUTO 開啟時才可見）
               setSpeedMultiplier(m => m === 1 ? 3 : m === 3 ? 5 : 1);
-          }} onDebugVictory={() => { setVictoryExpGained(0); setGameState(p => ({ ...p, status: GameStatus.VICTORY })); }} onDebugGameOver={() => triggerEnemyAttack(true, MAX_HP)} isDimmed={introStage === 'none' || introStage === 'starting'} theme={theme} />
+          }} onDebugVictory={() => { setVictoryExpGained(0); setVictoryJiyuanGained(0); setVictoryIsFirstClear(false); setGameState(p => ({ ...p, status: GameStatus.VICTORY })); }} onDebugGameOver={() => triggerEnemyAttack(true, MAX_HP)} isDimmed={introStage === 'none' || introStage === 'starting'} theme={theme} multiBoss={level1State} onSelectBossTarget={(idx) => {
+            if (!level1StateRef.current) return;
+            const updated = { ...level1StateRef.current, targetIdx: idx };
+            level1StateRef.current = updated;
+            setLevel1State(updated);
+          }} />
         </>
         </Suspense>
       )}
       </div>
 
       {isAuthorized && (
-      <div className={`absolute inset-0 transition-opacity ${enterPhase !== 'idle' ? 'duration-0' : 'duration-700'} ${showMenuScreen ? 'z-[500] opacity-100 pointer-events-auto' : 'z-0 opacity-0 pointer-events-none'}${enterPhase !== 'idle' ? ' enter-busy' : ''}${enterPhase === 'exit' ? (enterReduced ? ' enter-exit-reduced' : ' enter-exit') : ''}`}
+      <div
+        aria-hidden={!showMenuScreen}
+        inert={!showMenuScreen || undefined}
+        className={`absolute inset-0 transition-opacity ${enterPhase !== 'idle' ? 'duration-0' : 'duration-700'} ${showMenuScreen ? 'z-[500] opacity-100 pointer-events-auto' : 'z-0 opacity-0 pointer-events-none'}${enterPhase !== 'idle' ? ' enter-busy' : ''}${enterPhase === 'exit' ? (enterReduced ? ' enter-exit-reduced' : ' enter-exit') : ''}`}
         style={enterPhase === 'exit' ? { '--ee-dur': `${enterReduced ? ENTER_REDUCED_FADE_MS : ENTER_EXIT_MS}ms`, '--ee-item': `${ENTER_EXIT_ITEM_MS}ms`, '--ee-step': `${ENTER_EXIT_STAGGER_MS}ms`, '--ee-scene': `${enterReduced ? ENTER_REDUCED_SCENE_FADE_MS : ENTER_SCENE_FADE_MS}ms` } as React.CSSProperties : undefined}>
         <Suspense fallback={<SoftFallback />}>
         <MenuScreen
@@ -1260,20 +1354,15 @@ const App: React.FC = () => {
           onSelect={handleEnterLevel}
           hudLive={showMenuScreen}
           viewingCharacter={gameState.status === GameStatus.CHARACTER_DETAIL ? viewingCharacter : null}
-          onShowCharacterDetail={(char) => {
-            setViewingCharacter(char);
-            setGameState(p => ({ ...p, status: GameStatus.CHARACTER_DETAIL }));
-          }}
-          onBackFromDetail={() => {
-            setViewingCharacter(null);
-            setGameState(p => ({ ...p, status: GameStatus.MENU }));
-          }}
+          onShowCharacterDetail={handleShowCharacterDetail}
+          onBackFromDetail={handleBackFromDetail}
           theme={theme}
           onThemeToggle={handleThemeToggle}
           bgmEnabled={bgmEnabled}
           onBgmToggle={handleBgmToggle}
           bgmVolume={bgmVolume}
           onVolumeChange={handleVolumeChange}
+          onOpenRepractice={() => setRepracticeTarget({ open: true, levelId: null })}
         />
         </Suspense>
       </div>
@@ -1282,39 +1371,101 @@ const App: React.FC = () => {
 
       {isLoggedIn && gameState.status === GameStatus.GAME_OVER && (
         <Suspense fallback={<SoftFallback />}>
-          <GameOverScreen onRestart={resetToStart} staminaRefunded={staminaRefunded} />
+          <GameOverScreen onRestart={resetToStart} staminaRefunded={staminaRefunded} levelId={currentLevel?.id} mistakes={battleSummary?.mistakes} />
         </Suspense>
       )}
 
       {isLoggedIn && gameState.status === GameStatus.VICTORY && (
         <Suspense fallback={<SoftFallback />}>
-          <VictoryScreen onRestart={resetToStart} expGained={victoryExpGained} />
+          <VictoryScreen onRestart={resetToStart} expGained={victoryExpGained} jiyuanGained={victoryJiyuanGained} isFirstClear={victoryIsFirstClear} levelId={currentLevel?.id} summary={battleSummary} />
         </Suspense>
       )}
 
       {staminaModalFullInMs != null && (
-        <StaminaModal fullInMs={staminaModalFullInMs} onBack={() => setStaminaModalFullInMs(null)} />
+        <StaminaModal
+          fullInMs={staminaModalFullInMs}
+          onBack={() => setStaminaModalFullInMs(null)}
+          mistakeCount={loadMistakeNotebook().length}
+          onOpenRepractice={() => {
+            setStaminaModalFullInMs(null);
+            setRepracticeTarget({ open: true, levelId: null });
+          }}
+        />
       )}
 
       {isLoggedIn && (gameState.status === GameStatus.LOADING || (enterPhase !== 'idle' && enterPhase !== 'done')) && (
         // 深入不毛後小視窗留到主頁 UI 開始滑出才淡出：場景由主頁換成（同位置的）戰鬥畫面就在視窗的模糊遮罩底下完成
         <EnterModeModal level={currentLevel} isLoading={isQuestionsFetching} onConfirm={handleDeepIn} onCancel={handleEnterCancel}
-          closing={enterPhase === 'exit'} busy={enterPhase !== 'idle'} />
+          closing={enterPhase === 'exit'} busy={enterPhase !== 'idle'}
+          onPreBattleReveal={() => { preBattleReviewedRef.current = true; }}
+          onOpenLevelRepractice={(lid) => {
+            handleEnterCancel();
+            setRepracticeTarget({ open: true, levelId: lid });
+          }} />
+      )}
+
+      {repracticeTarget.open && (
+        <Suspense fallback={<SoftFallback />}>
+          <RepracticeModal
+            levelId={repracticeTarget.levelId}
+            theme={theme}
+            onClose={() => setRepracticeTarget({ open: false })}
+          />
+        </Suspense>
       )}
 
       {isLoggedIn && gameState.isPaused && (
         <div className={`pause-overlay ${isPauseExiting ? 'animate-fadeOut' : 'show-pause'}`}>
-          <div className="w-full flex flex-col items-center relative">
-            <div className="relative inline-block px-10 mb-12">
-              <span className="absolute top-[-26px] left-[-15px] text-[3.5rem] text-[#d4af37] text-4xl leading-none opacity-60 select-none pointer-events-none" style={{ fontFamily: 'serif' }}>「</span>
-              <p className="text-white text-[16px] tracking-[4px] leading-[2.4] font-medium text-center whitespace-pre-wrap" style={{ textShadow: '0 0 20px rgba(255,255,255,0.4)', fontFamily: "'LXGW WenKai Mono TC', monospace", transform: 'translate(5px, 5px)' }}>{UI_STATIC_TEXT.PAUSE.quote}</p>
-              <span className="absolute bottom-[-26px] right-[-15px] text-[3.5rem] text-[#d4af37] text-4xl leading-none opacity-60 select-none pointer-events-none" style={{ fontFamily: 'serif' }}>」</span>
+          <GuofengCard
+            variant="elevated"
+            className="w-[86%] max-w-[332px] px-6 py-7 flex flex-col items-center relative"
+            data-testid="pause-modal-card"
+          >
+            <div className="relative inline-block px-5 mb-7">
+              <span className="absolute top-[-20px] left-[-6px] text-[2.8rem] text-[#d4af37] leading-none opacity-65 select-none pointer-events-none" style={{ fontFamily: 'serif' }}>「</span>
+              <p
+                className="text-[14px] tracking-[1.5px] mr-[-1.5px] leading-[2.2] font-medium text-center"
+                style={{
+                  color: 'var(--text-main)',
+                  fontFamily: 'var(--font-body)',
+                }}
+              >
+                {UI_STATIC_TEXT.PAUSE.quote.split('\n').map((line, i) => (
+                  <span key={i} className="block whitespace-nowrap">{line}</span>
+                ))}
+              </p>
+              <span className="absolute bottom-[-20px] right-[-6px] text-[2.8rem] text-[#d4af37] leading-none opacity-65 select-none pointer-events-none" style={{ fontFamily: 'serif' }}>」</span>
             </div>
-            <button className="modern-glass-btn active:scale-95 !bg-[#d4af37] !text-black !border-[#d4af37] shadow-[0_0_20px_rgba(212,175,55,0.3)] mb-6" onClick={() => { setIsPauseExiting(true); setTimeout(() => { setGameState(p => ({ ...p, isPaused: false })); setIsPauseExiting(false); }, 400); }}>{UI_STATIC_TEXT.PAUSE.resume}</button>
-            <button className="modern-glass-btn active:scale-95 !bg-white/10 !border-white/20 !text-white" onClick={resetToStart}>{UI_STATIC_TEXT.PAUSE.quit}</button>
-          </div>
+            <div className="w-full flex flex-col items-center gap-3">
+              <GuofengButton
+                variant="confirm"
+                size="lg"
+                data-testid="pause-resume-btn"
+                className="w-full max-w-[230px]"
+                onClick={() => {
+                  setIsPauseExiting(true);
+                  setTimeout(() => {
+                    setGameState(p => ({ ...p, isPaused: false }));
+                    setIsPauseExiting(false);
+                  }, 400);
+                }}
+              >
+                {UI_STATIC_TEXT.PAUSE.resume}
+              </GuofengButton>
+              <GuofengButton
+                variant="cancel"
+                size="md"
+                data-testid="pause-quit-btn"
+                className="w-full max-w-[210px]"
+                onClick={resetToStart}
+              >
+                {UI_STATIC_TEXT.PAUSE.quit}
+              </GuofengButton>
+            </div>
+          </GuofengCard>
         </div>
       )}
+      <AlignDebugOverlay />
     </div>
   );
 };

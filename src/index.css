@@ -46,22 +46,23 @@
             }
         }
 
+        /* 方案一暗黑模式：玄漆翠墨描金 × 月夜山水 */
         .dark-mode {
-            --app-bg: #0f0f0f; 
-            --panel-bg: rgba(24, 24, 24, 0.9);
-            --panel-border: rgba(184, 134, 11, 0.2);
-            --text-main: #e0e0e0;
-            --text-sub: #999999;
-            --gold-accent: #b8860b;
-            --hud-bg: rgba(15, 15, 15, 0.85);
-            --hud-border: rgba(184, 134, 11, 0.15);
-            --divider-color: #b8860b;
-            --input-btn-bg: #1e1e1e;
-            --input-btn-text: #e0e0e0;
-            --input-btn-border: #333333;
-            --slot-bg: rgba(255, 255, 255, 0.03);
-            --reflection-tint: rgba(255, 255, 255, 0.05);
-            --header-bg: rgba(0, 0, 0, 0.4);
+            --app-bg: #0e1513;
+            --panel-bg: rgba(20, 31, 27, 0.90);
+            --panel-border: rgba(212, 175, 55, 0.28);
+            --text-main: #ede6d6;
+            --text-sub: #a6b2aa;
+            --gold-accent: #d4af37;
+            --hud-bg: rgba(14, 21, 19, 0.86);
+            --hud-border: rgba(212, 175, 55, 0.22);
+            --divider-color: #d4af37;
+            --input-btn-bg: #17231f;
+            --input-btn-text: #ede6d6;
+            --input-btn-border: rgba(212, 175, 55, 0.24);
+            --slot-bg: rgba(212, 175, 55, 0.05);
+            --reflection-tint: rgba(235, 224, 195, 0.07);
+            --header-bg: rgba(14, 21, 19, 0.5);
         }
 
         /* Reset 置於 base layer：Tailwind v4 utilities 在 @layer utilities，
@@ -88,7 +89,7 @@
         }
 
         body {
-            font-family: 'LXGW WenKai Mono TC', monospace;
+            font-family: var(--font-body);
             background-color: #000;
             height: 100dvh;
             width: 100vw;
@@ -137,29 +138,36 @@
 
         /* 原 max-width:600px 滿拉已移除：手機亦走 390×844 letterbox（滿屏時 scale≈1） */
 
-        @keyframes tabSlideIn {
-            from { transform: translateX(30px); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-        .tab-slide-active { animation: tabSlideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        /* 統一交由外層 .home-tab-pane 做單一 GPU 動畫，避免內外雙層同時滑動導致掉幀 */
+        .tab-slide-active { width: 100%; height: 100%; }
 
+        /* 靜態 backdrop-filter，只動畫 opacity（避免每幀重算全屏模糊造成卡頓） */
         @keyframes fadeIn {
-            /* -webkit- 須寫在前：寫在後面時建置（lightningcss）只保留 -webkit- 版，Chrome 模糊失效 */
-            from { opacity: 0; -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px); }
-            to { opacity: 1; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
         
         @keyframes simpleFadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes simpleFadeOut { from { opacity: 1; } to { opacity: 0; } }
         @keyframes fadeOut {
-            from { opacity: 1; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
-            to { opacity: 0; backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px); }
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        @keyframes modalCardIn {
+            from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.965); }
+            to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+        @keyframes codexDetailReveal {
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
 
-        .animate-fadeIn { animation: fadeIn 0.5s ease-out forwards; }
-        .animate-simpleFadeIn { animation: simpleFadeIn 0.3s ease-out forwards; }
-        .animate-simpleFadeOut { animation: simpleFadeOut 0.3s ease-in forwards; }
-        .animate-fadeOut { animation: fadeOut 0.4s ease-in forwards; }
+        .animate-fadeIn { animation: fadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .animate-simpleFadeIn { animation: simpleFadeIn 0.22s ease-out forwards; }
+        .animate-simpleFadeOut { animation: simpleFadeOut 0.22s ease-in forwards; }
+        .animate-fadeOut { animation: fadeOut 0.28s ease-in forwards; }
+        .animate-modal-card { animation: modalCardIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .codex-detail-host { animation: codexDetailReveal 0.18s ease-out both; }
 
         .input-pad-btn {
             border-radius: 12px;
@@ -288,7 +296,7 @@
         }
 
         /* Boss 立繪水平位置由 data/battleLayout.ts 依人物錨點計算，這裡只保留垂直呼吸位移 */
-        .base-offset { transform: translate3d(0, 8px, 0); }
+        .base-offset { transform: translate3d(0, var(--breath-y, 8px), 0); }
 
         .input-pad-grid {
             display: grid;
@@ -408,13 +416,13 @@
         @font-face {
             font-family: 'Soukou Mincho Display';
             src: url('/fonts/soukou-display.woff2') format('woff2');
-            font-weight: 400; font-style: normal; font-display: swap;
+            font-weight: 100 900; font-style: normal; font-display: swap;
         }
-        /* B fb：源雲明體 SB（完整 OTF；缺碼／空殼經 span.fb；face 宣告 600） */
+        /* B fb：源雲明體 SB（1,522 字精選子集 WOFF，615 KB 取代 22 MB 完整 OTF；缺碼／空殼經 span.fb；face 宣告 100 900 以覆蓋常規與粗體） */
         @font-face {
             font-family: 'GenWan Mincho SB';
-            src: url('/fonts/GenWanMin2TC-SB.otf') format('opentype');
-            font-weight: 600; font-style: normal; font-display: swap;
+            src: url('/fonts/genwan-fb.woff') format('woff');
+            font-weight: 100 900; font-style: normal; font-display: swap;
         }
         /* 主頁朱印：王漢宗印篆體（GPL v2 自由字型子集）。 */
         @font-face {
@@ -423,10 +431,11 @@
             font-weight: 400 900;
             font-display: swap;
         }
-        /* 主頁底欄：美人篆 Regular（僅常規字重；禁假粗）。 */
+        /* 主頁底欄：美人篆 Regular（僅常規字重；禁假粗；含全六格「豪杰行阵庙堂江湖殊遇通习」子集）。 */
         @font-face {
             font-family: 'Aa MeiRen Zhuan';
-            src: url('/fonts/aa-meiren-zhuan.woff2') format('woff2');
+            src: url('/fonts/aa-meiren-zhuan.woff') format('woff'),
+                 url('/fonts/aa-meiren-zhuan.woff2') format('woff2');
             font-weight: 400;
             font-style: normal;
             font-display: swap;
@@ -450,25 +459,25 @@
             --home-bar: rgba(247, 244, 237, 0.94);
             --home-track: rgba(42, 36, 28, 0.12);
             /* Font stacks also in design-tokens.css; keep aliases here for cascade safety */
-            --font-display: 'GenWanMin2 TC Display', 'LXGW WenKai Mono TC', serif;
-            --font-body: 'LXGW WenKai Mono TC', monospace;
+            --font-display: 'Soukou Mincho Display', 'GenWan Mincho SB', 'Noto Serif TC', serif;
+            --font-body: 'Noto Serif TC', serif;
             --font-serif-title: var(--font-display);
-            --font-sans-ui: 'LXGW WenKai Mono TC', serif;
+            --font-sans-ui: var(--font-body);
             --font-enter-cta: var(--font-display);
             --font-seal: 'Wang InJang Seal', var(--font-display);
-            --font-meiren: 'Aa MeiRen Zhuan', var(--font-display);
+            --font-meiren: 'Aa MeiRen Zhuan', var(--font-body);
             --vt-ls: 0.12; /* 直書篇名字距（em，無單位） */
         }
         .dark-mode {
-            --home-surface: var(--ink);
-            --home-text: var(--paper);
-            --home-muted: #a39a88;
+            --home-surface: #0e1513;
+            --home-text: #ede6d6;
+            --home-muted: #9ca9a0;
             --home-accent: var(--gilt);
-            --home-line: rgba(212, 175, 55, 0.3);
-            --home-slip: #14110e;
-            --home-slip-open: var(--smoke);
-            --home-bar: rgba(13, 11, 9, 0.94);
-            --home-track: rgba(237, 228, 208, 0.1);
+            --home-line: rgba(212, 175, 55, 0.34);
+            --home-slip: #141f1b;
+            --home-slip-open: #1b2a24;
+            --home-bar: rgba(14, 21, 19, 0.94);
+            --home-track: rgba(237, 228, 208, 0.12);
         }
         .home-surface { background-color: var(--home-surface); color: var(--home-text); }
         /* home-xuan-r11-tryfit：主頁殼已鋪宣紙全頁圖，子面改透以免再蓋死白底 */
@@ -529,17 +538,12 @@
         .home-meter-label { font-family: var(--font-display); font-size: 10px; font-weight: 700; color: var(--home-accent); width: 26px; line-height: 1; }
         .home-meter-label.is-jade { color: #2f6f52; }
         .dark-mode .home-meter-label.is-jade { color: var(--jade); }
-        /* meter-liquid-r5b→r4：經驗暖金刷紋 bar14＋CSS 光掃；體力 sta-fill-bar14；禁 flow gif */
-        .home-meter-track { flex: 1; height: 7px; border-radius: 1px; overflow: hidden; background-color: transparent; background-repeat: repeat-x; background-position: left center; background-size: auto 100%; }
-        .home-meter:has(.home-meter-fill.is-exp) .home-meter-track { background-color: #3c2c14; background-image: url('/resources/ui/chrome/meters/exp-track-tile.png'); }
-        .home-meter:has(.home-meter-fill.is-stamina) .home-meter-track { background-color: #1c3330; background-image: url('/resources/ui/chrome/meters/sta-track-tile.png'); }
+        .home-meter-track { flex: 1; height: 7px; border-radius: 1px; overflow: hidden; background-color: transparent; }
+        .home-meter:has(.home-meter-fill.is-exp) .home-meter-track { background-color: #3c2c14; }
+        .home-meter:has(.home-meter-fill.is-stamina) .home-meter-track { background-color: #1c3330; }
         .home-meter-fill { height: 100%; border-radius: 1px; transition: width .6s ease; position: relative; overflow: hidden; }
         .home-meter-fill.is-exp {
-            background-color: transparent;
-            background-image: url('/resources/ui/chrome/meters/exp-fill-bar14.png');
-            background-repeat: repeat-x;
-            background-size: auto 100%;
-            background-position: left center;
+            background: linear-gradient(90deg, #b8860b, #f3d06b);
         }
         /* r3：純 CSS 反光光掃（linear-gradient）；禁 flow-exp.gif／禁紋理卷動 */
         .home-meter-fill.is-exp::after {
@@ -569,14 +573,8 @@
             0% { background-position: 120% 0; }
             100% { background-position: -40% 0; }
         }
-        /* 經驗不再疊 flow-exp.gif（雜色馬賽克源）；體力改 bar14 對齊經驗接法 */
-        /* r4：體力 fill 對齊經驗 bar14（repeat-x／auto 100%／left center）；滿格視覺頂到槽右緣 */
         .home-meter-fill.is-stamina {
-            background-color: transparent;
-            background-image: url('/resources/ui/chrome/meters/sta-fill-bar14.png');
-            background-repeat: repeat-x;
-            background-size: auto 100%;
-            background-position: left center;
+            background: linear-gradient(90deg, #2f6f52, #5fa585);
         }
         /* r4：主頁已刪 .home-stamina-sub（禁「體力已滿／下一點」）；不足視窗另用 STAMINA_COPY */
         .home-meter-val { font-size: 12px; font-weight: 700; color: var(--home-text); min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; line-height: 1; }
@@ -587,41 +585,40 @@
             padding: 0; margin: 0; color: var(--home-muted); transition: color .25s; border-radius: 10px;
         }
         .home-nav-btn.is-active { color: var(--home-accent); }
-        /* r9: 圖示＋標籤共槽，水平完全置中於按鈕／金圓軸（地城 slot cx=195） */
+        /* r9 + 選中居中放大：圖示＋標籤共槽，對齊選中玉環中心並平滑放大 1.14× */
         .home-nav-slot {
             position: relative; z-index: 2;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             width: 100%; max-width: 72px; margin-inline: auto;
-            /* icon+label 水平中心 ≡ 按鈕軸 ≡ orb cx（地城 195）；Y 由 is-active 分支調 */
-            transform: translateY(0);
+            transform: translateY(-2px) scale(1);
+            transform-origin: center center;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .home-nav-btn.is-active .home-nav-slot {
-            /* hotfix2-min: 金圓定稿原大；僅上移／字級置中 icon+「地城」 */
-            transform: translateY(-2px);
+            transform: translateY(-7.5px) scale(1.10);
             gap: 0;
         }
         .home-nav-btn.is-active .home-nav-label {
             margin-top: 0;
-            font-size: 12px; /* 美人篆 Regular 維持 */
+            font-size: 12px; /* 美人篆 Regular 維持，由外層 slot 等比縮放 */
         }
-        /* 非選中槽略下，標貼殼頂金線下；選中靠上進 orb */
         .home-nav-btn:not(.is-active) .home-nav-slot {
-            transform: translateY(2px);
+            transform: translateY(-1px) scale(1);
         }
         .home-nav-icon {
             display: flex; align-items: center; justify-content: center;
-            width: 28px; height: 28px; margin: 0 auto; flex-shrink: 0;
+            width: 26px; height: 26px; margin: 0 auto; flex-shrink: 0;
             transition: transform .25s;
         }
         .home-nav-icon svg { display: none !important; }
         .home-nav-icon-img {
-            display: block; width: 28px; height: 28px; object-fit: contain; margin: 0 auto;
+            display: block; width: 26px; height: 26px; object-fit: contain; margin: 0 auto;
             pointer-events: none; user-select: none; -webkit-user-drag: none;
         }
         /* 選中：圖示略上移進金圓；勿用灰色 filter */
         .home-nav-btn.is-active .home-nav-icon { transform: none; filter: drop-shadow(0 0 6px rgba(255,233,160,.28)); }
         .home-nav-label {
-            font-family: var(--font-meiren); font-size: 12px; font-weight: 400;
+            font-family: var(--font-meiren); font-size: 11.5px; font-weight: 400;
             letter-spacing: 0.08em; text-indent: 0;
             /* letter-spacing 尾空白補償 → 光學水平置中 */
             padding-left: 0.08em; box-sizing: border-box;
@@ -662,7 +659,7 @@
             width: 100%;
             /* 與 .home-menu-shell 同原點：自 shell 頂起算 full844，與 background-size:100% 100% 對齊 */
             top: calc(-1 * var(--hud-vnext-zone-h));
-            height: 100dvh; /* shell 即視口高（390×844 框）；與 shell 同拉伸 */
+            height: calc(var(--game-design-h, 844) * 1px); /* 鎖定與 390×844 設計畫布等高，避免外窗 dvh 與 shell 錯位 */
             min-height: 844px;
             object-fit: fill; /* ≡ shell background-size: 100% 100% */
             object-position: center top;
@@ -672,6 +669,7 @@
             user-select: none;
             -webkit-user-drag: none;
         }
+        /* 方案三黑夜版使用獨立繪製之玄墨翠月夜山水原圖，不再以 CSS invert 反色 */
         /* 舊山景瓦片／水墨遮罩：真隱藏視覺（DOM 仍在供錨，但不可見） */
         .home-scene--bg-replaced .home-scene-bg,
         .home-ink-wash--replaced {
@@ -767,7 +765,8 @@
         .home-hero[data-hidden="1"] .home-scene-breathe,
         .home-hero[data-hidden="1"] .home-saber,
         .home-hero[data-hidden="1"] .home-saber-float,
-        .home-hero[data-hidden="1"] .home-saber-idle { animation-play-state: paused; }
+        .home-hero[data-hidden="1"] .home-saber-idle,
+        .home-hero[data-hidden="1"] .home-embers span { animation-play-state: paused; }
         .home-fig-stage { position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 39 / 47; max-height: 100%; }
         .home-hero-bg { filter: brightness(.62) saturate(.85) contrast(1.05); }
         /* 舊 wash／floor／scene-fade 徹銷；改用輕柔羽化（backdrop blur + 透明漸層） */
@@ -877,7 +876,7 @@
             font-family: var(--font-display); font-weight: 600; font-size: 20px;
             letter-spacing: 0; text-indent: 0; /* letter-spacing 改由 .home-cta-label 處理以利置中 */
             color: var(--ink);
-            transition: filter .2s, transform .15s;
+            transition: transform .15s;
         }
         /*
          * 卷軸組裝（原生 1114×631＝左軸88＋畫心938＋右軸88）：
@@ -891,7 +890,8 @@
             width: auto;
             aspect-ratio: 1114 / 631;
             max-width: 100%;
-            transform: translate(-50%, -50%);
+            transform: translate3d(-50%, -50%, 0);
+            backface-visibility: hidden;
             pointer-events: none;
             /* 軸位移：translateX % 相對軸自身寬 88；469/88≈5.329545 → 合上時各移半紙寬 */
             --axle-shift: calc(var(--scroll-p, 1) * 532.954545%);
@@ -903,6 +903,7 @@
             display: block;
             overflow: hidden;
             background: transparent;
+            backface-visibility: hidden;
         }
         .home-cta-axle img,
         .home-cta-paper img {
@@ -915,20 +916,21 @@
         .home-cta-axle-left {
             left: 0;
             width: calc(88 / 1114 * 100%);
-            transform: translateX(var(--axle-shift));
+            transform: translate3d(var(--axle-shift), 0, 0);
             will-change: transform;
             z-index: 2;
         }
         .home-cta-axle-right {
             left: calc(1026 / 1114 * 100%);
             width: calc(88 / 1114 * 100%);
-            transform: translateX(calc(-1 * var(--axle-shift)));
+            transform: translate3d(calc(-1 * var(--axle-shift)), 0, 0);
             will-change: transform;
             z-index: 2;
         }
         .home-cta-paper {
-            left: calc(88 / 1114 * 100%);
-            width: calc(938 / 1114 * 100%);
+            /* 左右各伸入 z2 卷軸底 2px，杜絕小數縮放或 hover 時露出 1px 縫隙 */
+            left: calc(86 / 1114 * 100%);
+            width: calc(942 / 1114 * 100%);
             z-index: 1;
             /* 自中心外擴：p=1→inset 50%（全遮）；p=0→inset 0（全露）；禁改 width／scaleX */
             clip-path: inset(0 calc(var(--scroll-p, 1) * 50%) 0 calc(var(--scroll-p, 1) * 50%));
@@ -950,10 +952,24 @@
             opacity: calc(1 - var(--scroll-p, 1));
             transition: none; /* 跟 --scroll-p 同鐘，無另跑 opacity 緩動 */
         }
-        /* 保留輕微按下回饋；勿改卷軸幾何 */
-        .home-cta:hover { filter: brightness(1.06); }
-        .home-cta:active { transform: scale(.98); }
-        .home-cta:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; filter: brightness(1.1); border-radius: 8px; }
+        /* 黑夜玄墨翠錦緞卷軸：溫潤鎏金象牙書法字色 */
+        .dark-mode .home-cta {
+            color: #f7e6ba;
+        }
+        .dark-mode .home-cta-label {
+            text-shadow: 0 1px 4px rgba(4, 15, 11, 0.90), 0 0 10px rgba(212, 175, 55, 0.26);
+        }
+        /* 禁於 .home-cta:hover 切換 filter，避免合成層升降導致卷軸接縫 1px 像素偏差 */
+        .home-cta:hover .home-cta-label {
+            text-shadow: 0 0 12px rgba(212, 175, 55, 0.45);
+        }
+        .dark-mode .home-cta:hover .home-cta-label {
+            color: #fff3d2;
+            text-shadow: 0 1px 4px rgba(4, 15, 11, 0.92), 0 0 16px rgba(235, 200, 108, 0.52);
+        }
+        /* 按下亦只動文字亮度，避免整組 scale 導致三層卷軸接縫 1px 偏移 */
+        .home-cta:active .home-cta-label { opacity: 0.78; }
+        .home-cta:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; border-radius: 8px; }
 
         /* 篇章列（竹簡） */
         .home-section-title { font-family: var(--font-display); font-weight: 600; font-size: 18px; letter-spacing: 3px; color: var(--home-text); }
@@ -1014,7 +1030,14 @@
             background-repeat: no-repeat;
         }
         .dark-mode .home-menu-shell {
-            background-image: none;
+            background-color: #0c1512;
+            background-image: image-set(
+                url('/resources/background/xuan-shanshui-page-bg-night-full844.png') 1x,
+                url('/resources/background/xuan-shanshui-page-bg-night-full844@2x.png') 2x
+            );
+            background-size: 100% 100%;
+            background-position: center top;
+            background-repeat: no-repeat;
         }
 
         /* hud-drawer-zone-lock-r1：鎖區佔位（viewport top:0；pointer-events:none；debug outline 可開） */
@@ -1070,17 +1093,28 @@
             backdrop-filter: none;
             box-shadow: 0 -10px 24px rgba(0,0,0,.28);
             transform: translate3d(0, calc(100% - var(--bar-h)), 0);
-            transition: transform .48s cubic-bezier(.22,1,.36,1);
+            transition: transform .48s cubic-bezier(.22,1,.36,1), background-color .36s cubic-bezier(.22,1,.36,1), box-shadow .36s ease;
             will-change: transform;
             touch-action: pan-y;
         }
         .dark-mode .home-drawer {
-            background: rgba(13, 11, 9, 0.88);
+            background: rgba(12, 21, 18, 0.80);
             -webkit-backdrop-filter: none;
             backdrop-filter: none;
         }
         .home-drawer.is-peek { transform: translate3d(0, calc(100% - var(--peek-h)), 0); }
-        .home-drawer.is-open { transform: translate3d(0, 0, 0); }
+        /* 拉上（open）態透出 .home-menu-shell 全頁山水，讓十二篇章竹簡與六大分頁統一承載青綠宋韻山水底圖 */
+        .home-drawer.is-open {
+            transform: translate3d(0, 0, 0);
+            background: transparent;
+            box-shadow: none;
+        }
+        .dark-mode .home-drawer.is-open {
+            background: transparent;
+        }
+        .home-drawer.is-open .home-drawer-list .home-slip { background: var(--home-slip); }
+        .home-drawer.is-open .home-drawer-list .home-slip.is-open,
+        .home-drawer.is-open .home-drawer-list .home-slip.is-active { background: var(--home-slip-open); }
         .home-drawer.is-dragging { transition: none; }
         .home-drawer-bar {
             flex: 0 0 var(--bar-h); display: flex; align-items: center; gap: 10px; padding: 6px 18px 0 20px; position: relative;
@@ -1114,9 +1148,9 @@
         }
         .home-drawer-list .home-slip.is-open { background: rgba(251, 248, 241, 0.59); background-image: none; }
         .home-drawer-list .home-slip.is-active { background: rgba(251, 248, 241, 0.72); background-image: none; }
-        .dark-mode .home-drawer-list .home-slip { background: rgba(20, 17, 14, 0.46); background-image: none; }
+        .dark-mode .home-drawer-list .home-slip { background: rgba(20, 31, 27, 0.56); background-image: none; }
         .dark-mode .home-drawer-list .home-slip.is-open,
-        .dark-mode .home-drawer-list .home-slip.is-active { background: rgba(30, 26, 22, 0.67); background-image: none; }
+        .dark-mode .home-drawer-list .home-slip.is-active { background: rgba(28, 44, 38, 0.78); background-image: none; }
         /*
          * 單行篇名＋作者：永不截斷／省略號。十二篇共用同一字級，隨抽屜內容區寬（cqw）縮放，
          * 使最長項（《廉頗藺相如列傳》（節錄）司馬遷）在窄屏仍一行內完整顯示。
@@ -1179,7 +1213,7 @@
 .login-guest-btn {
     width: 100%; max-width: 320px; min-height: 48px; padding: 0 16px;
     display: flex; align-items: center; justify-content: center;
-    font-family: 'LXGW WenKai Mono TC', monospace; font-weight: 700; font-size: 16px;
+    font-family: var(--font-body); font-weight: 700; font-size: 16px;
     letter-spacing: 8px; text-indent: 8px; line-height: 1;
     color: rgba(237,228,208,.88);
     background: rgba(13,11,9,.42);
@@ -1207,7 +1241,7 @@
 /* 頂欄：遊客身分小標籤（與機緣框同族，但更輕） */
 .home-guest-tag {
     flex-shrink: 0; display: inline-flex; align-items: center; height: 18px; padding: 0 7px 0 8px;
-    font-family: 'LXGW WenKai Mono TC', serif; font-size: 11px; letter-spacing: 1px; line-height: 1;
+    font-family: var(--font-body); font-size: 11px; letter-spacing: 1px; line-height: 1;
     color: var(--home-muted); border: 1px solid var(--home-line); border-radius: 999px;
 }
 
@@ -1325,7 +1359,7 @@ html[data-home-pause="1"] .home-hero, html[data-home-pause="1"] .home-hero * { a
     box-shadow: inset 0 -1px 0 var(--home-line);
 }
 .dark-mode .codex-inner-top-frost {
-    background: rgba(13, 11, 9, 0.48);
+    background: rgba(12, 21, 18, 0.42);
 }
 /* 舞台層保持 z，蓋在頁底之上；描述紙 z20，α 透殼層山水。
    #14：overflow:hidden 禁場景／立繪捅進紙頂；紙從 RECT 起密封（見 codexDetailBand）。 */
@@ -1344,12 +1378,25 @@ html[data-home-pause="1"] .home-hero, html[data-home-pause="1"] .home-hero * { a
 /* frost-r6＋B fb 1000：圖鑑內頁＝装甲主字＋源雲 fallback；空殼須 span.fb；暫無描邊；禁動 HERO／chrome 佈局 */
 .codex-inner-desc,
 .codex-inner-desc * {
-    font-family: 'Soukou Mincho Display', 'GenWan Mincho SB', 'Source Han Serif TC', 'Noto Serif CJK TC', serif !important;
-    font-weight: 400 !important; /* 装甲 Regular；禁 Tailwind font-black 合成粗體；無描邊 */
+    font-family: 'Noto Serif TC', serif !important;
+    font-weight: 500 !important;
 }
 .codex-inner-desc .fb {
-    font-family: 'GenWan Mincho SB', 'Source Han Serif TC', 'Noto Serif CJK TC', serif !important;
-    font-weight: 1000 !important;
+    font-family: 'Noto Serif TC', serif !important;
+    font-weight: 500 !important;
+}
+/* 豪杰外頁同步圖鑒主力（裝甲明朝）＋降級（源雲明體 SB .fb）雙字體棧 */
+.codex-outer .codex-outer-name,
+.codex-outer .codex-outer-title,
+.codex-outer .codex-outer-heading,
+.codex-outer .codex-outer-soon {
+    font-family: 'Soukou Mincho Display', 'GenWan Mincho SB', 'Source Han Serif TC', 'Noto Serif CJK TC', serif;
+    font-weight: 400;
+    font-synthesis: none;
+}
+.codex-outer .fb {
+    font-family: 'GenWan Mincho SB', 'Source Han Serif TC', 'Noto Serif CJK TC', serif;
+    font-weight: 600;
 }
 /* 描述紙色仍是抽屜的 (244,240,232)。
    裸紙 α0.80 是抽屜標題列和列間縫；列卡再疊一層後，山水只剩約 0.124。
@@ -1368,7 +1415,7 @@ html[data-home-pause="1"] .home-hero, html[data-home-pause="1"] .home-hero * { a
     box-shadow: inset 0 1px 0 var(--home-line);
 }
 .dark-mode .codex-inner-desc.peek-sheet {
-    background: rgba(13, 11, 9, 0.935);
+    background: rgba(14, 21, 19, 0.935);
 }
 /* frost-r5：技能卡禁再叠實白／blur 盖死山水（父層已有 frost） */
 .codex-inner-desc-frost [data-testid="codex-skill-block"] > div {
@@ -1377,4 +1424,200 @@ html[data-home-pause="1"] .home-hero, html[data-home-pause="1"] .home-hero * { a
     backdrop-filter: none !important;
     box-shadow: none;
 }
+
+/* ===================== 六分頁無縫產品級切換（全分頁統一透出 .home-menu-shell 江湖山水底圖） ===================== */
+.home-tab-paper-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-color: transparent;
+    pointer-events: none;
+    transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color var(--theme-transition);
+}
+.home-tab-paper-backdrop.is-clear {
+    opacity: 0;
+}
+.home-tab-pane {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    contain: layout style;
+    will-change: opacity, transform;
+}
+.home-tab-pane.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 2;
+    transform: translate3d(0, 0, 0);
+    transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+}
+.home-tab-pane.is-inactive {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 1;
+    transform: translate3d(var(--pane-rest-x, 0px), 0, 0);
+    transition: opacity 140ms ease-out, transform 180ms ease-out, visibility 0s linear 180ms;
+}
+@media (prefers-reduced-motion: reduce) {
+    .home-tab-paper-backdrop,
+    .home-tab-pane.is-active,
+    .home-tab-pane.is-inactive,
+    .animate-modal-card,
+    .codex-detail-host {
+        transition: none !important;
+        animation: none !important;
+        transform: none !important;
+    }
+}
+
+@keyframes visualizer {
+    0%, 100% { transform: scaleY(0.25); }
+    50% { transform: scaleY(1); }
+}
+.animate-visualizer { animation: visualizer linear infinite; }
+
+/* 隱藏／精簡捲動條（GachaTab、圖鑑、排名、設定共用） */
+.no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(184, 134, 11, 0.35) transparent;
+}
+.custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(184, 134, 11, 0.35);
+    border-radius: 999px;
+}
+
+input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    height: 18px;
+    width: 18px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 2px solid var(--gold-accent);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    cursor: pointer;
+}
+input[type='range']::-moz-range-thumb {
+    height: 18px;
+    width: 18px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 2px solid var(--gold-accent);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    cursor: pointer;
+}
+.dark-mode input[type='range']::-webkit-slider-thumb,
+.dark-mode input[type='range']::-moz-range-thumb {
+    background: #f2e4c2;
+    border-color: var(--gold-accent);
+}
+
+@keyframes login-fire-flicker {
+    0%, 100% { opacity: 0.4; transform: translate(-50%, -50%) scale(1); }
+    25% { opacity: 0.8; transform: translate(-50%, -50%) scale(1.2); }
+    50% { opacity: 0.5; transform: translate(-50%, -50%) scale(0.9); }
+    75% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.15); }
+}
+.login-fire-flicker {
+    animation-name: login-fire-flicker;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    will-change: transform, opacity;
+}
+
+.ink-master-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 20000;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.2s ease-in;
+    overflow: hidden;
+    mix-blend-mode: multiply;
+}
+.ink-master-layer.active { opacity: 1; }
+.ink-filter-wrapper {
+    position: absolute;
+    width: 150%;
+    height: 150%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.ink-particle, .ink-expansion-core {
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    will-change: transform, opacity;
+    filter: contrast(1.2) brightness(0.9);
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+    transform: translateZ(0);
+}
+.ink-particle {
+    position: absolute;
+    width: 650px;
+    height: 650px;
+    transform: translate3d(0, -100px, 0) scale(0);
+    opacity: 0;
+}
+.active .ink-particle {
+    animation: ink-particle-drop 1s cubic-bezier(0.2, 0, 0, 1) forwards !important;
+}
+.ink-expansion-core {
+    position: absolute;
+    width: 850px;
+    height: 850px;
+    opacity: 0;
+    z-index: 5;
+    transform: translate3d(0, 0, 0) scale(0.1);
+}
+.active .ink-expansion-core {
+    animation: ink-organic-grow 5.7s cubic-bezier(0.1, 0.9, 0.2, 1) forwards !important;
+    animation-delay: 0.6s !important;
+}
+.ink-final-shroud {
+    position: absolute;
+    inset: 0;
+    background: #000000;
+    opacity: 0;
+    z-index: 10;
+}
+.active .ink-final-shroud {
+    animation: shroud-fade-in 1.5s ease-in forwards !important;
+    animation-delay: 3.3s !important;
+}
+@keyframes ink-particle-drop {
+    0% { transform: translate3d(var(--tx), -150px, 0) scale(0); opacity: 0; }
+    40% { opacity: 1; transform: translate3d(var(--tx), var(--ty), 0) scale(var(--s)); }
+    100% { opacity: 1; transform: translate3d(var(--tx), var(--ty), 0) scale(calc(var(--s) * 0.9)); }
+}
+@keyframes ink-organic-grow {
+    0% { transform: translate3d(0,0,0) scale(0.1); opacity: 0; }
+    15% { transform: translate3d(0,0,0) scale(1.4); opacity: 1; }
+    45% { transform: translate3d(0,0,0) scale(3.2); opacity: 1; }
+    100% { transform: translate3d(0,0,0) scale(20); opacity: 1; }
+}
+@keyframes shroud-fade-in {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
 

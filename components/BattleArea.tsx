@@ -3,6 +3,8 @@ import React, { memo, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { BossAttackStyle, WeaponLayerConfig, FLYING_SWORD_TIMING, X_SLASH_TIMING } from '../types';
 import { BOSS_NAME_SLOT, BattleLayout, BattleScene, BattleSceneBox } from '../data/battleLayout';
 import { buildWeave, sampleWeave, WeaveTrack, WEAVE_PERSPECTIVE } from './swordWeave';
+import type { Level1BattleState } from '../src/lib/level1MultiBoss';
+import '../src/styles/battle-area.css';
 
 /** 鏡射補邊圖塊（不含中央本體） */
 const MIRROR_TILES: [number, number][] = [-1, 0, 1].flatMap(i => [-1, 0, 1].map(j => [i, j] as [number, number])).filter(([i, j]) => i || j);
@@ -36,6 +38,8 @@ interface BattleAreaProps {
   /** 背景攻擊時變暗 */
   bgDimmed?: boolean;
   bgDimDuration?: number;
+  /** 第一篇三階段雙 Boss 狀態（僅 levelId === 1） */
+  multiBoss?: Level1BattleState | null;
 }
 
 /** 飛劍演出在 BattleArea 根座標系中的幾何（每次攻擊開始時量測） */
@@ -117,6 +121,7 @@ const BattleArea: React.FC<BattleAreaProps> = memo(({
   sceneBox: sceneBoxProp = null,
   bgDimmed = false,
   bgDimDuration = 400,
+  multiBoss = null,
 }) => {
   /** 入陣交接：主頁人物沒有紅光／陰影，交接後才淡入（避免瞬間跳出） */
   const auraFade: React.CSSProperties = { transition: 'opacity 700ms ease, filter 700ms ease' };
@@ -266,10 +271,15 @@ const BattleArea: React.FC<BattleAreaProps> = memo(({
   const frontImg = scene?.front;
   const maskSrc = frontImg ? `url("${bossImg}"), url("${frontImg}")` : `url("${bossImg}")`;
   const grounded = !!(scene && sceneBox && bgImg);
-  const spriteBoxStyle: React.CSSProperties = layout
-    ? { position: 'absolute', left: layout.left, top: layout.top, width: layout.width, height: layout.height }
-    : { position: 'absolute', left: 0, right: 0, bottom: 3, height: '88%' };
-  const spriteOrigin = layout ? `${layout.centerX}px ${layout.bottomY}px` : 'bottom center';
+  const isDualBossStage = !!(multiBoss && multiBoss.bosses.length === 2);
+  const spriteBoxStyle: React.CSSProperties = isDualBossStage
+    ? { position: 'absolute', left: 0, right: 0, bottom: 0, height: '100%' }
+    : layout
+      ? { position: 'absolute', left: layout.left, top: layout.top, width: layout.width, height: layout.height }
+      : levelId === 1
+        ? { position: 'absolute', left: 0, right: 0, bottom: -4, height: '104%', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }
+        : { position: 'absolute', left: 0, right: 0, bottom: 3, height: '88%' };
+  const spriteOrigin = isDualBossStage ? 'bottom center' : layout ? `${layout.centerX}px ${layout.bottomY}px` : 'bottom center';
 
   return (
     <div ref={rootRef} className="w-full h-full relative" style={cssVars({
@@ -385,7 +395,16 @@ const BattleArea: React.FC<BattleAreaProps> = memo(({
         <div
           data-boss-name=""
           className="absolute z-[100] pointer-events-none"
-          style={layout ? {
+          style={multiBoss && multiBoss.bosses.length === 2 ? {
+            left: 0,
+            top: layout ? layout.headY : 100,
+            width: '100%',
+            height: BOSS_NAME_SLOT.h,
+            display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
+            transform: 'translate3d(0, -100%, 0)',
+            willChange: 'transform',
+            zIndex: 100,
+          } : layout ? {
             left: layout.headX,
             top: layout.headY,
             width: BOSS_NAME_SLOT.w,
@@ -401,14 +420,32 @@ const BattleArea: React.FC<BattleAreaProps> = memo(({
             willChange: 'transform'
           }}
         >
-          {/* 緊湊格式：名字 12px 在上、◆ 在下；整組水平置中 */}
-          <div className={`flex flex-col items-center justify-center gap-[2px] transition-opacity duration-500 ${isNameVisible ? 'boss-name-anim opacity-100' : 'opacity-0'}`} style={{ transitionDuration: `${500 * animScale}ms`, lineHeight: 1 }}>
-            <span className="text-white font-black tracking-[2px] mr-[-2px]" style={{ fontSize: 12, lineHeight: 1, WebkitTextStroke: '0.6px rgba(0,0,0,0.85)', paintOrder: 'stroke fill', textShadow: '0 0 2px #000, 0 0 4px rgba(0,0,0,1), 0 1px 3px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6)' }}>{bossName}</span>
-            {/* 窄菱形 ◆：高 8、寬 4.8（0.6 比例）；外框＝可見形狀，名字底→◆頂 恰 2px */}
-            <span data-boss-dia style={{ display: 'block', filter: 'drop-shadow(0 0 3px rgba(255,255,255,0.8)) drop-shadow(0 0 1.5px rgba(0,0,0,1))' }}>
-              <span style={{ display: 'block', width: 4.8, height: 8, background: '#fff', clipPath: 'polygon(50% 0, 100% 50%, 50% 100%, 0 50%)' }} />
-            </span>
-          </div>
+          {/* 緊湊格式：名字 12px 在上、◆ 在下；第三階段雙 Boss 各自定位於對應 Boss 頭頂 */}
+          {multiBoss && multiBoss.bosses.length === 2 ? (
+            <div className="relative w-[390px] h-[24px] pointer-events-none">
+              {multiBoss.bosses.map((b, idx) => (
+                <div
+                  key={b.id}
+                  data-testid={`dual-boss-name-${b.id}`}
+                  className={`absolute top-0 -translate-x-1/2 flex flex-col items-center justify-center gap-[2px] transition-opacity duration-500 ${isNameVisible && b.hp > 0 ? 'boss-name-anim opacity-100' : 'opacity-0'}`}
+                  style={{ left: idx === 0 ? '27%' : '73%', transitionDuration: `${500 * animScale}ms`, lineHeight: 1 }}
+                >
+                  <span className="text-white font-black tracking-[2px] mr-[-2px] whitespace-nowrap" style={{ fontSize: 12, lineHeight: 1, WebkitTextStroke: '0.6px rgba(0,0,0,0.85)', paintOrder: 'stroke fill', textShadow: '0 0 2px #000, 0 0 4px rgba(0,0,0,1), 0 1px 3px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6)' }}>{b.name}</span>
+                  <span data-boss-dia style={{ display: 'block', filter: 'drop-shadow(0 0 3px rgba(255,255,255,0.8)) drop-shadow(0 0 1.5px rgba(0,0,0,1))' }}>
+                    <span style={{ display: 'block', width: 4.8, height: 8, background: '#fff', clipPath: 'polygon(50% 0, 100% 50%, 50% 100%, 0 50%)' }} />
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className={`flex flex-col items-center justify-center gap-[2px] transition-opacity duration-500 ${isNameVisible ? 'boss-name-anim opacity-100' : 'opacity-0'}`} style={{ transitionDuration: `${500 * animScale}ms`, lineHeight: 1 }}>
+              <span className="text-white font-black tracking-[2px] mr-[-2px]" style={{ fontSize: 12, lineHeight: 1, WebkitTextStroke: '0.6px rgba(0,0,0,0.85)', paintOrder: 'stroke fill', textShadow: '0 0 2px #000, 0 0 4px rgba(0,0,0,1), 0 1px 3px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6)' }}>{bossName}</span>
+              {/* 窄菱形 ◆：高 8、寬 4.8（0.6 比例）；外框＝可見形狀，名字底→◆頂 恰 2px */}
+              <span data-boss-dia style={{ display: 'block', filter: 'drop-shadow(0 0 3px rgba(255,255,255,0.8)) drop-shadow(0 0 1.5px rgba(0,0,0,1))' }}>
+                <span style={{ display: 'block', width: 4.8, height: 8, background: '#fff', clipPath: 'polygon(50% 0, 100% 50%, 50% 100%, 0 50%)' }} />
+              </span>
+            </div>
+          )}
         </div>
 
         <div
@@ -428,9 +465,48 @@ const BattleArea: React.FC<BattleAreaProps> = memo(({
             <div data-boss-sprite="" style={{
               ...spriteBoxStyle,
             }}>
-              {/* 李白背影/陰影 */}
-              {isLiBai && layout && (
-                <img src={`${import.meta.env.BASE_URL}resources/avatar/li_bai/li_bai_shadow.png`} alt="" style={{
+              {/* 第一篇第三階段雙 Boss 並排呈現（先倒一人另一人燃起狂暴紅焰） */}
+              {multiBoss && multiBoss.bosses.length === 2 ? (
+                <div className="relative w-full h-full flex items-end justify-center pointer-events-none">
+                  {multiBoss.bosses.map((b, idx) => {
+                    const alive = b.hp > 0;
+                    const offsetClass = idx === 0 ? '-translate-x-[10%]' : 'translate-x-[10%]';
+                    const dualImgStyle: React.CSSProperties = {
+                      position: 'absolute',
+                      inset: 0,
+                      width: '100%',
+                      height: '100%',
+                      maxWidth: 'none',
+                      display: 'block',
+                      objectFit: 'cover',
+                      objectPosition: idx === 0 ? '39% bottom' : '62% bottom',
+                    };
+                    return (
+                      <div
+                        key={b.id}
+                        className={`absolute inset-0 transition-all duration-500 scale-[0.86] origin-bottom ${offsetClass} ${
+                          !alive ? 'opacity-25 grayscale scale-75' : ''
+                        }`}
+                        style={{
+                          zIndex: b.enraged ? 14 : idx === 0 ? 12 : 11,
+                          filter: b.enraged
+                            ? 'drop-shadow(0 0 18px rgba(255, 45, 32, 0.95)) saturate(1.25)'
+                            : holdScene
+                              ? 'drop-shadow(0 0 0px rgba(0,0,0,0))'
+                              : 'drop-shadow(0 0 8px rgba(0,0,0,0.8))',
+                        }}
+                      >
+                        <img src={b.weaponImg} alt="" style={dualImgStyle} draggable={false} />
+                        <img src={b.img} alt={b.name} style={dualImgStyle} draggable={false} />
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <>
+                  {/* 李白背影/陰影 */}
+                  {isLiBai && layout && (
+                <img src={`${import.meta.env.BASE_URL}resources/avatar/li_bai/li_bai_shadow.webp`} alt="" style={{
                   position: 'absolute', zIndex: 8, maxWidth: 'none', display: 'block', opacity: 0.7, filter: 'drop-shadow(0 0 5px rgba(0,0,0,0.5))',
                   height: layout.height * (LI_BAI_SHADOW.h / layout.anchor.h), width: layout.height * (LI_BAI_SHADOW.h / layout.anchor.h) * (LI_BAI_SHADOW.w / LI_BAI_SHADOW.h),
                   left: layout.width / 2 - layout.height * (LI_BAI_SHADOW.h / layout.anchor.h) * (LI_BAI_SHADOW.w / LI_BAI_SHADOW.h) / 2 + layout.height * LI_BAI_SHADOW.dxRatio,
@@ -466,11 +542,13 @@ const BattleArea: React.FC<BattleAreaProps> = memo(({
                     </>
                   ) : (
                     <>
-                      <img src={bossImg} alt="" style={{ ...imgFill, opacity: holdScene ? 0 : 0.6, zIndex: 5, filter: 'drop-shadow(0 0 15px #ff0000)', ...auraFade }} />
-                      <img src={bossImg} alt={bossName} style={{ ...imgFill, zIndex: 10, filter: holdScene ? 'drop-shadow(0 0 0px rgba(0,0,0,0))' : 'drop-shadow(0 0 8px rgba(0,0,0,0.8))', ...auraFade }} />
+                      <img src={bossImg} alt="" style={{ ...imgFill, ...(levelId === 1 ? { transform: 'scale(1.18)', transformOrigin: 'center bottom' } : {}), opacity: holdScene ? 0 : 0.6, zIndex: 5, filter: 'drop-shadow(0 0 15px #ff0000)', ...auraFade }} />
+                      <img src={bossImg} alt={bossName} style={{ ...imgFill, ...(levelId === 1 ? { transform: 'scale(1.18)', transformOrigin: 'center bottom' } : {}), zIndex: 10, filter: holdScene ? 'drop-shadow(0 0 0px rgba(0,0,0,0))' : 'drop-shadow(0 0 8px rgba(0,0,0,0.8))', ...auraFade }} />
                     </>
                   )}
                 </>
+              )}
+              </>
               )}
 
               <div className={`absolute inset-0 pointer-events-none ${enemyAnim === 'hurt' ? 'hurt-flash-active' : 'opacity-0'}`} style={{ zIndex: 16 }}>
@@ -484,194 +562,6 @@ const BattleArea: React.FC<BattleAreaProps> = memo(({
             </div>
           </div>
         </div>
-
-        <style>{`
-
-          @keyframes enemyBreath {
-            0%, 100% { transform: translate3d(0, var(--breath-y, 8px), 0) scale(1); }
-            50% { transform: translate3d(0, 0px, 0) scale(1.01); }
-          }
-          .enemy-breathing { animation: enemyBreath var(--breathing-duration) cubic-bezier(0.445, 0.05, 0.55, 0.95) infinite; }
-
-          @keyframes swing-attack-x {
-            0% { transform: translate3d(0, 0, 0) scale(1) rotate(0); }
-            25% { transform: translate3d(100px, -128px, 0) scale(0.8) rotate(-14deg); }
-            40% { transform: translate3d(-110px, 132px, 0) scale(1.4) rotate(22deg); }
-            50% { transform: translate3d(0, 0, 0) scale(1.02) rotate(0); }
-            68% { transform: translate3d(-115px, -133px, 0) scale(0.78) rotate(7deg); }
-            80% { transform: translate3d(125px, 147px, 0) scale(1.5) rotate(-12deg); }
-            100% { transform: translate3d(0, 0, 0) scale(1) rotate(0); }
-          }
-          .enemy-swing-x { animation: swing-attack-x var(--swing-duration) cubic-bezier(0.1, 0.8, 0.2, 1) forwards; }
-
-          @keyframes confucius-chariot-charge-anim {
-            0% { transform: translate3d(0, 0, 0) scale(1) rotate(0); }
-            20% { transform: translate3d(140px, 50px, 0) scale(0.8) rotate(-10deg); }
-            40% { transform: translate3d(-400px, 100px, 0) scale(2.6) rotate(15deg); }
-            65% { transform: translate3d(0, 0, 0) scale(1) rotate(0); }
-            100% { transform: translate3d(0, 0, 0) scale(1) rotate(0); }
-          }
-          .confucius-chariot-charge { animation: confucius-chariot-charge-anim var(--swing-duration) cubic-bezier(0.15, 0, 0.2, 1) forwards; }
-
-          @keyframes shake-hurt-triple {
-            0%, 100% { transform: translate3d(0, 0, 0) rotate(0); }
-            15% { transform: translate3d(-24px, 0, 0) rotate(-2deg); }
-            30% { transform: translate3d(24px, 0, 0) rotate(2deg); }
-            45% { transform: translate3d(-18px, 0, 0) rotate(-1.5deg); }
-            60% { transform: translate3d(18px, 0, 0) rotate(1.5deg); }
-            75% { transform: translate3d(-8px, 0, 0) rotate(-0.5deg); }
-          }
-          .hurt-anim-base { animation: shake-hurt-triple var(--hurt-duration) cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
-
-          @keyframes flash-red { 0% { opacity: 0.8; } 100% { opacity: 0; } }
-          .hurt-flash-active { animation: flash-red var(--hurt-duration) forwards; }
-
-          @keyframes name-slide-up {
-            0% { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.95); }
-            100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-          }
-          .boss-name-anim { animation: name-slide-up var(--name-duration) cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-          /* ===== 飛劍（attackStyle: 'flyingSword'）時間軸：總長 1100ms（×速度倍率）=====
-             0–220 蓄勢（離手、後拉、轉向瞄準）→ 220–520 疾刺（放大＝飛向鏡頭）→ 520 命中
-             → 520–660 釘住震顫 → 660–1020 弧線迴旋飛回 → 1020–1100 入手微彈 */
-          @keyframes fs-fly-anim {
-            0%      { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
-            20.00%    { transform: translate3d(var(--fs-pull-x), var(--fs-pull-y), 0) rotate(var(--fs-rot-pre)) scale(1.06); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.55); }
-            47.27%    { transform: translate3d(var(--fs-dx), var(--fs-dy), 0) rotate(var(--fs-rot)) scale(var(--fs-scale)); animation-timing-function: ease-out; }
-            50.91%    { transform: translate3d(var(--fs-rx), var(--fs-ry), 0) rotate(var(--fs-rot-q1)) scale(var(--fs-scale-r)); }
-            55.45%    { transform: translate3d(var(--fs-dx), var(--fs-dy), 0) rotate(var(--fs-rot-q2)) scale(var(--fs-scale)); }
-            60.00%    { transform: translate3d(var(--fs-dx), var(--fs-dy), 0) rotate(var(--fs-rot)) scale(var(--fs-scale)); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
-            76.36%    { transform: translate3d(var(--fs-mx), var(--fs-my), 0) rotate(var(--fs-rot-mid)) scale(var(--fs-scale-mid)); animation-timing-function: cubic-bezier(0.3, 0.6, 0.4, 1); }
-            92.73%   { transform: translate3d(0, 0, 0) rotate(var(--fs-rot-settle)) scale(1); animation-timing-function: ease-out; }
-            99.5%   { transform: translate3d(0, 0, 0) rotate(var(--fs-rot-end)) scale(1); opacity: 1; }
-            100%    { transform: translate3d(0, 0, 0) rotate(var(--fs-rot-end)) scale(1); opacity: 0; }
-          }
-          .fs-fly { position: absolute; will-change: transform, opacity; animation-name: fs-fly-anim; animation-fill-mode: both; animation-timing-function: linear; }
-          .fs-fly img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; }
-          .fs-ghost img { mix-blend-mode: screen; }
-          /* 殘影只在疾刺與回程時出現 */
-          @keyframes fs-trail-anim {
-            0%, 16.36% { opacity: 0; }
-            22.73%, 45.45% { opacity: var(--fs-trail-o); }
-            49.09%, 61.82% { opacity: 0; }
-            67.27%, 89.09% { opacity: calc(var(--fs-trail-o) * 0.8); }
-            93.64%, 100% { opacity: 0; }
-          }
-          .fs-trail { position: absolute; inset: 0; opacity: 0; animation-name: fs-trail-anim; animation-fill-mode: both; animation-timing-function: linear; will-change: opacity; }
-          /* 火焰閃爍：疊一層 screen 混合的同圖，不規則改變透明度與縱向比例 */
-          @keyframes fs-flicker-anim {
-            0%   { opacity: 0.15; transform: scale(1, 1); }
-            20%  { opacity: 0.55; transform: scale(1.01, 1.05); }
-            40%  { opacity: 0.25; transform: scale(1, 0.98); }
-            60%  { opacity: 0.7;  transform: scale(1.015, 1.07); }
-            80%  { opacity: 0.3;  transform: scale(1, 1.01); }
-            100% { opacity: 0.15; transform: scale(1, 1); }
-          }
-          .fs-fly img.fs-flicker { mix-blend-mode: screen; animation: fs-flicker-anim 180ms steps(1, end) infinite; will-change: opacity, transform; }
-          /* 手中原位的劍：攻擊全程隱藏，演出最後一格才恢復（此時飛劍層剛好疊回原位並淡出） */
-          @keyframes fs-rest-hide { 0%, 99.5% { opacity: 0; } 100% { opacity: 1; } }
-          .fs-rest-hidden { animation-name: fs-rest-hide; animation-fill-mode: both; animation-timing-function: linear; }
-          .fs-reduced-flash { display: none !important; }
-          /* 施法前傾：角色不離位，只微微傾向出劍方向 */
-          @keyframes boss-cast-lean-anim {
-            0%   { transform: translate3d(0, 0, 0) rotate(0deg); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
-            20.00% { transform: translate3d(-6px, 2px, 0) rotate(-1.2deg); animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.5); }
-            47.27% { transform: translate3d(-12px, 4px, 0) rotate(-2.2deg); }
-            60.00% { transform: translate3d(-10px, 3px, 0) rotate(-1.8deg); animation-timing-function: ease-in-out; }
-            92.73%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-          }
-          .boss-cast-lean { animation: boss-cast-lean-anim var(--cast-duration) linear forwards; }
-          /* 玩家側命中：白熱核心＋火環＋橫向光痕 */
-          .fs-burst { position: absolute; width: 0; height: 0; }
-          .fs-burst > div { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
-          /* 飛劍穿梭：命中只留一個較小的白熱閃光 */
-          .xs-burst .fs-burst-core { width: 130px; height: 130px; margin: -65px 0 0 -65px; }
-          .fs-burst-core { width: 220px; height: 220px; margin: -110px 0 0 -110px; border-radius: 50%;
-            background: radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,230,160,0.95) 18%, rgba(255,140,40,0.7) 40%, rgba(255,60,0,0) 70%);
-            animation: fs-burst-core-anim var(--fs-burst-dur) cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-          .fs-burst-ring { width: 160px; height: 160px; margin: -80px 0 0 -80px; border-radius: 50%; border: 6px solid rgba(255,190,90,0.95);
-            box-shadow: 0 0 24px rgba(255,120,30,0.9), inset 0 0 18px rgba(255,200,120,0.8);
-            animation: fs-burst-ring-anim var(--fs-burst-dur) cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-          .fs-burst-streak { width: 420px; height: 10px; margin: -5px 0 0 -210px; border-radius: 50%;
-            background: linear-gradient(90deg, rgba(255,160,60,0) 0%, rgba(255,245,220,1) 50%, rgba(255,160,60,0) 100%);
-            animation: fs-burst-streak-anim var(--fs-burst-dur) cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-          @keyframes fs-burst-core-anim { 0% { transform: scale(0.2); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
-          @keyframes fs-burst-ring-anim { 0% { transform: scale(0.3); opacity: 1; } 100% { transform: scale(2.4); opacity: 0; } }
-          @keyframes fs-burst-streak-anim { 0% { transform: rotate(-12deg) scale(0.2, 1); opacity: 1; } 60% { opacity: 0.9; } 100% { transform: rotate(-12deg) scale(1.3, 0.3); opacity: 0; } }
-
-          /* 減少動態效果：劍留在手中，只做原位閃光＋命中閃光（無位移、無縮放、無傾身） */
-          @keyframes fs-reduced-flash-anim { 0%, 60% { opacity: 0; } 80% { opacity: 0.9; } 100% { opacity: 0; } }
-          @keyframes fs-burst-fade { 0% { opacity: 0.9; } 100% { opacity: 0; } }
-          @media (prefers-reduced-motion: reduce) {
-            .fs-fly, .fs-trail { display: none !important; }
-            .fs-rest-hidden { animation: none !important; opacity: 1 !important; }
-            .boss-cast-lean { animation: none !important; }
-            .fs-reduced-flash { display: block !important; mix-blend-mode: screen; opacity: 0; animation-name: fs-reduced-flash-anim; animation-fill-mode: both; animation-timing-function: linear; }
-            .fs-burst-core { animation-name: fs-burst-fade !important; transform: scale(1.2); }
-            .fs-burst-ring, .fs-burst-streak { display: none; }
-          }
-          .text-shadow-sm { text-shadow: 0 2px 4px rgba(0,0,0,0.8), 0 0 10px rgba(0,0,0,0.5); }
-
-          /* ===== 飛劍穿梭 X 斬（attackStyle: 'xSlash'）=====
-             動作由 components/swordWeave.ts 的 3D 曲線＋rAF 驅動（只寫 transform / opacity），這裡只放靜態樣式與減少動態的替代 */
-          .xs-fly { position: absolute; }
-          .xs-fly img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block;
-            /* 只在飛行時：暖色外光＋深橙描邊，飛過白色選字盤時火焰仍清楚（不是斬痕） */
-            filter: drop-shadow(0 0 2px rgba(150, 40, 0, 0.85)) drop-shadow(0 0 7px rgba(255, 120, 20, 0.75)); }
-          /* 減少動態：劍不離手，命中時只有 App 的閃光（不震屏） */
-          @media (prefers-reduced-motion: reduce) {
-            .xs-fly { display: none !important; }
-          }
-
-          /* ===== 第 2 關 idle：圖鑑飛劍繞身（6.432s；攻擊時 data-attacking 卸載迴圈）=====
-             路徑／前後層／劍身呼吸與 CharacterDetailView 同款；位移％相對全幅框 */
-          .btl-saber-stage { pointer-events: none; }
-          .btl-saber { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform, opacity; }
-          .btl-saber.is-back { opacity: 0; animation: btlSaberPath 9.696s infinite, btlSaberBack 9.696s infinite; }
-          .btl-saber.is-front { animation: btlSaberPath 9.696s infinite, btlSaberFront 9.696s infinite; }
-          /* 整把劍上下浮動：幅度略大於人物呼吸（scaleY 1.012 ≈ 數 px）；尖／柄微擺仍由 btlSaberIdle 負責 */
-          .btl-saber-float { position: absolute; inset: 0; width: 100%; height: 100%;
-            animation: btlSaberFloat 4.5s ease-in-out infinite; will-change: transform; }
-          @keyframes btlSaberFloat {
-            0%, 100% { transform: translate3d(0, 2px, 0); }
-            50% { transform: translate3d(0, -5px, 0); }
-          }
-          .btl-saber-idle { position: absolute; inset: 0; width: 100%; height: 100%;
-            animation: btlSaberIdle 3.4s ease-in-out -1.1s infinite; will-change: transform; }
-          @keyframes btlSaberIdle {
-            0%, 100% { transform: translate3d(0, 0.15%, 0) rotate(-0.9deg); }
-            50% { transform: translate3d(0, -0.15%, 0) rotate(0.9deg); }
-          }
-          .btl-saber-stage[data-hidden="1"] .btl-saber,
-          .btl-saber-stage[data-hidden="1"] .btl-saber-float,
-          .btl-saber-stage[data-hidden="1"] .btl-saber-idle { animation-play-state: paused; }
-          @media (prefers-reduced-motion: reduce) {
-            .btl-saber, .btl-saber-float, .btl-saber-idle { animation: none !important; }
-            .btl-saber.is-back { opacity: 0 !important; }
-          }
-          @keyframes btlSaberPath {
-            0%     { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); animation-timing-function: ease-in-out; }
-            35.65% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); animation-timing-function: cubic-bezier(.55,0,.85,.45); }
-            43.57% { transform: translate3d(-40.07%, -8.97%, 0) rotate(-10deg) scale(0.85); animation-timing-function: linear; }
-            45.54% { transform: translate3d(-67.41%, -8.97%, 0) rotate(-180deg) scale(0.7); animation-timing-function: linear; }
-            49.01% { transform: translate3d(-17.41%, 1.44%, 0) rotate(-178deg) scale(0.65); animation-timing-function: linear; }
-            54.45% { transform: translate3d(65.40%, 11.86%, 0) rotate(-172deg) scale(0.62); animation-timing-function: linear; }
-            56.44% { transform: translate3d(96.65%, 22.97%, 0) rotate(-356deg) scale(1.25); animation-timing-function: linear; }
-            61.39% { transform: translate3d(30.24%, 14.64%, 0) rotate(-352deg) scale(1.28); animation-timing-function: cubic-bezier(.2,.6,.4,1); }
-            68.32% { transform: translate3d(0, 0, 0) rotate(-360deg) scale(1); animation-timing-function: linear; }
-            100%   { transform: translate3d(0, 0, 0) rotate(-360deg) scale(1); }
-          }
-          @keyframes btlSaberFront {
-            0%, 43.51% { opacity: 1; }
-            43.57%, 54.45% { opacity: 0; }
-            54.51%, 100% { opacity: 1; }
-          }
-          @keyframes btlSaberBack {
-            0%, 43.51% { opacity: 0; }
-            43.57%, 54.45% { opacity: 0.85; }
-            54.51%, 100% { opacity: 0; }
-          }
-        `}</style>
       </div>
     </div>
   );

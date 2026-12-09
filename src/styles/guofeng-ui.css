@@ -1,0 +1,396 @@
+/* ============================================================================
+ * 《文言地城》方案三・產品級實繪國風 UI 複用元件樣式（日／夜雙態自動協調）
+ * 全部核心卡片框、確認／取消／返回按鈕與彈窗頂飾均採用實繪高解析無損去背圖像資產
+ * ＋ CSS border-image 九宮格縮放（零純 CSS 簡陋邊框感）。
+ * ============================================================================ */
+
+:root {
+  --gf-card-bg: rgba(247, 243, 234, 0.94);
+  --gf-card-elevated-bg: rgba(250, 246, 236, 0.96);
+  --gf-card-inset-bg: rgba(235, 229, 214, 0.65);
+  --gf-card-border: rgba(182, 146, 62, 0.52);
+  --gf-card-inner-border: rgba(182, 146, 62, 0.22);
+  --gf-card-shadow: 0 10px 26px rgba(34, 28, 16, 0.16);
+  --gf-gold-bright: #b68a28;
+  --gf-gold-metal: linear-gradient(180deg, #f3dc93 0%, #d4af37 52%, #ae8620 100%);
+  --gf-jade-btn-bg: linear-gradient(180deg, #274f40 0%, #19382d 100%);
+  --gf-jade-btn-text: #f7ebd0;
+  --gf-back-bg: rgba(249, 245, 236, 0.92);
+  --gf-back-text: #2e2618;
+  --gf-card-frame-img: url('/resources/ui/kit/card-frame-day.webp');
+  --gf-btn-confirm-img: url('/resources/ui/kit/btn-confirm.webp');
+  --gf-btn-cancel-img: url('/resources/ui/kit/btn-cancel.webp');
+  --gf-btn-back-img: url('/resources/ui/kit/btn-back.webp');
+}
+
+.dark-mode {
+  --gf-card-bg: rgba(14, 29, 23, 0.94);
+  --gf-card-elevated-bg: rgba(14, 29, 23, 0.97);
+  --gf-card-inset-bg: rgba(10, 19, 16, 0.72);
+  --gf-card-border: rgba(212, 175, 55, 0.45);
+  --gf-card-inner-border: rgba(212, 175, 55, 0.16);
+  --gf-card-shadow: 0 14px 34px rgba(0, 0, 0, 0.52);
+  --gf-gold-bright: #f0d484;
+  --gf-gold-metal: linear-gradient(180deg, #f4df9b 0%, #d4af37 54%, #a87f1e 100%);
+  --gf-jade-btn-bg: linear-gradient(180deg, #1d3a2f 0%, #12261f 100%);
+  --gf-jade-btn-text: #f5e6be;
+  --gf-back-bg: rgba(16, 28, 24, 0.92);
+  --gf-back-text: #f0d484;
+  --gf-card-frame-img: url('/resources/ui/kit/card-frame-night.webp');
+  --gf-btn-confirm-img: url('/resources/ui/kit/btn-confirm-night.webp');
+  --gf-btn-back-img: url('/resources/ui/kit/btn-back-night.webp');
+}
+
+/* ── 統一清透宋韻雙層金線卡片框（全站江湖／廟堂／行陣／豪杰／通習均採外金框＋內縮 4px 細金內框） ── */
+.gf-card {
+  position: relative;
+  border-radius: 14px;
+  border: 1.5px solid rgba(196, 158, 68, 0.68);
+  background: var(--gf-card-bg);
+  box-shadow: var(--gf-card-shadow), inset 0 0 0 1px rgba(247, 230, 186, 0.18);
+  overflow: hidden;
+}
+.dark-mode .gf-card {
+  border-color: rgba(212, 175, 55, 0.52);
+}
+.gf-card::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: 10px;
+  border: 1px solid rgba(196, 158, 68, 0.32);
+}
+.dark-mode .gf-card::after {
+  border-color: rgba(240, 212, 132, 0.22);
+}
+
+.gf-card--elevated {
+  background: var(--gf-card-elevated-bg);
+  border-color: rgba(196, 158, 68, 0.72);
+  box-shadow: var(--gf-card-shadow), inset 0 0 0 1px rgba(240, 212, 132, 0.22);
+}
+.dark-mode .gf-card--elevated {
+  border-color: rgba(212, 175, 55, 0.56);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.58), inset 0 0 0 1px rgba(240, 212, 132, 0.16);
+}
+
+/* 橫幅底圖大卡（江湖三卡／廟堂三卡）：滿版清透宋韻工筆畫＋同款雙層細金線 */
+.gf-card--banner {
+  border: 1.5px solid rgba(196, 158, 68, 0.72);
+  border-radius: 14px;
+  background-color: #f3efe4;
+  box-shadow: var(--gf-card-shadow), inset 0 0 0 1px rgba(247, 230, 186, 0.28);
+}
+.dark-mode .gf-card--banner {
+  border-color: rgba(212, 175, 55, 0.56);
+  background-color: #0b1814;
+}
+
+.gf-card--inset {
+  border: 1px solid var(--gf-card-inner-border);
+  border-radius: 10px;
+  background: var(--gf-card-inset-bg);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+.gf-card--inset::after {
+  display: none;
+}
+
+/* 隱藏舊版純 CSS 裝飾角線，維持簡約雅緻 */
+.gf-card-inner-frame,
+.gf-corner {
+  display: none !important;
+}
+
+/* ── 統一簡約宋韻按鈕（日／夜色調嚴格對齊各自方案；待 ticket-013 極簡實繪組件獲批後再升級） ── */
+.gf-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: transform 0.15s ease, opacity 0.15s ease, filter 0.15s ease, background-color 0.15s ease;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.gf-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.gf-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* 主確認鈕（日：溫潤鎏金宣玉｜夜：沉穩古銅鎏金） */
+.gf-btn--confirm {
+  background: linear-gradient(180deg, #ecd389 0%, #cfa43a 100%);
+  border-color: rgba(154, 114, 24, 0.65);
+  color: #1f1709;
+  box-shadow: 0 3px 10px rgba(154, 114, 24, 0.24), inset 0 1px 0 rgba(255, 250, 232, 0.72);
+}
+.dark-mode .gf-btn--confirm {
+  background: linear-gradient(180deg, #dfc067 0%, #ad8422 100%);
+  border-color: rgba(245, 222, 148, 0.55);
+  color: #140f05;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 244, 200, 0.55);
+}
+.gf-btn--confirm.gf-btn--sm { min-height: 30px; padding: 5px 14px; font-size: 11px; }
+.gf-btn--confirm.gf-btn--md { min-height: 38px; padding: 7px 22px; font-size: 13px; }
+.gf-btn--confirm.gf-btn--lg { min-height: 44px; padding: 9px 28px; font-size: 14px; }
+
+/* 次要／取消／玄玉鈕（日：清雅青瓷宣玉｜夜：深墨青翠細金） */
+.gf-btn--cancel,
+.gf-btn--jade {
+  background: rgba(247, 243, 234, 0.90);
+  border-color: rgba(176, 140, 58, 0.52);
+  color: #26332c;
+  box-shadow: 0 2px 6px rgba(24, 20, 12, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+.dark-mode .gf-btn--cancel,
+.dark-mode .gf-btn--jade {
+  background: rgba(18, 36, 29, 0.90);
+  border-color: rgba(212, 175, 55, 0.44);
+  color: #efe2be;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(240, 212, 132, 0.14);
+}
+.gf-btn--cancel.gf-btn--sm,
+.gf-btn--jade.gf-btn--sm { min-height: 30px; padding: 5px 13px; font-size: 11px; }
+.gf-btn--cancel.gf-btn--md,
+.gf-btn--jade.gf-btn--md { min-height: 38px; padding: 7px 20px; font-size: 13px; }
+.gf-btn--cancel.gf-btn--lg,
+.gf-btn--jade.gf-btn--lg { min-height: 44px; padding: 9px 26px; font-size: 14px; }
+
+/* 返回上頁鈕（日／夜統一簡約細金膠囊） */
+.gf-btn--back {
+  display: inline-flex;
+  width: auto;
+  background: rgba(247, 243, 234, 0.92);
+  border-color: rgba(176, 140, 58, 0.56);
+  color: #243029;
+  min-height: var(--back-btn-h, 32px);
+  padding: var(--back-btn-pad-y, 5px) var(--back-btn-pad-x, 14px);
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  box-shadow: 0 2px 8px rgba(24, 20, 12, 0.12);
+}
+.dark-mode .gf-btn--back {
+  background: rgba(16, 32, 26, 0.92);
+  border-color: rgba(212, 175, 55, 0.48);
+  color: #f3e4bc;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
+}
+
+.gf-btn--danger {
+  background: rgba(142, 42, 42, 0.90);
+  color: #fde8e8;
+  border: 1px solid rgba(248, 113, 113, 0.52);
+  padding: 5px 14px;
+  font-size: 11px;
+  box-shadow: 0 2px 8px rgba(92, 22, 22, 0.24);
+}
+
+/* 彈窗頂部簡約日／夜統一標題帶（取代厚重破圖橫樑） */
+.gf-modal-banner {
+  position: relative;
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--gf-card-inner-border);
+  padding: 8px 38px;
+}
+
+/* ── 清單 D 實繪升級元件：圖鑒內頁技能卡＋隊／主八角印章＋十二篇章竹簡條 ── */
+.codex-skill-card {
+  position: relative;
+  background-image: url('/resources/ui/kit/chapter-slip-day.webp');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  border: 0 !important;
+  border-radius: 6px;
+  padding: 8px 14px 8px 16px;
+}
+.dark-mode .codex-skill-card {
+  background-image: url('/resources/ui/kit/chapter-slip-night.webp');
+}
+.codex-skill-seal {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  color: #fbf2d8;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+.codex-skill-seal--leader {
+  background-image: url('/resources/ui/kit/skill-seal-leader.webp');
+}
+.codex-skill-seal--active {
+  background-image: url('/resources/ui/kit/skill-seal-active.webp');
+}
+
+/* 十二篇章抽屜：以實繪薄金邊宣紙／玄墨竹簡條取代純 CSS 折角底（不動 .home-drawer 透明度與高度） */
+.home-slip {
+  background-image: url('/resources/ui/kit/chapter-slip-day.webp') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  clip-path: none !important;
+  padding-left: 16px !important;
+}
+.dark-mode .home-slip {
+  background-image: url('/resources/ui/kit/chapter-slip-night.webp') !important;
+}
+.home-slip.is-active {
+  filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.45));
+}
+
+/* ── 戰鬥選字方塊：V5 20格靜謐白玉 ／ 夜間玄青石板 ── */
+.input-pad-btn--marble {
+  border-radius: 10px !important;
+  border: 0 !important;
+  background-color: transparent !important;
+  background-image: url('/resources/ui/kit/battle-tile-day.webp') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  color: #1b2220 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+  filter: drop-shadow(0 2px 5px rgba(20, 18, 12, 0.22));
+  box-shadow: none !important;
+}
+
+.dark-mode .input-pad-btn--marble,
+.input-pad-btn--marble-night {
+  background-color: transparent !important;
+  background-image: url('/resources/ui/kit/battle-tile-night.webp') !important;
+  color: #fbf4e4 !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.96), 0 0 8px rgba(0, 0, 0, 0.72) !important;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.48));
+}
+
+/* ── 戰鬥主動技發動特效（水墨鎏金震波＋招式卷帶） ── */
+@keyframes gfSkillRingExpand {
+  0% { transform: translate(-50%, -50%) scale(0.25); opacity: 0.95; }
+  65% { transform: translate(-50%, -50%) scale(1.65); opacity: 0.55; }
+  100% { transform: translate(-50%, -50%) scale(2.2); opacity: 0; }
+}
+@keyframes gfSkillBannerSweep {
+  0% { opacity: 0; transform: translateY(10px) scaleX(0.76); filter: brightness(1.4); }
+  16% { opacity: 1; transform: translateY(0) scaleX(1.02); filter: brightness(1.1); }
+  78% { opacity: 1; transform: translateY(0) scaleX(1); filter: brightness(1); }
+  100% { opacity: 0; transform: translateY(-10px) scaleX(0.96); }
+}
+.gf-skill-vfx-ring {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  width: 170px;
+  height: 170px;
+  border-radius: 9999px;
+  border: 2.5px solid rgba(253, 224, 71, 0.85);
+  box-shadow: 0 0 36px rgba(212, 175, 55, 0.7), inset 0 0 24px rgba(253, 224, 71, 0.45);
+  animation: gfSkillRingExpand 0.82s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.gf-skill-vfx-banner {
+  animation: gfSkillBannerSweep 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ── 江湖日／夜宣紙山水底圖複用層（戰鬥選字盤、殊遇尋訪結算、凱旋頁統一延續山水氣韻） ── */
+.gf-shanshui-battle-tray {
+  background-color: #f4f0e8;
+  background-image:
+    linear-gradient(180deg, rgba(244, 240, 232, 0.42) 0%, rgba(244, 240, 232, 0.16) 45%, rgba(244, 240, 232, 0.34) 100%),
+    image-set(
+      url('/resources/background/xuan-shanshui-page-bg-r11-full844.png') 1x,
+      url('/resources/background/xuan-shanshui-page-bg-r11-full844@2x.png') 2x
+    );
+  background-size: 100% 100%, 100% auto;
+  background-position: center, center bottom;
+  background-repeat: no-repeat;
+}
+.dark-mode .gf-shanshui-battle-tray {
+  background-color: #0c1512;
+  background-image:
+    linear-gradient(180deg, rgba(10, 19, 16, 0.56) 0%, rgba(10, 19, 16, 0.28) 50%, rgba(10, 19, 16, 0.48) 100%),
+    image-set(
+      url('/resources/background/xuan-shanshui-page-bg-night-full844.png') 1x,
+      url('/resources/background/xuan-shanshui-page-bg-night-full844@2x.png') 2x
+    );
+  background-size: 100% 100%, 100% auto;
+  background-position: center, center bottom;
+  background-repeat: no-repeat;
+}
+
+.gf-shanshui-night-overlay {
+  background-color: #091410;
+  background-image:
+    linear-gradient(180deg, rgba(7, 18, 14, 0.80) 0%, rgba(7, 22, 16, 0.72) 50%, rgba(7, 16, 13, 0.86) 100%),
+    image-set(
+      url('/resources/background/xuan-shanshui-page-bg-night-full844.png') 1x,
+      url('/resources/background/xuan-shanshui-page-bg-night-full844@2x.png') 2x
+    );
+  background-size: 100% 100%, cover;
+  background-position: center, center;
+  background-repeat: no-repeat;
+}
+
+.gf-shanshui-result-overlay {
+  background-color: #f4f0e8;
+  background-image:
+    linear-gradient(180deg, rgba(244, 240, 232, 0.82) 0%, rgba(244, 240, 232, 0.72) 50%, rgba(244, 240, 232, 0.86) 100%),
+    image-set(
+      url('/resources/background/xuan-shanshui-page-bg-r11-full844.png') 1x,
+      url('/resources/background/xuan-shanshui-page-bg-r11-full844@2x.png') 2x
+    );
+  background-size: 100% 100%, cover;
+  background-position: center, center bottom;
+  background-repeat: no-repeat;
+}
+
+.dark-mode .gf-shanshui-result-overlay {
+  background-color: #091410;
+  background-image:
+    linear-gradient(180deg, rgba(7, 18, 14, 0.80) 0%, rgba(7, 22, 16, 0.72) 50%, rgba(7, 16, 13, 0.86) 100%),
+    image-set(
+      url('/resources/background/xuan-shanshui-page-bg-night-full844.png') 1x,
+      url('/resources/background/xuan-shanshui-page-bg-night-full844@2x.png') 2x
+    );
+  background-size: 100% 100%, cover;
+  background-position: center, center bottom;
+  background-repeat: no-repeat;
+}
+
+/* ── 全站卡片、按鈕、行陣／江湖／廟堂標籤統一字體繼承（覆蓋 Tailwind html 預設 sans-serif） ── */
+html,
+body,
+#root {
+  font-family: var(--font-body) !important;
+}
+
+button,
+input,
+select,
+textarea,
+.gf-card {
+  font-family: var(--font-body);
+}
+
+.gf-btn {
+  font-family: var(--font-body) !important;
+}
+
+.input-pad-btn--marble {
+  font-family: var(--font-display) !important;
+}

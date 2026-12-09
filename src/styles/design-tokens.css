@@ -4,14 +4,53 @@
    入陣 CTA 與展示同棧（--font-display）；無 STXingkai／齊伋／蒼景主棧 */
 
 :root {
-  --font-display: 'GenWanMin2 TC Display', 'LXGW WenKai Mono TC', serif;
-  --font-body: 'LXGW WenKai Mono TC', monospace;
-  /* Compatibility aliases → v1.3.7 behaviour */
+  --font-display: 'Soukou Mincho Display', 'GenWan Mincho SB', 'Noto Serif TC', serif;
+  --font-body: 'Noto Serif TC', serif;
+  /* Compatibility aliases */
   --font-serif-title: var(--font-display);
-  --font-sans-ui: 'LXGW WenKai Mono TC', serif;
+  --font-sans-ui: 'Noto Serif TC', serif;
   --font-enter-cta: var(--font-display);
   /* 主頁朱印：王漢宗印篆 */
   --font-seal: 'Wang InJang Seal', var(--font-display);
   /* 主頁底欄：美人篆 Regular */
-  --font-meiren: 'Aa MeiRen Zhuan', var(--font-display);
+  --font-meiren: 'Aa MeiRen Zhuan', 'GenWan Mincho SB', serif;
+
+  /* ── Wave 1 Layout Contract (@390) ── */
+  --chrome-top-h: 118px;
+  --chrome-bottom-h: 76px;
+  --chrome-sab: env(safe-area-inset-bottom, 0px);
+  --content-top: var(--chrome-top-h);
+  --content-h: calc(100dvh - var(--chrome-top-h) - var(--chrome-bottom-h) - var(--chrome-sab));
+  --content-inset-x: 16px;
+  --content-inset-x-chapter: 14px;
+  --content-pad-top: 8px;
+  --content-pad-bottom: 16px;
+  --content-card-bottom-gap: 34px;
+  --content-card-bottom: calc(var(--chrome-bottom-h, 76px) + var(--chrome-sab, 0px) + var(--content-card-bottom-gap, 34px));
+  --section-header-h: 28px;
+  --section-header-mb: 12px;
+  --banner-card-h: clamp(148px, 24dvh, 180px);
+  --banner-card-radius: 14px;
+  --banner-card-gap: 14px;
+  --back-btn-h: 32px;
+  --back-btn-pad-y: 5px;
+  --back-btn-pad-x: 14px;
+  --portrait-gold-top: 20%;
+  --portrait-gold-bottom: 82%;
+
+  /* ── Spacing / Radius / Motion Tokens ── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-pill: 9999px;
+  --dur-fast: 150ms;
+  --dur-normal: 250ms;
+  --dur-slow: 400ms;
 }

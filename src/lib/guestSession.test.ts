@@ -85,7 +85,7 @@ describe('guestSession', () => {
     expect(r.recorded).toBe(true);
     const stored = JSON.parse(storage.getItem(GUEST_DATA_KEY)!);
     expect(stored.level).toBe(2);
-    expect(stored.jiyuan).toBe(60);
+    expect(stored.jiyuan).toBe(75);
     expect(stored.exp).toBe(100);
     expect(stored.stamina).toBe(100);
     expect(stored.score).toBe(816 + 30);
@@ -96,18 +96,25 @@ describe('guestSession', () => {
     storage.setItem(GUEST_DATA_KEY, JSON.stringify(stored));
     const restored = restoreGuestUserData();
     expect(restored.score).toBe(846);
-    expect(restored.jiyuan).toBe(60);
+    expect(restored.jiyuan).toBe(75);
     expect(restored.name).toBe('歐陽同學');
   });
 
-  it('遊客通關：較慢不刷新紀錄；低於下限不記錄', () => {
+  it('遊客通關：首通 +15、重打 +3；較慢不刷新紀錄；低於下限不記錄', () => {
     persistGuestSession();
-    recordGuestClear({ levelId: 1, timeMs: 90000, correctAnswers: 20 });
-    recordGuestClear({ levelId: 1, timeMs: 300000, correctAnswers: 20 });
+    resetGuestUserData();
+    const startJiyuan = getGuestUserData().jiyuan;
+    const first = recordGuestClear({ levelId: 1, timeMs: 90000, correctAnswers: 20 });
+    expect(first.recorded && first.jiyuanGained).toBe(15);
+    expect(getGuestUserData().jiyuan).toBe(startJiyuan + 15);
+    const replay = recordGuestClear({ levelId: 1, timeMs: 300000, correctAnswers: 20 });
+    expect(replay.recorded && replay.jiyuanGained).toBe(3);
+    expect(getGuestUserData().jiyuan).toBe(startJiyuan + 18);
     expect(getGuestUserData().levels['1']).toEqual({ bestTimeMs: 90000, bestScore: 816 });
     expect(getGuestUserData().exp).toBe(200);
-    expect(recordGuestClear({ levelId: 1, timeMs: 1000, correctAnswers: 20 }).recorded).toBe(false);
+    expect(recordGuestClear({ levelId: 2, timeMs: 1000, correctAnswers: 20 }).recorded).toBe(false);
     expect(getGuestUserData().exp).toBe(200);
+    expect(getGuestUserData().jiyuan).toBe(startJiyuan + 18);
   });
 
   it('遷移：新 key 中的舊格式（含 gold、無 staminaUpdatedAt）→ jiyuan = gold、體力滿格', () => {

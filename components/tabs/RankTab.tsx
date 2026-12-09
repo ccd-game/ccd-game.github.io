@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { subscribeToRanking, watchAuthState, exitGuestMode, UserData } from '../../src/lib/firebase';
+import { GuofengButton } from '../ui/GuofengUI';
 
 const IconCrown = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -22,29 +23,43 @@ const RankName: React.FC<{ label: string; className: string }> = ({ label, class
   );
 };
 
-const RankTab: React.FC = () => {
+const RankTab: React.FC<{ isActive?: boolean; onBack?: () => void }> = ({ isActive = true, onBack }) => {
   const [rankingData, setRankingData] = useState<(UserData & { id: string })[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [isGuest, setIsGuest] = useState(false);
+
+  useEffect(() => {
+    if (!onBack) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onBack();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onBack]);
+
+  const backBar = onBack ? (
+    <div className="mb-4 flex items-center justify-between">
+      <GuofengButton variant="back" data-testid="rank-back-to-settings" onClick={onBack}>
+        返回
+      </GuofengButton>
+    </div>
+  ) : null;
 
   useEffect(() => watchAuthState((s) => {
     setIsGuest(s.status === 'guest' || s.isGuest === true);
   }), []);
 
   useEffect(() => {
-    if (isGuest) {
-      setLoading(false);
-      setRankingData([]);
-      return;
-    }
+    if (isGuest) return;
+    // 暫時僅顯示前 3 名（4–20 名依設計保留「虛位以待」至學生封測開放）；查詢上限取 3 以節省 Firestore 讀取次數
     const unsubscribe = subscribeToRanking(
       (data) => {
         setRankingData(data);
         setLoadError(false);
         setLoading(false);
       },
-      50,
+      3,
       () => {
         setLoadError(true);
         setLoading(false);
@@ -55,7 +70,8 @@ const RankTab: React.FC = () => {
 
   if (isGuest) {
     return (
-      <div className="flex-1 flex flex-col p-5 tab-slide-active" style={{ backgroundColor: 'var(--app-bg)' }} data-testid="rank-guest-cta">
+      <div className="flex-1 flex flex-col p-5 tab-slide-active" style={{ backgroundColor: 'transparent' }} data-testid="rank-guest-cta">
+        {backBar}
         <div className="flex items-center justify-between mb-6 px-1">
           <div className="flex items-center gap-3">
             <div className="w-1 h-4 bg-[var(--gold-accent)]"></div>
@@ -77,16 +93,22 @@ const RankTab: React.FC = () => {
 
   if (loadError) {
     return (
-      <div className="flex-1 flex items-center justify-center p-5" style={{ backgroundColor: 'var(--app-bg)' }}>
-        <p className="text-center text-sm" style={{ color: 'var(--text-sub)' }}>暫時無法載入排位，請稍後再試。</p>
+      <div className="flex-1 flex flex-col p-5" style={{ backgroundColor: 'transparent' }}>
+        {backBar}
+        <div className="flex-1 flex items-center justify-center">
+          <p className="text-center text-sm" style={{ color: 'var(--text-sub)' }}>暫時無法載入排位，請稍後再試。</p>
+        </div>
       </div>
     );
   }
 
   if (loading) {
     return (
-      <div className="flex-1 flex items-center justify-center p-5" style={{ backgroundColor: 'var(--app-bg)' }}>
-        <p className="text-[var(--gold-accent)] animate-pulse">載入排位中...</p>
+      <div className="flex-1 flex flex-col p-5" style={{ backgroundColor: 'transparent' }}>
+        {backBar}
+        <div className="flex-1 flex items-center justify-center">
+          <p className="text-[var(--gold-accent)] animate-pulse">載入排位中...</p>
+        </div>
       </div>
     );
   }
@@ -113,7 +135,8 @@ const RankTab: React.FC = () => {
   }));
 
   return (
-    <div className="flex-1 overflow-y-auto p-5 custom-scrollbar tab-slide-active" style={{ backgroundColor: 'var(--app-bg)' }}>
+    <div className="flex-1 overflow-y-auto p-5 custom-scrollbar tab-slide-active" style={{ backgroundColor: 'transparent' }}>
+      {backBar}
       {/* 統一標題樣式 */}
       <div className="flex items-center justify-between mb-6 px-1">
         <div className="flex items-center gap-3">
@@ -124,12 +147,12 @@ const RankTab: React.FC = () => {
       </div>
       <p className="text-[11px] leading-relaxed opacity-90 px-1 -mt-3 mb-2" style={{ color: 'var(--text-sub)' }} data-testid="rank-score-note">每一關會按你的通關時間計分，用時愈短，得分愈高。每關只計你最好的一次成績，把各關的最高分加起來，再加上經驗值的三成，就是你的總分。</p>
 
-      <div className="flex items-end justify-center gap-2 mb-8 mt-4 h-48">
+      <div className="flex items-end justify-center gap-2 mb-8 mt-4 pt-7">
         <div className="flex flex-col items-center w-1/3">
-           <div className="w-12 h-12 rounded-full border-2 border-slate-400 flex items-center justify-center bg-black/10 mb-2">
+           <div className="w-12 h-12 rounded-full border-2 border-slate-400 flex items-center justify-center mb-2" style={{ backgroundColor: 'var(--panel-bg)' }}>
              <span className="text-slate-400 font-black">2</span>
            </div>
-           <div className="w-full h-24 bg-gradient-to-t from-black/20 to-transparent border-t border-white/20 rounded-t-lg flex flex-col items-center p-2">
+           <div className="w-full h-24 border border-b-0 rounded-t-lg flex flex-col items-center p-2" style={{ backgroundColor: 'var(--panel-bg)', borderColor: 'var(--panel-border)' }}>
              <RankName label={top3[1].name} className="text-[10px] font-bold" />
              <div className="flex flex-col items-center">
                <span className="text-[9px] font-bold" style={{ color: 'var(--gold-accent)' }}>{top3[1].score} pt</span>
@@ -138,13 +161,13 @@ const RankTab: React.FC = () => {
            </div>
         </div>
         <div className="flex flex-col items-center w-1/3">
-           <div className="w-16 h-16 rounded-full border-2 border-gold flex items-center justify-center bg-black/10 mb-2 shadow-lg relative" style={{ borderColor: 'var(--gold-accent)' }}>
+           <div className="w-16 h-16 rounded-full border-2 flex items-center justify-center mb-2 shadow-lg relative" style={{ backgroundColor: 'var(--panel-bg)', borderColor: 'var(--gold-accent)' }}>
              <span className="font-black text-xl" style={{ color: 'var(--gold-accent)' }}>1</span>
-             <div className="absolute -top-6 animate-bounce" style={{ color: 'var(--gold-accent)' }}>
+             <div className={`absolute -top-6 ${isActive ? 'animate-bounce' : ''}`} style={{ color: 'var(--gold-accent)' }}>
                <IconCrown />
              </div>
            </div>
-           <div className="w-full h-32 bg-gradient-to-t from-black/20 to-transparent border-t border-[#d4af37]/40 rounded-t-lg flex flex-col items-center p-2">
+           <div className="w-full h-32 border border-b-0 rounded-t-lg flex flex-col items-center p-2" style={{ backgroundColor: 'var(--panel-bg)', borderColor: 'var(--gold-accent)' }}>
              <RankName label={top3[0].name} className="text-[12px] font-black" />
              <div className="flex flex-col items-center">
                <span className="text-[10px] font-bold" style={{ color: 'var(--gold-accent)' }}>{top3[0].score} pt</span>
@@ -153,10 +176,10 @@ const RankTab: React.FC = () => {
            </div>
         </div>
         <div className="flex flex-col items-center w-1/3">
-           <div className="w-12 h-12 rounded-full border-2 border-[#cd7f32] flex items-center justify-center bg-black/10 mb-2">
+           <div className="w-12 h-12 rounded-full border-2 border-[#cd7f32] flex items-center justify-center mb-2" style={{ backgroundColor: 'var(--panel-bg)' }}>
              <span className="text-[#cd7f32] font-black">3</span>
            </div>
-           <div className="w-full h-20 bg-gradient-to-t from-black/20 to-transparent border-t border-white/20 rounded-t-lg flex flex-col items-center p-2">
+           <div className="w-full h-20 border border-b-0 rounded-t-lg flex flex-col items-center p-2" style={{ backgroundColor: 'var(--panel-bg)', borderColor: 'var(--panel-border)' }}>
              <RankName label={top3[2].name} className="text-[10px] font-bold" />
              <div className="flex flex-col items-center">
                <span className="text-[9px] font-bold" style={{ color: 'var(--gold-accent)' }}>{top3[2].score} pt</span>
@@ -183,4 +206,4 @@ const RankTab: React.FC = () => {
   );
 };
 
-export default RankTab;
+export default React.memo(RankTab);

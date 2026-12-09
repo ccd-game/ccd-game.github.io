@@ -42,10 +42,10 @@ export function toScreenTilt(beta: number, gamma: number, angle: number): [numbe
  * - iOS 13+：在使用者首次點擊（touchend／click）時於手勢內呼叫 requestPermission()，不另彈提示；拒絕即靜默停用。
  * - prefers-reduced-motion：完全不啟用，並即時回應設定變更；頁面隱藏時暫停。
  */
-export function useGyroParallax(rootRef: RefObject<HTMLElement | null>, layers: GyroLayer[]) {
+export function useGyroParallax(rootRef: RefObject<HTMLElement | null>, layers: GyroLayer[], enabled: boolean = true) {
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) return;
+    if (!enabled || !root || typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) return;
 
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const DOE = window.DeviceOrientationEvent as IOSOrientationEvent;
@@ -169,5 +169,5 @@ export function useGyroParallax(rootRef: RefObject<HTMLElement | null>, layers: 
       screen.orientation?.removeEventListener?.('change', onOrientationChange);
       window.removeEventListener('orientationchange', onOrientationChange);
     };
-  }, [rootRef, layers]); // 兩者皆應為穩定參照（useRef／useMemo）
+  }, [rootRef, layers, enabled]); // 兩者皆應為穩定參照（useRef／useMemo）
 }

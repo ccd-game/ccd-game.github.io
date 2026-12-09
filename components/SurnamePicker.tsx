@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { SurnameState, saveSurnameChoice } from '../src/lib/firebase';
 import { labelFor, validateManualSurname } from '../src/lib/displayLabel';
 
@@ -25,6 +25,15 @@ const SurnamePicker: React.FC<{ state: SurnameState; mode: 'first' | 'settings';
   const manualCheck = validateManualSurname(text);
   const candidate = !textMode ? selected : manualCheck.ok ? (manualCheck as { surname: string }).surname : null;
   const school = state.school ?? '';
+
+  useEffect(() => {
+    if (mode !== 'settings') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !saving) onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mode, saving, onClose]);
 
   const submit = async (surname: string, source: 'chosen' | 'manual' | 'none') => {
     setSaving(true);
@@ -123,7 +132,7 @@ const SurnamePicker: React.FC<{ state: SurnameState; mode: 'first' | 'settings';
         <p className="text-[12px] mb-2" style={{ color: 'var(--text-sub)' }}>
           排行榜將顯示：<span className="font-black" style={{ color: 'var(--gold-accent)' }}>{labelFor(school, candidate ?? '')}</span>
         </p>
-        {error && <p role="alert" className="text-[12px] font-bold mb-2 text-[#c0392b]">{error}</p>}
+        {error && <p role="alert" className="text-[12px] font-bold mb-2 text-[#c0392b] [.dark-mode_&]:text-[#fca5a5]">{error}</p>}
 
         <div className="flex flex-col gap-2 mt-4">
           <button
@@ -131,7 +140,7 @@ const SurnamePicker: React.FC<{ state: SurnameState; mode: 'first' | 'settings';
             disabled={saving || !candidate}
             data-testid="surname-confirm"
             className="w-full py-3 rounded-full font-black tracking-[4px] transition-all active:scale-95 disabled:opacity-40"
-            style={{ backgroundColor: 'var(--gold-accent)', color: '#fff' }}
+            style={{ backgroundColor: 'var(--gold-accent)', color: '#0e1513' }}
           >
             確定
           </button>

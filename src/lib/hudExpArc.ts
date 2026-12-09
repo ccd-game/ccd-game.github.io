@@ -7,16 +7,17 @@
  * 掃向西→東：end 固定西 tip＝186°；start = (186 - p·192) mod 360。
  *   p=0 → 空；p=0.5 → 90→186（半）；p=1 → 354→186 wrap（滿）。
  *
- * 藝術畫布 791×654 弧心 (396.54, 298.08)；orb 顯示為裁窗
- * frame.crop(52,3,742,637)→690×634 → 弧心 (344.54, 295.08)。
+/**
+ * 方案三 Retina 翡翠等級玉珠（690×690）弧心：(344.57, 357.75)。
+ * 弧槽涵蓋 Pillow 4°..175.4°（完全落在西 tip 186° → 東 tip -6°、span 192° 角規內）。
  */
 
 export const EXP_ARC_SPAN_DEG = 192;
 /** Pillow：西 tip（固定 end） */
 export const EXP_ARC_END_PILLOW_DEG = 186;
-/** 弧心在 690×634 orb 圖上的位置（百分比，供 conic at） */
-export const EXP_ARC_CENTER_X_PCT = (396.54 - 52) / 690 * 100;
-export const EXP_ARC_CENTER_Y_PCT = (298.08 - 3) / 634 * 100;
+/** 弧心在 690×690 方案三玉珠圖上的位置（百分比，供 conic at 與光掃中心） */
+export const EXP_ARC_CENTER_X_PCT = (344.57 / 690) * 100;
+export const EXP_ARC_CENTER_Y_PCT = (357.75 / 690) * 100;
 
 export function clamp01(p: number): number {
   if (!Number.isFinite(p)) return 0;

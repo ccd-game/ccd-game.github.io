@@ -2,7 +2,13 @@
 import React, { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { LevelConfig } from '../types';
-import DungeonTab from './tabs/DungeonTab';
+import JianghuHubTab from './tabs/JianghuHubTab';
+import CharacterTab from './tabs/CharacterTab';
+import PartyTab from './tabs/PartyTab';
+import GuildTab from './tabs/GuildTab';
+import GachaTab from './tabs/GachaTab';
+import SettingsTab from './tabs/SettingsTab';
+import type { CharacterDetailProps } from './CharacterDetailView';
 import { subscribeToUser, TEST_USER_ID, UserData, watchAuthState } from '../src/lib/firebase';
 import { getRequiredExpForLevel, expIntoLevel } from '../src/lib/levelSystem';
 import {
@@ -29,11 +35,7 @@ import { SCHOOLS_BY_EMAIL_DOMAIN, schoolNameForEmail } from '../src/config/auth'
 import { shortLabelFor } from '../src/lib/displayLabel';
 import { wrapSoukouFbParts } from '../src/lib/wrapSoukouFb';
 
-// Default tab (dungeon) stays eager; other tabs + codex detail are lazy.
-const CharacterTab = lazy(() => import('./tabs/CharacterTab'));
-const RankTab = lazy(() => import('./tabs/RankTab'));
-const GachaTab = lazy(() => import('./tabs/GachaTab'));
-const SettingsTab = lazy(() => import('./tabs/SettingsTab'));
+// 五個主頁分頁直接隨 MenuScreen 一起在登入頁預載並保活，切換零閃爍；僅圖鑑內頁維持獨立分塊（同樣在登入頁預載）
 const CharacterDetailView = lazy(() => import('./CharacterDetailView'));
 
 const TabFallback: React.FC = () => (
@@ -50,13 +52,14 @@ const isInteractiveTarget = (target: EventTarget | null) => {
   );
 };
 
-type MenuTab = 'character' | 'rank' | 'dungeon' | 'gacha' | 'settings';
-const TABS: MenuTab[] = ['character', 'rank', 'dungeon', 'gacha', 'settings'];
+type MenuTab = 'character' | 'party' | 'rank' | 'dungeon' | 'gacha' | 'settings';
+const TABS: MenuTab[] = ['character', 'party', 'rank', 'dungeon', 'gacha', 'settings'];
 
 /** 定稿金線 PNG（nav-v2 icons-line-art1-r2）— 禁灰 currentColor SVG */
 const NAV_ICON_BASE = `${import.meta.env.BASE_URL}resources/ui/chrome/nav-icons`;
 const NAV_ICONS = {
   character: { idle: `${NAV_ICON_BASE}/codex.png`, active: `${NAV_ICON_BASE}/codex-active.png` },
+  party: { idle: `${NAV_ICON_BASE}/party.png`, active: `${NAV_ICON_BASE}/party-active.png` },
   rank: { idle: `${NAV_ICON_BASE}/rank.png`, active: `${NAV_ICON_BASE}/rank-active.png` },
   dungeon: { idle: `${NAV_ICON_BASE}/dungeon.png`, active: `${NAV_ICON_BASE}/dungeon-active.png` },
   gacha: { idle: `${NAV_ICON_BASE}/visit.png`, active: `${NAV_ICON_BASE}/visit-active.png` },
@@ -71,14 +74,23 @@ const NavIconImg: React.FC<{ tab: MenuTab; active: boolean }> = ({ tab, active }
 /** 主頁圖殼資產（v1.3.15 r10b＋standalone-black-sat：browser／standalone 皆整圖匾殼＋獨立玉佩 PNG） */
 const CHROME_BASE = `${import.meta.env.BASE_URL}resources/ui/chrome`;
 /* r4：頂欄素殼已移除（懸浮 HUD） */
-/** hud-vnext-hollow-home-r9：懸浮；真刪素殼；量測 r2；短匣；單字族＋全形數值；EXP 弧下間隙 */
-const HUD_VNEXT_ORB_ARC = `${CHROME_BASE}/hud-vnext-orb-arc.png`;
-/** exp-west-east-r1：材質×trough（無玉框）；runtime conic 西→東 clip */
-const HUD_VNEXT_TROUGH_FILL = `${CHROME_BASE}/hud-vnext-exp-trough-fill.png`;
-/** tip-mask-r4：弧槽 α（裁至 orb 690×634）；sheen／tip 對齊遮罩 */
-const HUD_VNEXT_TROUGH_ALPHA = `${CHROME_BASE}/hud-vnext-exp-trough-alpha.png`;
-const HUD_VNEXT_STA_SHORT = `${CHROME_BASE}/hud-vnext-sta-short.png`;
-const HUD_VNEXT_COIN_SHORT = `${CHROME_BASE}/hud-vnext-coin-short.png`;
+/** 方案三 Retina 頂部 HUD（日／夜雙版 690×690 玉珠＋1380×400 體力／銅錢牌） */
+const HUD_S3_ASSETS = {
+  light: {
+    orb: `${CHROME_BASE}/hud-s3-orb-day.webp`,
+    expFill: `${CHROME_BASE}/hud-s3-exp-fill-day.webp`,
+    sta: `${CHROME_BASE}/hud-s3-sta-day.webp`,
+    coin: `${CHROME_BASE}/hud-s3-coin-day.webp`,
+  },
+  dark: {
+    orb: `${CHROME_BASE}/hud-s3-orb-night.webp`,
+    expFill: `${CHROME_BASE}/hud-s3-exp-fill-night.webp`,
+    sta: `${CHROME_BASE}/hud-s3-sta-night.webp`,
+    coin: `${CHROME_BASE}/hud-s3-coin-night.webp`,
+  },
+} as const;
+/** 方案三弧槽 α（690×690，日夜共用幾何）；sheen 光掃遮罩 */
+const HUD_S3_EXP_ALPHA = `${CHROME_BASE}/hud-s3-exp-alpha.png`;
 /** r9：數值用全形數字，與「歐陽同學」同 face 明體字形（禁半形拉丁數字視覺異體） */
 const fwDigits = (n: number | string) =>
   String(n).replace(/[0-9]/g, (d) => String.fromCharCode(0xff10 + Number(d)));
@@ -108,21 +120,33 @@ function resolveHudSchool(
   return '救世軍卜維廉中學';
 }
 const BOTTOM_SHELL_SRC = {
-  webp: `${CHROME_BASE}/bottom-bar-shell.webp`,
-  png: `${CHROME_BASE}/bottom-bar-shell.png`,
-};
+  light: {
+    webp: `${CHROME_BASE}/bottom-bar-shell-day.webp`,
+    png: `${CHROME_BASE}/bottom-bar-shell-day.png`,
+  },
+  dark: {
+    webp: `${CHROME_BASE}/bottom-bar-shell-night.webp`,
+    png: `${CHROME_BASE}/bottom-bar-shell-night.png`,
+  },
+} as const;
 const NAV_GOLD_FRAME_SRC = {
-  webp: `${CHROME_BASE}/nav-gold-frame.webp`,
-  png: `${CHROME_BASE}/nav-gold-frame.png`,
-};
-/** nav-gold-ring-r1：asset 1264 × (orbOD 88.9 / assetOD 167) ≈ 673；相對 r5 754＝0.893×；金線頂緣貼殼頂 */
-const NAV_GOLD_FRAME_W = 673;
+  light: {
+    webp: `${CHROME_BASE}/nav-gold-frame-1920-day.webp`,
+    png: `${CHROME_BASE}/nav-gold-frame-1920-day.png`,
+  },
+  dark: {
+    webp: `${CHROME_BASE}/nav-gold-frame-1920-night.webp`,
+    png: `${CHROME_BASE}/nav-gold-frame-1920-night.png`,
+  },
+} as const;
+/** 1920×383 無縫延展金線軌道：等比縮放至 1022px（維持玉環外徑 88.9px 與 top:-31px 鎖定，左右最外側不露斷頭） */
+const NAV_GOLD_FRAME_W = 1022;
 
 interface MenuScreenProps {
   levels: LevelConfig[];
   onSelect: (level: LevelConfig) => void;
-  viewingCharacter?: any | null;
-  onShowCharacterDetail: (char: any) => void;
+  viewingCharacter?: CharacterDetailProps['char'] | null;
+  onShowCharacterDetail: (char: CharacterDetailProps['char']) => void;
   onBackFromDetail: () => void;
   theme: 'light' | 'dark';
   onThemeToggle: () => void;
@@ -132,6 +156,7 @@ interface MenuScreenProps {
   onVolumeChange: (val: number) => void;
   /** 主頁 HUD 可見（MENU／角色詳情）；通關入帳時若為 false 則延至回主頁再播弧填動畫 */
   hudLive?: boolean;
+  onOpenRepractice?: () => void;
 }
 
 
@@ -148,9 +173,9 @@ const SoukouFb: React.FC<{ text: string }> = ({ text }) => (
   </>
 );
 
-const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharacter, onShowCharacterDetail, onBackFromDetail, theme, onThemeToggle, bgmEnabled, onBgmToggle, bgmVolume, onVolumeChange, hudLive = true }) => {
+const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharacter, onShowCharacterDetail, onBackFromDetail, theme, onThemeToggle, bgmEnabled, onBgmToggle, bgmVolume, onVolumeChange, hudLive = true, onOpenRepractice }) => {
   const [activeTab, setActiveTab] = useState<MenuTab>('dungeon');
-  const [slideDirection, setSlideDirection] = useState<'right' | 'left'>('right');
+  const [dungeonDrawerOpen, setDungeonDrawerOpen] = useState(false);
   const [isSummoning, setIsSummoning] = useState(false);
   const reduceNav = useReducedMotion();
   const activeNavIndex = TABS.indexOf(activeTab);
@@ -173,10 +198,8 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
     updatedAt: null
   });
   const [authEmail, setAuthEmail] = useState<string | null>(null);
-  const [isGuest, setIsGuest] = useState(false);
 
   useEffect(() => watchAuthState((s) => {
-    setIsGuest(s.status === 'guest' || s.isGuest === true);
     setAuthEmail(s.user?.email ?? null);
   }), []);
 
@@ -200,31 +223,27 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
     return () => unsubscribe();
   }, [authEmail]);
 
-  // 體力條：讀取時推算回復；至少每分鐘刷新一次倒數
+  // 體力條：只在主頁可見且體力未滿時，對齊「下一點體力回復」精準排程（不再每秒重繪整頁）
   const [nowMs, setNowMs] = useState(() => Date.now());
-  useEffect(() => {
-    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, []);
   const staminaView = staminaAt(
     { stamina: playerData.stamina, staminaUpdatedAt: playerData.staminaUpdatedAt || nowMs },
     nowMs,
   );
-  // r4：滿格强制 100%（禁浮點 99.x）；與顯示值同源 staminaView.stamina / maxStamina
-  const staPct =
-    staminaView.full || staminaView.stamina >= playerData.maxStamina
-      ? 100
-      : playerData.maxStamina > 0
-        ? Math.min(100, (staminaView.stamina / playerData.maxStamina) * 100)
-        : 0;
+  useEffect(() => {
+    if (!hudLive) return;
+    // 主頁重新顯示或體力資料更新時立即對齊一次，再排程至下一點回復時刻
+    const syncId = window.setTimeout(() => setNowMs(Date.now()), 0);
+    return () => window.clearTimeout(syncId);
+  }, [hudLive, playerData.stamina, playerData.staminaUpdatedAt]);
+  useEffect(() => {
+    if (!hudLive || staminaView.full) return;
+    const waitMs = Math.max(1000, staminaView.nextPointInMs + 250);
+    const id = window.setTimeout(() => setNowMs(Date.now()), waitMs);
+    return () => window.clearTimeout(id);
+  }, [hudLive, staminaView.full, staminaView.nextPointInMs]);
 
   const handleNavClick = (tab: MenuTab) => {
     if (viewingCharacter) onBackFromDetail();
-    const oldIdx = TABS.indexOf(activeTab);
-    const newIdx = TABS.indexOf(tab);
-    if (newIdx !== oldIdx) {
-      setSlideDirection(newIdx > oldIdx ? 'right' : 'left');
-    }
     setActiveTab(tab);
   };
 
@@ -234,7 +253,6 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
     let nextIndex = direction === 'next' ? currentIndex + 1 : currentIndex - 1;
     if (nextIndex >= TABS.length) nextIndex = 0;
     if (nextIndex < 0) nextIndex = TABS.length - 1;
-    setSlideDirection(direction === 'next' ? 'right' : 'left');
     setActiveTab(TABS[nextIndex]);
   };
 
@@ -292,22 +310,69 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
     startY.current = null;
   };
 
-  const renderActiveTabContent = () => {
-    const style = { '--slide-offset': slideDirection === 'right' ? '40px' : '-40px' } as any;
+  const paneProps = (tab: MenuTab, showTabs: boolean) => {
+    const active = activeTab === tab && showTabs;
+    const idx = TABS.indexOf(tab);
+    const restX = idx < activeNavIndex ? '-10px' : idx > activeNavIndex ? '10px' : '0px';
+    return {
+      className: `home-tab-pane ${active ? 'is-active' : 'is-inactive'}`,
+      style: { '--pane-rest-x': restX } as React.CSSProperties,
+      'aria-hidden': !active,
+      inert: !active || undefined,
+    };
+  };
+
+  const renderKeepAliveTabs = () => {
+    const showTabs = !viewingCharacter;
+    // 固定不動的宣紙底幕：在豪杰／廟堂／江湖(展開)／殊遇／通习之間切換時底紙完全不移動也不透山水，徹底消除「宣紙整張滑入」的割裂感；僅在江湖收起抽屜或圖鑑內頁時平滑淡出以露出山水
+    const clearPaper = Boolean(viewingCharacter) || (activeTab === 'dungeon' && !dungeonDrawerOpen);
     return (
-      <div key={activeTab} className="w-full h-full tab-slide-dynamic" style={style} onAnimationEnd={(e) => { if (e.target === e.currentTarget) e.currentTarget.classList.add('is-settled'); }}>
-        <Suspense fallback={<TabFallback />}>
-        {(() => {
-          switch (activeTab) {
-            case 'character': return <CharacterTab levels={levels} onShowDetail={onShowCharacterDetail} />;
-            case 'rank': return <RankTab />;
-            case 'dungeon': return <DungeonTab levels={levels} onSelect={onSelect} theme={theme} />;
-            case 'gacha': return <GachaTab onIsSummoningChange={setIsSummoning} />;
-            case 'settings': return <SettingsTab theme={theme} onThemeToggle={onThemeToggle} bgmEnabled={bgmEnabled} onBgmToggle={onBgmToggle} bgmVolume={bgmVolume} onVolumeChange={onVolumeChange} />;
-            default: return null;
-          }
-        })()}
-        </Suspense>
+      <div className="relative w-full h-full">
+        <div className={`home-tab-paper-backdrop${clearPaper ? ' is-clear' : ''}`} aria-hidden="true" />
+        <div {...paneProps('character', showTabs)}>
+          <CharacterTab levels={levels} onShowDetail={onShowCharacterDetail} />
+        </div>
+        <div {...paneProps('party', showTabs)}>
+          <PartyTab theme={theme} />
+        </div>
+        <div {...paneProps('rank', showTabs)}>
+          <GuildTab
+            theme={theme}
+            ownSchoolName={playerData.schoolName || '救世軍卜維廉中學'}
+            ownSchoolDomain={playerData.schoolDomain || 'wbss.edu.hk'}
+          />
+        </div>
+        <div {...paneProps('dungeon', showTabs)}>
+          <JianghuHubTab
+            levels={levels}
+            onSelect={onSelect}
+            theme={theme}
+            isActive={hudLive && showTabs && activeTab === 'dungeon'}
+            onDrawerOpenChange={setDungeonDrawerOpen}
+          />
+        </div>
+        <div {...paneProps('gacha', showTabs)}>
+          <GachaTab onIsSummoningChange={setIsSummoning} isActive={hudLive && showTabs && activeTab === 'gacha'} />
+        </div>
+        <div {...paneProps('settings', showTabs)}>
+          <SettingsTab
+            theme={theme}
+            onThemeToggle={onThemeToggle}
+            bgmEnabled={bgmEnabled}
+            onBgmToggle={onBgmToggle}
+            bgmVolume={bgmVolume}
+            onVolumeChange={onVolumeChange}
+            isActive={hudLive && showTabs && activeTab === 'settings'}
+            onOpenRepractice={onOpenRepractice}
+          />
+        </div>
+        {viewingCharacter && (
+          <div className="codex-detail-host absolute inset-0 z-20 flex flex-col">
+            <Suspense fallback={<TabFallback />}>
+              <CharacterDetailView char={viewingCharacter} onBack={onBackFromDetail} />
+            </Suspense>
+          </div>
+        )}
       </div>
     );
   };
@@ -382,6 +447,9 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
 
   const expArcMask = expArcConicMaskImage(expRatio);
   const displayLevel = displayExp.level;
+  const hudAssets = HUD_S3_ASSETS[theme];
+  const bottomShellAssets = BOTTOM_SHELL_SRC[theme];
+  const navGoldFrameAssets = NAV_GOLD_FRAME_SRC[theme];
 
   return (
     <div
@@ -394,36 +462,20 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
         if (e.currentTarget.scrollTop !== 0) e.currentTarget.scrollTop = 0;
       }}
     >
-      <style>{`
-        @keyframes dynamicTabSlide {
-          from { transform: translateX(var(--slide-offset)); opacity: 0; filter: blur(4px); }
-          99% { transform: translateX(0); opacity: 1; filter: blur(0.01px); }
-          to { transform: translateX(0); opacity: 1; filter: none; }
-        }
-        .tab-slide-dynamic.is-settled { filter: none !important; }
-        .tab-slide-dynamic {
-          animation: dynamicTabSlide 0.55s cubic-bezier(0.2, 1, 0.3, 1) forwards;
-          width: 100%;
-          height: 100%;
-          display: flex;
-          flex-direction: column;
-        }
-      `}</style>
-
       {/* 標題欄：玩家牌 */}
       <header className={`home-bar home-bar-top home-hud-vnext-host absolute top-0 left-0 right-0 z-50 transition-all duration-500 ${isSummoning ? 'opacity-0 -translate-y-full pointer-events-none' : 'opacity-100 translate-y-0 pointer-events-auto'}`}>
         {/* r6：真刪頂欄素殼；懸浮；量測 measure-tophud-r2 */}
-        <div className="home-hud-vnext" data-testid="home-hud-vnext">
+        <div className="home-hud-vnext" data-testid="home-hud-vnext" data-hud-live={hudLive ? '1' : '0'}>
           <div className="home-hud-vnext-orb" aria-label={`等級 ${displayLevel}`}>
             <div className="home-hud-vnext-orb-stack" aria-hidden="true">
-              <img className="home-hud-vnext-orb-img" src={HUD_VNEXT_ORB_ARC} alt="" draggable={false} width={690} height={634} />
+              <img className="home-hud-vnext-orb-img" src={hudAssets.orb} alt="" draggable={false} width={690} height={690} />
               <img
                 className="home-hud-vnext-arc-fill"
-                src={HUD_VNEXT_TROUGH_FILL}
+                src={hudAssets.expFill}
                 alt=""
                 draggable={false}
                 width={690}
-                height={634}
+                height={690}
                 data-testid="hud-exp-arc-fill"
                 style={{
                   opacity: expRatio <= 0 ? 0 : 1,
@@ -437,8 +489,8 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
                 aria-hidden="true"
                 data-testid="hud-exp-sheen"
                 style={{
-                  WebkitMaskImage: `url(${HUD_VNEXT_TROUGH_ALPHA})`,
-                  maskImage: `url(${HUD_VNEXT_TROUGH_ALPHA})`,
+                  WebkitMaskImage: `url(${HUD_S3_EXP_ALPHA})`,
+                  maskImage: `url(${HUD_S3_EXP_ALPHA})`,
                   ['--exp-arc-cx' as string]: `${EXP_ARC_CENTER_X_PCT}%`,
                   ['--exp-arc-cy' as string]: `${EXP_ARC_CENTER_Y_PCT}%`,
                   ['--hud-sheen-from' as string]: `${pillowToCssConicDeg(EXP_ARC_END_PILLOW_DEG)}deg`,
@@ -474,14 +526,14 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
           <div className="home-hud-vnext-row home-hud-vnext-row--sta">
             <span className="home-hud-vnext-row-label">體力</span>
             <div className="home-hud-vnext-box home-hud-vnext-box--sta" aria-label={`體力 ${staminaView.stamina}／${playerData.maxStamina}`}>
-              <img className="home-hud-vnext-short" src={HUD_VNEXT_STA_SHORT} alt="" draggable={false} />
+              <img className="home-hud-vnext-short" src={hudAssets.sta} alt="" draggable={false} />
               <span className="home-hud-vnext-box-val" data-testid="stamina-val">{staminaView.stamina}/{playerData.maxStamina}</span>
             </div>
           </div>
           <div className="home-hud-vnext-row home-hud-vnext-row--coin">
             <span className="home-hud-vnext-row-label">銅錢</span>
             <div className="home-hud-vnext-box home-hud-vnext-box--coin" aria-label={`銅錢 ${playerData.jiyuan}`}>
-              <img className="home-hud-vnext-short" src={HUD_VNEXT_COIN_SHORT} alt="" draggable={false} />
+              <img className="home-hud-vnext-short" src={hudAssets.coin} alt="" draggable={false} />
               <span className="home-hud-vnext-box-val">{playerData.jiyuan}</span>
             </div>
           </div>
@@ -496,19 +548,13 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
         onMouseDown={handleMouseDown}
         onMouseUp={handleMouseUp}
         style={{
-          paddingTop: isSummoning ? 0 : 'var(--hud-vnext-zone-h)', /* zone-lock-r1：內容區 top＝HUD 鎖區高 */
-          paddingBottom: isSummoning ? 0 : 'calc(76px + var(--sab, 0px))',
+          paddingTop: isSummoning ? 0 : 'var(--chrome-top-h, 118px)', /* 統一內容區頂界＝118px */
+          paddingBottom: isSummoning ? 0 : 'calc(var(--chrome-bottom-h, 76px) + var(--sab, 0px))',
           touchAction: 'pan-y', // 允許系統接管垂直滾動
           overflow: 'hidden'
         }}
       >
-        {viewingCharacter ? (
-          <Suspense fallback={<TabFallback />}>
-            <CharacterDetailView char={viewingCharacter} onBack={onBackFromDetail} />
-          </Suspense>
-        ) : (
-          renderActiveTabContent()
-        )}
+        {renderKeepAliveTabs()}
       </main>
 
       {/* 底部導航欄 */}
@@ -523,31 +569,33 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
         }}
       >
         <picture className="home-chrome-shell home-chrome-shell--bottom" aria-hidden="true">
-          <source srcSet={BOTTOM_SHELL_SRC.webp} type="image/webp" />
-          <img src={BOTTOM_SHELL_SRC.png} alt="" draggable={false} />
+          <source srcSet={bottomShellAssets.webp} type="image/webp" />
+          <img src={bottomShellAssets.png} alt="" draggable={false} />
         </picture>
-        {/* nav-icons-r4 + gold-ring-r1: keys 90%／金框在 keys-layer 內；標籤 美人篆 */}
+        {/* nav-icons-r4 + gold-ring-r1: keys 90%／金框在 keys-layer 內；GPU transform 滑動免觸發版面重排 */}
         <div className="home-nav-keys-layer">
           <motion.div
-            className="home-nav-gold-frame"
+            className="home-nav-gold-track"
             aria-hidden="true"
             initial={false}
             animate={{
-              /* 框寬 NAV_GOLD_FRAME_W；中心對準當前 tab 中心（相對 keys-layer） */
-              left: `calc(${((activeNavIndex + 0.5) / TABS.length) * 100}% - ${NAV_GOLD_FRAME_W / 2}px)`,
+              x: `${activeNavIndex * 100}%`,
             }}
             transition={
               reduceNav
                 ? { duration: 0 }
-                : { type: 'spring', stiffness: 380, damping: 32, mass: 0.85 }
+                : { type: 'spring', stiffness: 420, damping: 34, mass: 0.8 }
             }
           >
-            <picture>
-              <source srcSet={NAV_GOLD_FRAME_SRC.webp} type="image/webp" />
-              <img src={NAV_GOLD_FRAME_SRC.png} alt="" draggable={false} />
-            </picture>
+            <div className="home-nav-gold-frame" style={{ left: '50%', marginLeft: `${-NAV_GOLD_FRAME_W / 2}px` }}>
+              <picture>
+                <source srcSet={navGoldFrameAssets.webp} type="image/webp" />
+                <img src={navGoldFrameAssets.png} alt="" draggable={false} />
+              </picture>
+            </div>
           </motion.div>
           <NavButton label="豪杰" tab="character" active={activeTab === 'character'} onClick={() => handleNavClick('character')} />
+          <NavButton label="行阵" tab="party" active={activeTab === 'party'} onClick={() => handleNavClick('party')} />
           <NavButton label="庙堂" tab="rank" active={activeTab === 'rank'} onClick={() => handleNavClick('rank')} />
           <NavButton label="江湖" tab="dungeon" active={activeTab === 'dungeon'} onClick={() => handleNavClick('dungeon')} />
           <NavButton label="殊遇" tab="gacha" active={activeTab === 'gacha'} onClick={() => handleNavClick('gacha')} />
@@ -568,4 +616,4 @@ const NavButton: React.FC<{ label: string; tab: MenuTab; active?: boolean; onCli
     </button>
   );
 
-export default MenuScreen;
+export default React.memo(MenuScreen);

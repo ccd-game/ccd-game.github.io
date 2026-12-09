@@ -1,9 +1,10 @@
 
-import React, { useEffect, useRef, useImperativeHandle, forwardRef } from 'react';
+import React, { useEffect, useRef, useImperativeHandle, forwardRef, useCallback } from 'react';
 import { GameStatus } from '../types';
 import { applyBgmVolume } from './bgmVolume';
 import { BGM_FADE_IN_MS, BGM_FADE_OUT_MS, TrackFader, desiredTrack, applyUserVolumeWithSnap, type BgmTrack as Track } from './bgmFade';
 
+// eslint-disable-next-line react-refresh/only-export-components
 export { applyBgmVolume };
 
 interface AudioManagerProps {
@@ -25,13 +26,13 @@ const AUDIO_URLS = {
   BATTLE: `${import.meta.env.BASE_URL}resources/bgm/battle_bgm.mp3`
 };
 
-// 預先建立實例，確保在組件生命週期外存在
+// 預先建立實例，確保在組件生命週期外存在；避免登入前預抓近 10MB 音檔（解鎖／入陣時再載入）
 const menuAudio = new Audio(AUDIO_URLS.MENU);
 const battleAudio = new Audio(AUDIO_URLS.BATTLE);
 menuAudio.loop = true;
 battleAudio.loop = true;
-menuAudio.preload = "auto";
-battleAudio.preload = "auto";
+menuAudio.preload = "none";
+battleAudio.preload = "none";
 
 /** 使用者設定的 BGM 音量（0–1）；淡入淡出的 gain 乘上此值，所以永不超過設定 */
 let userVolume = 1;
@@ -51,6 +52,7 @@ let wanted: Track | null = null;
  * 若 wanted 軌正在播且仍在淡變／gain<1，取消 fade 並 snap gain=1，
  * 讓拖動時 el.volume 直接＝user（不被 fade gain 打折）。
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function applyVolumeToTracks(volume: number): void {
   userVolume = volume;
   for (const t of Object.keys(TRACKS) as Track[]) {
@@ -119,10 +121,10 @@ const AudioManager = forwardRef<AudioManagerHandle, AudioManagerProps>(({
 }, ref) => {
   const isUnlocked = useRef(false);
   const bgmVolumeRef = useRef(bgmVolume);
-  bgmVolumeRef.current = bgmVolume;
 
   // 當音量狀態變更時，立即更新 Audio 實例（含 muted）
   useEffect(() => {
+    bgmVolumeRef.current = bgmVolume;
     applyVolumeToTracks(bgmVolume);
   }, [bgmVolume]);
 
@@ -142,16 +144,20 @@ const AudioManager = forwardRef<AudioManagerHandle, AudioManagerProps>(({
   }, []);
 
   // 封裝播放邏輯：所有頁面／音樂轉場都經 transitionTo() 淡入淡出
-  const syncPlayback = () => {
+  const syncPlayback = useCallback(() => {
     if (!isUnlocked.current || isBooting) { stopAll(); return; }
     transitionTo(bgmEnabled ? desiredTrack(status, isPaused) : null);
-  };
+  }, [status, bgmEnabled, isBooting, isPaused]);
 
   useImperativeHandle(ref, () => ({
     resetBattleMusic: () => {
       // 新一場戰鬥由頭播放（此時戰鬥音樂應已淡出；若仍在淡出就直接停止）
       battleFader.cancel();
       battleAudio.pause();
+      if (battleAudio.preload === 'none') {
+        battleAudio.preload = 'auto';
+        battleAudio.load();
+      }
       battleAudio.currentTime = 0;
       battleFader.set(1);
     },
@@ -159,26 +165,9 @@ const AudioManager = forwardRef<AudioManagerHandle, AudioManagerProps>(({
       if (isUnlocked.current) return;
       
       try {
-        // 先測試資源是否可達
-        const checkResource = async (url: string) => {
-          try {
-            const resp = await fetch(url, { method: 'HEAD' });
-            return resp.ok;
-          } catch {
-            return false;
-          }
-        };
-
-        const menuOk = await checkResource(AUDIO_URLS.MENU);
-        const battleOk = await checkResource(AUDIO_URLS.BATTLE);
-        
-        if (!menuOk || !battleOk) {
-          console.warn("Audio files might be missing or unreachable:", { menuOk, battleOk });
-        }
-
-        // 強制加載（load 後再套用音量+muted，避免部分瀏覽器還原預設 volume）
+        // 先載入主頁 BGM；戰鬥 BGM 改於入陣時才載入，節省登入頻寬
+        menuAudio.preload = 'auto';
         menuAudio.load();
-        battleAudio.load();
         applyVolumeToTracks(bgmVolumeRef.current);
 
         // 解鎖用的第一次播放由 gain 0 開始，之後由 syncPlayback 淡入（不會突然全音量響起）
@@ -189,19 +178,18 @@ const AudioManager = forwardRef<AudioManagerHandle, AudioManagerProps>(({
         syncPlayback();
       } catch (e) {
         console.error("Audio unlock failed:", e);
-        // 如果是資源問題，嘗試給予更具體的提示
         if (e instanceof Error && e.name === 'NotSupportedError') {
           console.error("The browser does not support the audio format or the file is corrupted.");
         }
       }
     }
-  }));
+  }), [syncPlayback]);
 
   useEffect(() => {
     if (isLoggedIn && isUnlocked.current) {
       syncPlayback();
     }
-  }, [status, bgmEnabled, isBooting, isLoggedIn, isPaused]);
+  }, [isLoggedIn, syncPlayback]);
 
   return null; 
 });

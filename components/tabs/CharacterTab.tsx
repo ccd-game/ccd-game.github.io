@@ -1,11 +1,39 @@
 
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { LevelConfig } from '../../types';
 import { portraitStyle } from '../../data/portraits';
+import { watchAuthState } from '../../src/lib/firebase';
+import { wrapSoukouFbParts } from '../../src/lib/wrapSoukouFb';
+import type { CharacterDetailProps } from '../CharacterDetailView';
+import { GuofengButton, GuofengSectionHeader } from '../ui/GuofengUI';
+
+/** 主力：裝甲明朝 Display；降級：源雲明體 SB（缺字／空殼經 span.fb） */
+const SoukouFb: React.FC<{ text: string }> = ({ text }) => (
+  <>
+    {wrapSoukouFbParts(text).map((part, i) =>
+      part.fb ? (
+        <span key={i} className="fb">{part.t}</span>
+      ) : (
+        <React.Fragment key={i}>{part.t}</React.Fragment>
+      )
+    )}
+  </>
+);
+
+export type CodexCharacter = CharacterDetailProps['char'] & {
+  weaponImg?: string;
+  bgObjectPosition?: string;
+  unlocked: boolean;
+  bgOpacity: number;
+  bgFilter: string;
+  mixBlendMode: React.CSSProperties['mixBlendMode'];
+  hasArt: boolean;
+};
 
 interface CharacterTabProps {
   levels: LevelConfig[];
-  onShowDetail: (char: any) => void;
+  onShowDetail: (char: CharacterDetailProps['char']) => void;
+  onBack?: () => void;
 }
 
 type CodexEntry = {
@@ -33,21 +61,20 @@ const AV = `${import.meta.env.BASE_URL}resources/avatar`;
 const BG = `${import.meta.env.BASE_URL}resources/background`;
 const CODEX_ENTRIES: CodexEntry[] = [
   { id: 1,  name: '藺相如', title: '《廉頗藺相如列傳》', levelId: 1,
-    img: `${AV}/lin_xiang_ru/lin_xiang_ru_character.png`,
-    weaponImg: `${AV}/lin_xiang_ru/lin_xiang_ru_weapon.png`,
+    img: `${AV}/lin_xiang_ru/lin_xiang_ru_character.webp`,
+    weaponImg: `${AV}/lin_xiang_ru/lin_xiang_ru_weapon.webp`,
     bgImg: `${BG}/lian_lin_bg.webp`,
     bgObjectPosition: '37.7% 45%' },  // faceX 482/1280 — 偏左景
   { id: 2,  name: '廉頗',   title: '《廉頗藺相如列傳》', levelId: 1,
-    img: `${AV}/lian_po/lian_po_character.png`,
-    weaponImg: `${AV}/lian_po/lian_po_weapon.png`,
+    img: `${AV}/lian_po/lian_po_character.webp`,
+    weaponImg: `${AV}/lian_po/lian_po_weapon.webp`,
     bgImg: `${BG}/lian_lin_bg.webp`,
     bgObjectPosition: '66.3% 45%' },  // faceX 848/1280 — 偏右景
   { id: 3,  name: '柳宗元', title: '《始得西山宴遊記》', levelId: 2,
-    img: `${AV}/liu_zong_yuan/liu_zong_yuan.png` },
+    img: `${AV}/liu_zong_yuan/liu_zong_yuan.webp` },
   { id: 4,  name: '范仲淹', title: '《岳陽樓記》', levelId: 3 },
   { id: 5,  name: '韓愈',   title: '《師說》', levelId: 4 },
-  { id: 6,  name: '荀子',   title: '《勸學》', levelId: 5,
-    img: `${AV}/kong_zi/kong_zi_character.webp` },
+  { id: 6,  name: '荀子',   title: '《勸學》', levelId: 5 },
   { id: 7,  name: '孔子',   title: '《論仁、論孝、論君子》', levelId: 6,
     img: `${AV}/kong_zi/kong_zi_character.webp` },
   { id: 8,  name: '孟子',   title: '《魚我所欲也》', levelId: 7 },
@@ -63,9 +90,10 @@ const CODEX_ENTRIES: CodexEntry[] = [
 ];
 
 /**
- * 解鎖：廉／藺暫開；柳＝3；孔＝7／諸葛＝10 暫開；李白＝13 認 level 11。
+ * 解鎖：遊客模式默認開通全部 17 位聖賢；正式帳戶依既有解鎖規則（廉／藺／柳／孔／諸葛＋已開關卡）。
  */
-function isCodexUnlocked(id: number, levels: LevelConfig[]): boolean {
+function isCodexUnlocked(id: number, levels: LevelConfig[], isGuest: boolean): boolean {
+  if (isGuest) return true;
   if (id === 1 || id === 2) return true; // 廉／藺暫開，待關卡邏輯定案
   if (id === 3 || id === 7 || id === 10) return true;
   if (id === 13 && levels.find(l => l.id === 11)?.locked === false) return true;
@@ -73,14 +101,18 @@ function isCodexUnlocked(id: number, levels: LevelConfig[]): boolean {
   return false;
 }
 
-const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail }) => {
+const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBack }) => {
+  const [isGuest, setIsGuest] = useState(false);
+  useEffect(() => watchAuthState((s) => {
+    setIsGuest(s.status === 'guest' || s.isGuest === true);
+  }), []);
 
   const allCharacters = useMemo(() => {
     return CODEX_ENTRIES.map((entry) => {
       const levelData = levels.find(l => l.id === entry.levelId);
-      const unlocked = isCodexUnlocked(entry.id, levels);
-      // 諸葛／李白等無 img：不回落 DEFAULT，避免殘圖
-      const img = entry.img ?? (entry.id === 10 || entry.id === 13 ? undefined : (levelData?.bossImg || undefined));
+      const unlocked = isCodexUnlocked(entry.id, levels, isGuest);
+      // 僅顯示擁有專屬立繪之角色；其餘未有設計圖者一律顯示「敬請期待」，絕不回落暫代圖
+      const img = entry.img;
       return {
         id: entry.id,
         name: entry.name,
@@ -96,39 +128,67 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail }) => 
         hasArt: Boolean(img),
       };
     });
-  }, [levels]);
+  }, [levels, isGuest]);
 
   return (
-    <div className="flex-1 overflow-y-auto p-5 custom-scrollbar tab-slide-active relative" style={{ backgroundColor: 'var(--app-bg)' }}>
-      <div className="flex items-center justify-between mb-6 px-1">
-        <div className="flex items-center gap-3">
-          <div className="w-1 h-4 bg-[var(--gold-accent)]"></div>
-          <span className="text-[12px] font-black tracking-[6px] uppercase" style={{ color: 'var(--text-main)' }}>聖賢珍藏</span>
+    <div
+      className="codex-outer flex-1 flex flex-col px-4 pt-2 overflow-hidden tab-slide-active relative"
+      style={{ backgroundColor: 'transparent', paddingBottom: 'var(--content-card-bottom-gap, 34px)' }}
+    >
+      {onBack && (
+        <div className="mb-3.5 flex items-center justify-between">
+          <GuofengButton variant="back" data-testid="codex-back-to-party" onClick={onBack}>
+            返回
+          </GuofengButton>
+          <span className="text-[10.5px] font-bold tracking-[0.2em]" style={{ color: 'var(--gf-gold-bright)' }}>
+            豪杰圖鑒
+          </span>
         </div>
-        <span className="text-[10px] font-bold opacity-40" style={{ color: 'var(--text-sub)' }}>COLLECTION / {allCharacters.length}</span>
-      </div>
+      )}
+      <GuofengSectionHeader
+        title="聖賢珍藏"
+        right={
+          <span className="text-[10px] font-bold opacity-45 shrink-0" style={{ color: 'var(--text-sub)' }}>
+            COLLECTION / {allCharacters.length}
+          </span>
+        }
+        className="mb-3"
+      />
       
-      <div className="grid grid-cols-2 gap-x-5 gap-y-7">
-        {allCharacters.map((char) => (
+      <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar" data-testid="codex-grid-viewport">
+      <div
+        className="grid grid-cols-2 gap-x-4 gap-y-4 h-full"
+        style={{ gridAutoRows: 'calc((100% - 16px) / 2)' }}
+      >
+        {allCharacters.map((char) => {
+          const interactive = char.unlocked && char.hasArt;
+          return (
           <div 
             key={char.id} 
-            onClick={() => char.unlocked && char.hasArt && onShowDetail(char)}
+            role={interactive ? 'button' : undefined}
+            tabIndex={interactive ? 0 : undefined}
+            aria-label={interactive ? `${char.name}（${char.title}）` : undefined}
+            onClick={() => interactive && onShowDetail(char)}
+            onKeyDown={(e) => {
+              if (interactive && (e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault();
+                onShowDetail(char);
+              }
+            }}
             className={`
-              aspect-[3/4.6] relative rounded-lg transition-all duration-700 overflow-hidden
+              gf-card h-full relative transition-all duration-700 home-focus
               ${char.unlocked 
                 ? 'shadow-[0_15px_35px_rgba(0,0,0,0.2)] active:scale-[0.98] cursor-pointer' 
                 : 'grayscale-[0.8] opacity-100 shadow-sm'} 
             `}
             style={{ 
-              backgroundColor: 'var(--card-bg)', 
-              ['--card-bg' as any]: '#e8e2d5',
-              border: char.unlocked ? '1.5px solid #c5a059' : '1px solid #d1d1d1',
-            }}
+              '--card-bg': 'var(--gf-card-bg)',
+            } as React.CSSProperties}
           >
             {char.unlocked && char.bgImg && char.hasArt && (
               <div 
                 className="absolute inset-0 z-0 pointer-events-none"
-                style={{ opacity: char.bgOpacity, mixBlendMode: char.mixBlendMode as any }}
+                style={{ opacity: char.bgOpacity, mixBlendMode: char.mixBlendMode }}
               >
                 <img 
                   src={char.bgImg} 
@@ -141,8 +201,6 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail }) => 
                 />
               </div>
             )}
-            {/* 米色徑向遮罩已刪：外頁背景只留關卡 bg 一層（opacity 0.6） */}
-            <div className={`absolute inset-[6px] border border-[#c5a059]/30 pointer-events-none rounded-sm z-10`}></div>
 
             <div 
               className={`absolute top-1 left-1 z-30 flex items-center justify-center transition-opacity duration-500`}
@@ -177,55 +235,63 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail }) => 
                   <img 
                     src={char.img} 
                     alt="" 
-                    className="filter drop-shadow(0 12px 15px rgba(0,0,0,0.4))"
+                    className="drop-shadow-[0_12px_15px_rgba(0,0,0,0.4)]"
                     style={portraitStyle(char.img, 'outer')}
                     draggable={false}
                   />
                 </>
               ) : (
                 <span 
-                  className="text-[24px] font-black select-none pointer-events-none"
+                  className="codex-outer-soon text-[24px] select-none pointer-events-none"
                   style={{ 
-                    fontFamily: "'LXGW WenKai Mono TC', serif", 
                     writingMode: 'vertical-rl',
                     textOrientation: 'upright',
                     letterSpacing: '0.3em',
-                    color: '#3a352a',
+                    color: 'var(--text-main)',
                     opacity: 0.3,
                     zIndex: 25,
                     transform: 'translateY(-10px)',
                     filter: 'drop-shadow(0 0 10px rgba(184, 134, 11, 0.2))'
                   }}
                 >
-                  敬請期待
+                  <SoukouFb text="敬請期待" />
                 </span>
               )}
             </div>
 
             <div className="absolute bottom-0 left-0 w-full z-20 pointer-events-none">
-              <div className="h-16 bg-gradient-to-t from-[#e8e2d5]/95 via-[#e8e2d5]/50 to-transparent"></div>
+              <div
+                className="h-16"
+                style={{
+                  background: 'linear-gradient(to top, var(--card-bg) 18%, color-mix(in srgb, var(--card-bg) 55%, transparent) 62%, transparent 100%)',
+                }}
+              ></div>
               <div className="absolute bottom-0 left-0 w-full pb-2.5 pt-2 flex flex-col items-center">
-                <div className={`w-6 h-[1px] mb-2 bg-[#c5a059] ${char.unlocked ? 'opacity-50' : 'opacity-20'}`}></div>
+                <div
+                  className={`w-6 h-[1px] mb-2 ${char.unlocked ? 'opacity-65' : 'opacity-25'}`}
+                  style={{ backgroundColor: 'var(--gf-card-border)' }}
+                />
                 
                 <div 
-                  className="text-[17px] font-black tracking-[4px] mb-0.5 text-center px-2" 
+                  className="codex-outer-name text-[18px] tracking-[4px] mb-0.5 text-center px-2" 
                   style={{ 
-                    color: char.unlocked ? '#3a352a' : '#3a352a77', 
-                    fontFamily: "'LXGW WenKai Mono TC', serif",
+                    color: 'var(--text-main)',
+                    opacity: char.unlocked ? 1 : 0.48,
                     lineHeight: 1.2,
                     textShadow: '0 0 2px var(--card-bg), 0 0 6px var(--card-bg), 0 0 12px var(--card-bg)'
                   }}
                 >
-                  {char.name}
+                  <SoukouFb text={char.name} />
                 </div>
                 
                 <div 
-                  className="text-[9.5px] tracking-[1px] font-bold px-3 text-center" 
+                  className="codex-outer-title text-[10px] tracking-[1px] px-3 text-center" 
                   style={{ 
-                    color: char.unlocked ? '#a67c00' : '#a67c0055' 
+                    color: 'var(--gold-accent)',
+                    opacity: char.unlocked ? 1 : 0.38,
                   }}
                 >
-                  {char.title}
+                  <SoukouFb text={char.title} />
                 </div>
               </div>
             </div>
@@ -234,11 +300,12 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail }) => 
               <div className="absolute inset-0 z-[25] bg-black/[0.02] pointer-events-none"></div>
             )}
           </div>
-        ))}
+          );
+        })}
       </div>
-      <div className="h-10"></div>
+      </div>
     </div>
   );
 };
 
-export default CharacterTab;
+export default React.memo(CharacterTab);

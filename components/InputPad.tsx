@@ -10,6 +10,10 @@ interface InputPadProps {
   showUI: boolean;
   isExiting: boolean;
   suppressExitAnim?: boolean;
+  /** 主動技「排偽」本回合排除的干擾字索引 */
+  eliminatedIndices?: readonly number[];
+  /** 日／夜主題：切換白色雲石／黑夜雲石字塊 */
+  theme?: 'light' | 'dark';
 }
 
 const InputPad: React.FC<InputPadProps> = React.memo(({ 
@@ -20,8 +24,11 @@ const InputPad: React.FC<InputPadProps> = React.memo(({
   isEnemyAttacking, 
   showUI, 
   isExiting, 
-  suppressExitAnim = false 
+  suppressExitAnim = false,
+  eliminatedIndices = [],
+  theme,
 }) => {
+  const eliminatedSet = useMemo(() => new Set(eliminatedIndices), [eliminatedIndices]);
   const delays = useMemo(() => {
     return options.map((_, i) => {
       const row = Math.floor(i / 5);
@@ -29,6 +36,12 @@ const InputPad: React.FC<InputPadProps> = React.memo(({
       return (col * 0.04) + (row * 0.06);
     });
   }, [options]);
+
+  const marbleThemeClass = theme === 'dark'
+    ? 'input-pad-btn--marble-night'
+    : theme === 'light'
+      ? 'input-pad-btn--marble-day'
+      : '';
 
   return (
     <div 
@@ -43,28 +56,27 @@ const InputPad: React.FC<InputPadProps> = React.memo(({
     >
       {options.map((char, index) => {
         const isUsed = usedIndices.has(index);
+        const isEliminated = eliminatedSet.has(index);
         const shouldAnimateIn = showUI && !isExiting && !suppressExitAnim;
         const shouldAnimateOut = isExiting && !isUsed;
 
         return (
           <button
             key={index}
-            disabled={disabled || isUsed || isEnemyAttacking || isExiting}
+            disabled={disabled || isUsed || isEliminated || isEnemyAttacking || isExiting}
             onClick={() => onOptionClick(char, index)}
             className={`
-              input-pad-btn text-[1.4rem] font-bold
+              input-pad-btn input-pad-btn--marble ${marbleThemeClass} text-[1.4rem] font-bold
               ${isUsed 
                 ? 'opacity-0 pointer-events-none' 
-                : 'active:brightness-75'}
-              ${shouldAnimateIn && !isUsed ? 'card-enter-active' : ''}
+                : isEliminated
+                  ? 'opacity-15 pointer-events-none scale-90 line-through'
+                  : 'active:scale-[0.94] active:brightness-90'}
+              ${shouldAnimateIn && !isUsed && !isEliminated ? 'card-enter-active' : ''}
               ${shouldAnimateOut ? 'card-exit-active' : ''}
-              ${!shouldAnimateIn && !shouldAnimateOut && !isUsed ? 'opacity-100' : ''}
+              ${!shouldAnimateIn && !shouldAnimateOut && !isUsed && !isEliminated ? 'opacity-100' : ''}
             `}
             style={{
-              backgroundColor: 'var(--input-btn-bg)',
-              color: 'var(--input-btn-text)',
-              borderColor: 'var(--input-btn-border)',
-              borderWidth: '2px',
               animationDelay: shouldAnimateIn ? `${delays[index]}s` : (shouldAnimateOut ? `${delays[index] * 0.4}s` : '0s'),
               visibility: isUsed ? 'hidden' : 'visible',
             }}
