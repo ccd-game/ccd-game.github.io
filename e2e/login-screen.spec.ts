@@ -15,17 +15,16 @@ test.describe('Login screen first-load', () => {
     await expect(signIn).toBeVisible({ timeout: 10_000 });
 
     const bg = page.locator('img[alt="背景"]');
-    const char = page.locator('img[alt="角色"]');
     const title = page.locator('img[alt="遊戲名稱"]');
     await expect(bg).toBeVisible();
-    await expect(char).toBeVisible();
     await expect(title).toBeVisible();
+    await expect(page.locator('img[alt="角色"]')).toHaveCount(0);
+    await expect(page.locator('.login-fire-flicker')).toHaveCount(0);
 
     await expect(bg).toHaveAttribute('src', /bg_loginscreen\.webp/);
-    await expect(char).toHaveAttribute('src', /character1\.webp/);
     await expect(title).toHaveAttribute('src', /bg_logingamename\.webp/);
 
-    for (const loc of [bg, char, title]) {
+    for (const loc of [bg, title]) {
       await expect
         .poll(async () => loc.evaluate((el: HTMLImageElement) => el.naturalWidth))
         .toBeGreaterThan(0);

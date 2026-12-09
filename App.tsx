@@ -280,11 +280,10 @@ const App: React.FC = () => {
     void preloadAllArtInBackground(collectHomeTabArt(LEVELS_DATA));
   }, [isBooting]);
 
-  // Boot preload: login screen trio first (level art follows in the background after boot, low priority).
+  // Boot preload: login background and title first (level art follows in the background after boot, low priority).
   const preloadAssets = useMemo(() => [
     `${import.meta.env.BASE_URL}resources/background/bg_loginscreen.webp`,
     `${import.meta.env.BASE_URL}resources/background/bg_logingamename.webp`,
-    `${import.meta.env.BASE_URL}resources/background/character1.webp`,
   ], []);
 
   const timerRef = useRef<number | null>(null);

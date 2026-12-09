@@ -13,42 +13,6 @@ import { loadSettings, updateSettings } from '../src/lib/settingsStore';
 
 const ALLOWED_DOMAIN_LABEL = ALLOWED_EMAIL_DOMAINS.map(d => `@${d}`).join('、');
 
-const FIRE_SPOTS: ReadonlyArray<{ top: string; left: string; size: string; duration: number; delay: number }> = [
-  { top: '13.5%', left: '24.5%', size: '60px', duration: 2.3, delay: -0.4 }, // 左上吊燈
-  { top: '38.5%', left: '13.2%', size: '50px', duration: 2.8, delay: -1.1 }, // 左中吊燈
-  { top: '48.5%', left: '5.5%',  size: '40px', duration: 1.9, delay: -0.7 }, // 左壁火炬
-  { top: '32.5%', left: '88.2%', size: '40px', duration: 3.1, delay: -1.5 }, // 右壁火炬
-  { top: '59.5%', left: '74.2%', size: '80px', duration: 2.5, delay: -0.2 }, // 右下大型火盆
-  { top: '57.5%', left: '24.2%', size: '30px', duration: 2.1, delay: -1.8 }, // 背景左側小火
-  { top: '46.5%', left: '27.8%', size: '30px', duration: 2.9, delay: -0.9 }, // 背景深處小火
-  { top: '43.5%', left: '32.5%', size: '30px', duration: 2.4, delay: -1.3 }, // 右側柱子小火
-];
-
-/** 純 CSS 火光閃爍（取代 motion/react，令首屏無需同步載入 129KB 動畫庫） */
-const FlickeringFire: React.FC<{ top: string; left: string; size: string; duration: number; delay: number }> = ({
-  top,
-  left,
-  size,
-  duration,
-  delay,
-}) => (
-  <div
-    style={{
-      top,
-      left,
-      width: size,
-      height: size,
-      animationDuration: `${duration}s`,
-      animationDelay: `${delay}s`,
-    }}
-    className="login-fire-flicker absolute pointer-events-none z-[6]"
-    aria-hidden="true"
-  >
-    <div className="w-full h-full bg-[#ff6b00]/30 blur-2xl rounded-full" />
-    <div className="absolute inset-0 m-auto w-1/2 h-1/2 bg-[#ffcc00]/50 blur-xl rounded-full" />
-  </div>
-);
-
 const GoogleIcon = () => (
   <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true">
     <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
@@ -121,33 +85,26 @@ const LoginGate: React.FC<LoginGateProps> = ({ onLogin, isExiting, authState }) 
   }, [authState.status]);
 
   return (
-    <div className={`absolute inset-0 z-[99999] flex flex-col items-center justify-start bg-[#0f0f0f] transition-opacity duration-500 ease-out ${isExiting ? 'opacity-0 pointer-events-none' : 'opacity-100'} overflow-hidden`}>
-      <div className="absolute inset-0 w-full h-full">
+    <div className={`absolute inset-0 z-[99999] flex flex-col items-center justify-start bg-[#dfd2bc] transition-opacity duration-500 ease-out ${isExiting ? 'opacity-0 pointer-events-none' : 'opacity-100'} overflow-hidden`}>
+      <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
+        {/* 頂部雲霞無縫延展層，承接 390×844 畫布最上方天色 */}
+        <img
+          src={`${import.meta.env.BASE_URL}resources/background/bg_loginscreen.webp`}
+          alt=""
+          aria-hidden="true"
+          className="absolute top-0 left-0 w-full h-[38%] object-cover object-top scale-y-[-1] scale-110 blur-[10px] select-none pointer-events-none"
+        />
+        {/* 主底圖：貼底滿寬拉遠（左右零裁切），頂緣柔化融合雲層 */}
         <img
           src={`${import.meta.env.BASE_URL}resources/background/bg_loginscreen.webp`}
           alt="背景"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/60 z-[5]"></div>
-
-        {/* 地城火光閃爍效果 */}
-        {FIRE_SPOTS.map((f, i) => (
-          <FlickeringFire key={i} {...f} />
-        ))}
-      </div>
-
-      <div className="absolute inset-0 z-10 flex justify-center items-end pointer-events-none">
-        <img
-          src={`${import.meta.env.BASE_URL}resources/background/character1.webp`}
-          alt="角色"
-          className="h-[52%] w-auto object-contain object-bottom mb-[68px]"
+          style={{
+            maskImage: 'linear-gradient(to bottom, transparent 0%, black 16%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 16%)',
+          }}
+          className="absolute bottom-0 left-0 w-full h-auto max-w-none select-none pointer-events-none"
         />
       </div>
-
-      {/* 底部羽化邊緣 */}
-      <div className="absolute bottom-0 left-0 right-0 h-[12%] bg-gradient-to-t from-[#0f0f0f] via-[#0f0f0f]/80 to-transparent z-[15] pointer-events-none" />
-      {/* 控制區墨色襯底：登入按鈕與說明文字不直接壓在立繪上 */}
-      <div className={`login-scrim transition-opacity duration-700 ${isActivating ? 'opacity-0' : 'opacity-100'}`} aria-hidden="true" />
 
       <div className="relative z-20 mt-[152px] flex flex-col items-center w-full px-4">
         <img
@@ -157,12 +114,12 @@ const LoginGate: React.FC<LoginGateProps> = ({ onLogin, isExiting, authState }) 
         />
       </div>
 
-      <div className="absolute bottom-[10%] left-1/2 -translate-x-1/2 z-20 flex flex-col items-center w-full px-8">
+      <div className="absolute bottom-[20px] left-1/2 -translate-x-1/2 z-20 flex flex-col items-center w-full px-8">
         {authState.message && (
           <div
             role="alert"
             data-testid="login-error"
-            className="pointer-events-auto mb-4 w-full max-w-[360px] rounded-2xl border border-[#e0675a]/70 bg-black/80 px-5 py-4 text-center text-[15px] leading-relaxed text-[#ffd9d2] shadow-[0_0_30px_rgba(0,0,0,0.6)]"
+            className="pointer-events-auto mb-3 w-full max-w-[360px] rounded-2xl border border-[#e0675a]/70 bg-black/80 px-5 py-3 text-center text-[14px] leading-relaxed text-[#ffd9d2] shadow-[0_0_30px_rgba(0,0,0,0.6)]"
           >
             {authState.message}
           </div>
@@ -175,7 +132,7 @@ const LoginGate: React.FC<LoginGateProps> = ({ onLogin, isExiting, authState }) 
               <button
                 onClick={handleEnter}
                 disabled={isActivating}
-                className="w-full py-4 bg-black/70 text-[#d4af37] border-2 border-[#d4af37]/40 rounded-full font-bold text-2xl tracking-[16px] indent-[16px] transition-all duration-300 active:scale-95 active:bg-black/90 shadow-[0_0_30px_rgba(0,0,0,0.6)] hover:border-[#d4af37] relative z-30"
+                className="w-full py-3 bg-black/70 text-[#d4af37] border-2 border-[#d4af37]/40 rounded-full font-bold text-xl tracking-[16px] indent-[16px] transition-all duration-300 active:scale-95 active:bg-black/90 shadow-[0_0_30px_rgba(0,0,0,0.6)] hover:border-[#d4af37] relative z-30"
                 style={{ fontFamily: 'var(--font-body)' }}
               >
                 進入地城
@@ -183,14 +140,14 @@ const LoginGate: React.FC<LoginGateProps> = ({ onLogin, isExiting, authState }) 
             </div>
 
             {!isActivating && (isGuest ? (
-              <p className="login-identity pointer-events-auto" data-testid="login-guest-identity">
+              <p className="login-identity pointer-events-auto !mt-2 !text-[#f8e7b5] [text-shadow:0_1px_4px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.75)]" data-testid="login-guest-identity">
                 目前身分：遊客
                 <button type="button" onClick={() => exitGuestMode()} className="login-link">改用學校帳戶登入</button>
               </p>
             ) : (
-              <p className="mt-3 pointer-events-auto text-center text-xs text-[#d4af37]/70">
+              <p className="mt-2 pointer-events-auto text-center text-xs text-[#f8e7b5] [text-shadow:0_1px_4px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.75)]">
                 已登入：{authState.user?.email}
-                <button onClick={() => signOutUser()} className="ml-2 underline hover:text-[#d4af37]">切換帳戶</button>
+                <button onClick={() => signOutUser()} className="ml-2 underline hover:text-[#f0d484]">切換帳戶</button>
               </p>
             ))}
           </>
@@ -202,32 +159,32 @@ const LoginGate: React.FC<LoginGateProps> = ({ onLogin, isExiting, authState }) 
                 onClick={handleGoogleSignIn}
                 disabled={isSigningIn || authState.status === 'loading'}
                 data-testid="google-sign-in"
-                className="w-full py-4 px-4 bg-black/70 text-[#d4af37] border-2 border-[#d4af37]/40 rounded-full font-bold text-base tracking-[1px] whitespace-nowrap transition-all duration-300 active:scale-95 active:bg-black/90 shadow-[0_0_30px_rgba(0,0,0,0.6)] hover:border-[#d4af37] disabled:opacity-60 relative z-30 flex items-center justify-center gap-3"
+                className="w-full py-2.5 px-4 bg-black/70 text-[#d4af37] border-2 border-[#d4af37]/40 rounded-full font-bold text-[15px] tracking-[1px] whitespace-nowrap transition-all duration-300 active:scale-95 active:bg-black/90 shadow-[0_0_30px_rgba(0,0,0,0.6)] hover:border-[#d4af37] disabled:opacity-60 relative z-30 flex items-center justify-center gap-2.5"
                 style={{ fontFamily: 'var(--font-body)' }}
               >
-                <span className="shrink-0 w-8 h-8 rounded-full bg-white flex items-center justify-center"><GoogleIcon /></span>
+                <span className="shrink-0 w-7 h-7 rounded-full bg-white flex items-center justify-center"><GoogleIcon /></span>
                 {authState.status === 'loading' ? '正在確認登入狀態…' : isSigningIn ? '登入中…' : '以學校 Google 帳戶登入'}
               </button>
             </div>
-            <label className="mt-4 pointer-events-auto flex items-center gap-2 text-sm text-[#d4af37]/80 cursor-pointer select-none">
-              <input type="checkbox" data-testid="remember-me" checked={rememberMe} onChange={(e) => handleRememberMeChange(e.target.checked)} className="accent-[#d4af37] w-4 h-4" />
+            <label className="mt-2 pointer-events-auto flex items-center gap-2 text-xs text-[#f8e7b5] [text-shadow:0_1px_4px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.75)] cursor-pointer select-none">
+              <input type="checkbox" data-testid="remember-me" checked={rememberMe} onChange={(e) => handleRememberMeChange(e.target.checked)} className="accent-[#d4af37] w-3.5 h-3.5" />
               記住我（關閉瀏覽器後保持登入）
             </label>
-            <p className="mt-2 text-center text-sm text-[#d4af37]/70">只限 {ALLOWED_DOMAIN_LABEL} 學生帳戶</p>
+            <p className="mt-1 text-center text-xs text-[#f8e7b5] [text-shadow:0_1px_4px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.75)]">只限 {ALLOWED_DOMAIN_LABEL} 學生帳戶</p>
 
             {/* 次要入口：遊客（不經 Firebase Auth） */}
-            <div className="login-or" aria-hidden="true">或</div>
+            <div className="login-or !my-2 !text-xs !text-[#f8e7b5] [text-shadow:0_1px_4px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.75)]" aria-hidden="true">或</div>
             <button
               type="button"
               onClick={handleGuestEnter}
               disabled={isSigningIn || isActivating || authState.status === 'loading'}
               data-testid="guest-enter"
               aria-describedby="guest-enter-caption"
-              className="login-guest-btn pointer-events-auto"
+              className="login-guest-btn !min-h-[40px] !text-[15px] !bg-black/60 pointer-events-auto"
             >
               遊客進入
             </button>
-            <p id="guest-enter-caption" className="login-guest-caption">遊客模式不會保存進度，亦不會登上排行榜</p>
+            <p id="guest-enter-caption" className="login-guest-caption !mt-1.5 !text-[11px] !leading-snug !text-[#f4ecdc] [text-shadow:0_1px_4px_rgba(0,0,0,0.95),0_0_10px_rgba(0,0,0,0.75)]">遊客模式不會保存進度，亦不會登上排行榜</p>
           </>
         )}
       </div>
