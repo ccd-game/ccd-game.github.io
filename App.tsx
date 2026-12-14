@@ -1308,7 +1308,7 @@ const App: React.FC = () => {
               disabled={!gameState.isTurnActive || gameState.isPaused || Boolean(bossSpeechMsg)}
               onCastSkill={handleCastSkill}
               activeToast={skillToast}
-              isDark={theme === 'night'}
+              isDark={theme === 'dark'}
               breakthroughByCharId={loadPartyState().breakthroughByChar}
             />
             {isAutoPlaying && <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 px-6 py-2 bg-red-600 text-white text-[13px] font-black rounded-lg z-[110] animate-pulse border-2 border-white/40 shadow-[0_0_25px_red] tracking-[4px] uppercase">Auto Playing</div>}

@@ -333,7 +333,7 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
       <div className="relative w-full h-full">
         <div className={`home-tab-paper-backdrop${clearPaper ? ' is-clear' : ''}`} aria-hidden="true" />
         <div {...paneProps('character', showTabs)}>
-          <CharacterTab levels={levels} theme={theme} onShowDetail={onShowCharacterDetail} />
+          <CharacterTab levels={levels} theme={theme === 'dark' ? 'night' : 'day'} onShowDetail={onShowCharacterDetail} />
         </div>
         <div {...paneProps('party', showTabs)}>
           <PartyTab theme={theme} />
