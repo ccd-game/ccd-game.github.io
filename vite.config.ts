@@ -25,7 +25,6 @@ export default defineConfig(() => {
         rollupOptions: {
           input: {
             main: path.resolve(__dirname, 'index.html'),
-            partyPreview: path.resolve(__dirname, 'party-preview.html'),
           },
           output: {
             manualChunks(id) {
