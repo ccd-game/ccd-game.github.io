@@ -4,6 +4,7 @@ import { BossAttackStyle, WeaponLayerConfig, FLYING_SWORD_TIMING, X_SLASH_TIMING
 import { BOSS_NAME_SLOT, BattleLayout, BattleScene, BattleSceneBox } from '../data/battleLayout';
 import { buildWeave, sampleWeave, WeaveTrack, WEAVE_PERSPECTIVE } from './swordWeave';
 import type { Level1BattleState } from '../src/lib/level1MultiBoss';
+import { ANIMATED_PORTRAITS, portraitKey } from '../data/portraits';
 import '../src/styles/battle-area.css';
 
 /** 鏡射補邊圖塊（不含中央本體） */
@@ -496,8 +497,32 @@ const BattleArea: React.FC<BattleAreaProps> = memo(({
                               : 'drop-shadow(0 0 8px rgba(0,0,0,0.8))',
                         }}
                       >
-                        <img src={b.weaponImg} alt="" style={dualImgStyle} draggable={false} />
-                        <img src={b.img} alt={b.name} style={dualImgStyle} draggable={false} />
+                        {ANIMATED_PORTRAITS[b.id] ? (
+                          <video
+                            key={ANIMATED_PORTRAITS[b.id].video}
+                            src={ANIMATED_PORTRAITS[b.id].video}
+                            poster={ANIMATED_PORTRAITS[b.id].poster}
+                            autoPlay
+                            loop
+                            muted
+                            playsInline
+                            style={{
+                              position: 'absolute',
+                              inset: 0,
+                              width: '100%',
+                              height: '100%',
+                              maxWidth: 'none',
+                              display: 'block',
+                              objectFit: 'contain',
+                              objectPosition: 'center bottom',
+                            }}
+                          />
+                        ) : (
+                          <>
+                            <img src={b.weaponImg} alt="" style={dualImgStyle} draggable={false} />
+                            <img src={b.img} alt={b.name} style={dualImgStyle} draggable={false} />
+                          </>
+                        )}
                       </div>
                     );
                   })}
@@ -528,7 +553,26 @@ const BattleArea: React.FC<BattleAreaProps> = memo(({
                 </>
               ) : (
                 <>
-                  {frontImg ? (
+                  {ANIMATED_PORTRAITS[portraitKey(bossImg)] ? (
+                    <video
+                      key={ANIMATED_PORTRAITS[portraitKey(bossImg)].video}
+                      src={ANIMATED_PORTRAITS[portraitKey(bossImg)].video}
+                      poster={ANIMATED_PORTRAITS[portraitKey(bossImg)].poster}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      aria-label={bossName}
+                      style={{
+                        ...imgFill,
+                        objectFit: 'contain',
+                        objectPosition: 'center bottom',
+                        zIndex: 10,
+                        filter: holdScene ? 'drop-shadow(0 0 0px rgba(0,0,0,0))' : 'drop-shadow(0 0 8px rgba(0,0,0,0.8))',
+                        ...auraFade,
+                      }}
+                    />
+                  ) : frontImg ? (
                     /* 人物＋前景層（孔子：戰車人物在下、雙馬在上），兩層同框；紅光／陰影套在整組上 */
                     <>
                       <div className="absolute inset-0" style={{ opacity: holdScene ? 0 : 0.6, zIndex: 5, filter: 'drop-shadow(0 0 15px #ff0000)', ...auraFade }}>

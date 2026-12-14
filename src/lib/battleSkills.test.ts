@@ -9,31 +9,36 @@ import {
   initBattleSkillSlots,
   isSkillSlotReady,
   pickDistractorIndicesToEliminate,
+  resolveSkillDescForBreakthrough,
   tickBattleSkillsAfterTurn,
 } from './battleSkills';
 
 describe('battleSkills（戰鬥主動技引擎）', () => {
-  it('依廟堂五槽陣容初始化主動技：純攻／回血開場就緒，輔助技（排偽／凝時）開場 1 回合冷卻', () => {
-    const slots = initBattleSkillSlots([3, 1, 5, 7, 10]);
+  it('依廟堂五槽陣容初始化主動技：全部技能依突破等級套用開場冷卻，且可依突破段數解析單一說明', () => {
+    const slots = initBattleSkillSlots([3, 1, 5, 7, 10], { 7: 5 });
     expect(slots).toHaveLength(5);
-    expect(slots[0]?.skillName).toBe('頹然就醉'); // 含加時 → 開場 CD 1
-    expect(slots[1]?.skillName).toBe('怒髮衝冠'); // 純文鋒 → 開場就緒
-    expect(slots[2]?.skillName).toBe('傳道解惑'); // 排偽 → 開場 CD 1
-    expect(slots[3]?.skillName).toBe('天下歸仁'); // 純回血 → 開場就緒
-    expect(slots[4]?.skillName).toBe('北定中原'); // 含加時 → 開場 CD 1
+    expect(slots[0]?.skillName).toBe('頹然就醉');
+    expect(slots[1]?.skillName).toBe('怒髮衝冠');
+    expect(slots[2]?.skillName).toBe('不拘於時');
+    expect(slots[3]?.skillName).toBe('天下歸仁');
+    expect(slots[4]?.skillName).toBe('北定中原');
 
-    expect(isSkillSlotReady(slots[1])).toBe(true);
-    expect(isSkillSlotReady(slots[3])).toBe(true);
-    expect(slots[0]?.currentCooldown).toBe(1);
-    expect(slots[2]?.currentCooldown).toBe(1);
-    expect(slots[4]?.currentCooldown).toBe(1);
+    expect(isSkillSlotReady(slots[0])).toBe(false);
+    expect(isSkillSlotReady(slots[1])).toBe(false);
+    expect(slots[0]?.currentCooldown).toBe(slots[0]?.maxCooldown);
+    expect(slots[1]?.currentCooldown).toBe(slots[1]?.maxCooldown);
+    expect(slots[3]?.maxCooldown).toBe(5);
+    expect(slots[3]?.currentCooldown).toBe(5);
+
+    const resolved = resolveSkillDescForBreakthrough('攻擊力＋50／60／70／80／90／100％，冷卻 10／9／8／7／6／5 回合。', 2);
+    expect(resolved).toBe('攻擊力＋70％，冷卻 8 回合。');
   });
 
   it('文鋒加成受 MAX_SKILL_HIT_DAMAGE（300）封頂保護，數學保證至少 MIN_HITS_TO_WIN（4）擊才可擊倒 Boss', () => {
     expect(MAX_SKILL_HIT_DAMAGE).toBe(300);
     expect(MAX_SKILL_HIT_DAMAGE * (MIN_HITS_TO_WIN - 1)).toBeLessThan(BOSS_MAX_HP);
 
-    const slots = initBattleSkillSlots([1, null, null, null, null]);
+    const slots = initBattleSkillSlots([1, null, null, null, null]).map((s) => (s ? { ...s, currentCooldown: 0 } : null));
     const res = castBattleSkill({
       slots,
       slotIndex: 0,
@@ -53,7 +58,7 @@ describe('battleSkills（戰鬥主動技引擎）', () => {
     expect(isSkillSlotReady(res.slots[0])).toBe(false);
 
     // 韓愈（排偽 4 字）受連擊閘保護：CD 歸 0 後仍須連破 ≥ 2 題才就緒
-    const hanSlots = tickBattleSkillsAfterTurn(initBattleSkillSlots([5, null, null, null, null]), emptyBattleBuffs()).slots;
+    const hanSlots = initBattleSkillSlots([5, null, null, null, null]).map((s) => (s ? { ...s, currentCooldown: 0 } : null));
     expect(isSkillSlotReady(hanSlots[0], 0)).toBe(false);
     expect(isSkillSlotReady(hanSlots[0], 1)).toBe(false);
     expect(isSkillSlotReady(hanSlots[0], 2)).toBe(true);
@@ -74,7 +79,7 @@ describe('battleSkills（戰鬥主動技引擎）', () => {
   });
 
   it('孔子「天下歸仁」每場僅可用 1 次；諸葛亮「北定中原」可刷新隊友冷卻', () => {
-    let slots = initBattleSkillSlots([7, 1, 10, null, null]);
+    let slots = initBattleSkillSlots([7, 1, 10, null, null]).map((s) => (s ? { ...s, currentCooldown: 0 } : null));
     let buffs = emptyBattleBuffs();
 
     // 施放藺相如 → 進冷卻；推進 1 回合讓諸葛亮（開場 CD=1）就緒

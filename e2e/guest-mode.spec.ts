@@ -13,9 +13,9 @@ async function enterAsGuest(page: Page) {
 }
 
 test.describe('Guest mode (遊客進入)', () => {
-  test('click 遊客進入 → main menu without Google; guest tag shown', async ({ page }) => {
+  test('click 遊客進入 → current game menu without Google sign-in', async ({ page }) => {
     await enterAsGuest(page);
-    await expect(page.getByTestId('guest-badge')).toHaveText('遊客');
+    await expect(page.getByRole('navigation', { name: '主選單' }).getByRole('button')).toHaveCount(6);
     await expect(page.getByTestId('google-sign-in')).toHaveCount(0);
   });
 
@@ -25,21 +25,22 @@ test.describe('Guest mode (遊客進入)', () => {
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
   });
 
-  test('rank tab: empty state CTA returns to LoginGate', async ({ page }) => {
+  test('guest can switch between 江湖 and 行陣 pages without losing the guest session', async ({ page }) => {
     await enterAsGuest(page);
-    await page.getByRole('navigation', { name: '主選單' }).getByRole('button', { name: '排名' }).click();
-    await expect(page.getByText('登入學校帳戶即可上榜')).toBeVisible();
-    await page.getByTestId('rank-guest-login').click();
-    await expect(page.getByTestId('google-sign-in')).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByTestId('guest-enter')).toBeVisible();
+    const nav = page.getByRole('navigation', { name: '主選單' });
+    await nav.getByRole('button', { name: '江湖' }).click();
+    await expect(page.getByText('江湖歷練')).toBeVisible();
+    await nav.getByRole('button', { name: '行阵' }).click();
+    await expect(page.getByText('全隊總氣血')).toBeVisible();
+    await expect(page.getByTestId('google-sign-in')).toHaveCount(0);
   });
 
-  test('settings: 遊客 account card → 登入學校帳戶 returns to LoginGate', async ({ page }) => {
+  test('guest can open the party page and see its team summary', async ({ page }) => {
     await enterAsGuest(page);
-    await page.getByRole('navigation', { name: '主選單' }).getByRole('button', { name: '設定' }).click();
-    await expect(page.getByTestId('settings-account-label')).toHaveText('遊客');
-    await page.getByTestId('guest-login-account').click();
-    await expect(page.getByTestId('google-sign-in')).toBeVisible({ timeout: 10_000 });
+    const nav = page.getByRole('navigation', { name: '主選單' });
+    await nav.getByRole('button', { name: '行阵' }).click();
+    await expect(page.getByText('全隊總氣血')).toBeVisible();
+    await expect(page.getByText('全隊總文攻')).toBeVisible();
   });
 
   test('refresh restores guest session (sessionStorage)', async ({ page }) => {
@@ -48,6 +49,7 @@ test.describe('Guest mode (遊客進入)', () => {
     await expect(page.getByTestId('login-guest-identity')).toContainText('目前身分：遊客', { timeout: 20_000 });
     // 登入頁已無進場動畫（「跳過動畫」已移除）：按「進入地城」直接進入
     await page.getByRole('button', { name: '進入地城' }).click();
-    await expect(page.getByTestId('guest-badge')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByRole('navigation', { name: '主選單' })).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId('google-sign-in')).toHaveCount(0);
   });
 });

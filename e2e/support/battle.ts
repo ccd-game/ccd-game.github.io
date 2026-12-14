@@ -72,21 +72,23 @@ export async function enterAsGuest(page: Page) {
   await expect(page.getByRole('navigation', { name: '主選單' })).toBeVisible({ timeout: 25_000 });
 }
 
-/** 首頁十二篇章抽屜預設全展開：點選該篇 → 抽屜收合到半開，預覽切到該篇 */
+/** 由江湖大廳進入闖關，選章後現行流程會直接開啟入陣方式對話框。 */
 export async function pickChapter(page: Page, title: string) {
-  const slip = page.locator('#home-chapter-list [role="button"]', { hasText: title }).first();
-  await slip.click();
-  await expect(page.locator('.home-drawer')).toHaveClass(/is-peek/);
+  const level = LEVELS.find((item) => item.title.replace(/[《》]|（.*?）/g, '') === title);
+  if (!level) throw new Error(`找不到篇名「${title}」對應的關卡`);
+  const campaignMode = page.getByTestId('jianghu-mode-campaign');
+  if (await campaignMode.isVisible().catch(() => false)) await campaignMode.click();
+  const chapter = page.getByTestId(`campaign-chapter-${level.id}`);
+  await expect(chapter).toBeVisible();
+  await chapter.click();
+  await expect(page.getByRole('dialog', { name: '選擇入陣方式' })).toBeVisible({ timeout: 20_000 });
 }
 
-/** 由首頁篇章卡進入戰鬥，並按「深入不毛」 */
+/** 由章節選擇進入戰鬥；若呼叫端已選章，沿用現有入陣對話框。 */
 export async function openBattle(page: Page, bank: LevelBank) {
-  await pickChapter(page, bank.title);
-  const enter = page.getByRole('button', { name: new RegExp(`入陣.*${bank.title}`) });
-  for (let i = 0; i < 12 && !(await enter.isVisible()); i++) await page.getByRole('button', { name: '下一位古人' }).click();
-  await enter.click();
-  // 按「入陣」後跳出選擇小視窗（深入不毛／驀然回首），選深入不毛才開始無縫入陣
-  const go = page.getByRole('dialog', { name: '選擇入陣方式' }).getByRole('button', { name: '深入不毛' });
+  const dialog = page.getByRole('dialog', { name: '選擇入陣方式' });
+  if (!(await dialog.isVisible().catch(() => false))) await pickChapter(page, bank.title);
+  const go = dialog.getByRole('button', { name: '深入不毛' });
   await expect(go).toBeEnabled({ timeout: 20_000 });
   await go.click();
 }
@@ -100,10 +102,25 @@ export async function enterBattle(page: Page, bank: LevelBank) {
 /** 等候回合開始（有可按的字卡，且看得到本關的題目），回傳題目文字 */
 export async function waitTurnActive(page: Page, bank: LevelBank, timeout = 40_000): Promise<string> {
   const qs = [...bank.byText.keys()];
-  await page.waitForFunction((qs) => {
-    if (!document.querySelector('.input-pad-btn:not([disabled])')) return false;
-    return Array.from(document.querySelectorAll('p')).some((p) => qs.includes(p.textContent!.trim()));
-  }, qs, { timeout });
+  try {
+    await page.waitForFunction((qs) => {
+      if (!document.querySelector('.input-pad-btn:not([disabled])')) return false;
+      return Array.from(document.querySelectorAll('p')).some((p) => qs.includes(p.textContent!.trim()));
+    }, qs, { timeout });
+  } catch (error) {
+    const state = await page.evaluate((expected) => {
+      const inputs = Array.from(document.querySelectorAll<HTMLButtonElement>('.input-pad-btn'));
+      const paragraphs = Array.from(document.querySelectorAll('p')).map((p) => p.textContent!.trim()).filter(Boolean);
+      return {
+        enabledInputs: inputs.filter((button) => !button.disabled).length,
+        visibleInputs: inputs.filter((button) => button.getClientRects().length > 0).length,
+        paragraphs: paragraphs.slice(0, 12),
+        matchingQuestion: paragraphs.find((text) => expected.includes(text)) ?? null,
+        cinematic: document.documentElement.getAttribute('data-cinematic'),
+      };
+    }, qs);
+    throw new Error(`回合未啟動；診斷=${JSON.stringify(state)}；${String(error)}`);
+  }
   return page.evaluate((qs) => Array.from(document.querySelectorAll('p')).map((p) => p.textContent!.trim()).find((t) => qs.includes(t))!, qs);
 }
 

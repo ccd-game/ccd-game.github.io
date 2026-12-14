@@ -14,7 +14,7 @@ test('預填格鎖定；只輸入其後的字；答錯重試時預填仍在；�
   test.setTimeout(120_000);
   expect(ROW).toContain('[才指著西山認為它]奇特/奇異');
   await blockFirebase(context);
-  await context.route(/\/assets\/index-[^/]+\.js$/, async (route) => {
+  await context.route(/\/assets\/questionBankLoader-[^/]+\.js$/, async (route) => {
     const res = await route.fetch();
     let body = await res.text();
     if (!body.includes(ROW + '\n')) throw new Error('bundle 中找不到題庫行');

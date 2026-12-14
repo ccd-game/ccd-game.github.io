@@ -46,23 +46,23 @@ const BG = `${import.meta.env.BASE_URL}resources/background`;
 
 /** 全部 17 位香港 DSE 十二篇範文名士（與 data/characters.ts 及 CharacterTab.tsx 編號 1–17 同步） */
 export const PARTY_ROSTER: readonly PartyRosterEntry[] = [
-  { id: 1,  name: '藺相如', chapter: '《廉頗藺相如列傳》', tags: ['趙', '文臣'], avatar: `${AV}/lin_xiang_ru/lin_xiang_ru_character.webp`, bg: `${BG}/lian_lin_bg.webp`, bgPos: '37.7% 32%' },
-  { id: 2,  name: '廉頗',   chapter: '《廉頗藺相如列傳》', tags: ['趙', '武將'], avatar: `${AV}/lian_po/lian_po_character.webp`, bg: `${BG}/lian_lin_bg.webp`, bgPos: '66.3% 32%' },
-  { id: 3,  name: '柳宗元', chapter: '《始得西山宴遊記》', tags: ['唐', '古文'], avatar: `${AV}/liu_zong_yuan/liu_zong_yuan.webp`, bg: `${BG}/bg_level_2.png` },
-  { id: 4,  name: '范仲淹', chapter: '《岳陽樓記》',       tags: ['宋', '文臣'], bg: `${BG}/bg_level_2.png` },
-  { id: 5,  name: '韓愈',   chapter: '《師說》',           tags: ['唐', '古文'], bg: `${BG}/bg_level_2.png` },
-  { id: 6,  name: '荀子',   chapter: '《勸學》',           tags: ['儒家', '戰國'], bg: `${BG}/kong_zi_bg.webp` },
-  { id: 7,  name: '孔子',   chapter: '《論仁、論孝、論君子》', tags: ['儒家', '春秋'], avatar: `${AV}/kong_zi/kong_zi_character.webp`, bg: `${BG}/kong_zi_bg.webp` },
-  { id: 8,  name: '孟子',   chapter: '《魚我所欲也》',     tags: ['儒家', '戰國'], bg: `${BG}/kong_zi_bg.webp` },
-  { id: 9,  name: '莊子',   chapter: '《逍遙遊》',         tags: ['道家', '戰國'], bg: `${BG}/bg_level_2.png` },
+  { id: 1,  name: '藺相如', chapter: '《廉頗藺相如列傳》', tags: ['先秦'], avatar: `${AV}/lin_xiang_ru/lin_xiang_ru_character.webp`, bg: `${BG}/lian_lin_bg.webp`, bgPos: '37.7% 32%' },
+  { id: 2,  name: '廉頗',   chapter: '《廉頗藺相如列傳》', tags: ['先秦'], avatar: `${AV}/lian_po/lian_po_character.webp`, bg: `${BG}/lian_lin_bg.webp`, bgPos: '66.3% 32%' },
+  { id: 3,  name: '柳宗元', chapter: '《始得西山宴遊記》', tags: ['唐'], avatar: `${AV}/liu_zong_yuan/liu_zong_yuan.webp`, bg: `${BG}/bg_level_2.png` },
+  { id: 4,  name: '范仲淹', chapter: '《岳陽樓記》',       tags: ['宋'], bg: `${BG}/bg_level_2.png` },
+  { id: 5,  name: '韓愈',   chapter: '《師說》',           tags: ['唐'], bg: `${BG}/bg_level_2.png` },
+  { id: 6,  name: '荀子',   chapter: '《勸學》',           tags: ['儒', '先秦'], bg: `${BG}/kong_zi_bg.webp` },
+  { id: 7,  name: '孔子',   chapter: '《論仁、論孝、論君子》', tags: ['儒', '先秦'], avatar: `${AV}/kong_zi/kong_zi_character.webp`, bg: `${BG}/kong_zi_bg.webp` },
+  { id: 8,  name: '孟子',   chapter: '《魚我所欲也》',     tags: ['儒', '先秦'], bg: `${BG}/kong_zi_bg.webp` },
+  { id: 9,  name: '莊子',   chapter: '《逍遙遊》',         tags: ['先秦'], bg: `${BG}/bg_level_2.png` },
   { id: 10, name: '諸葛亮', chapter: '《出師表》',         tags: ['漢', '蜀'], bg: `${BG}/bg_level_9.webp` },
-  { id: 11, name: '蘇洵',   chapter: '《六國論》',         tags: ['宋', '古文'], bg: `${BG}/bg_level_9.webp` },
-  { id: 12, name: '王維',   chapter: '《山居秋暝》',       tags: ['唐', '詩佛'], bg: `${BG}/bg_level_11_1.webp` },
-  { id: 13, name: '李白',   chapter: '《月下獨酌》',       tags: ['唐', '詩仙'], bg: `${BG}/bg_level_11_1.webp` },
-  { id: 14, name: '杜甫',   chapter: '《登樓》',           tags: ['唐', '詩聖'], bg: `${BG}/bg_level_11_1.webp` },
-  { id: 15, name: '蘇軾',   chapter: '《念奴嬌．赤壁懷古》', tags: ['宋', '豪放'], bg: `${BG}/bg_level_11_1.webp` },
-  { id: 16, name: '李清照', chapter: '《聲聲慢．秋情》',   tags: ['宋', '婉約'], bg: `${BG}/bg_level_11_1.webp` },
-  { id: 17, name: '辛棄疾', chapter: '《青玉案．元夕》',   tags: ['宋', '豪放'], bg: `${BG}/bg_level_11_1.webp` },
+  { id: 11, name: '蘇洵',   chapter: '《六國論》',         tags: ['宋'], bg: `${BG}/bg_level_9.webp` },
+  { id: 12, name: '王維',   chapter: '《山居秋暝》',       tags: ['唐'], bg: `${BG}/bg_level_11_1.webp` },
+  { id: 13, name: '李白',   chapter: '《月下獨酌》',       tags: ['唐'], bg: `${BG}/bg_level_11_1.webp` },
+  { id: 14, name: '杜甫',   chapter: '《登樓》',           tags: ['唐'], bg: `${BG}/bg_level_11_1.webp` },
+  { id: 15, name: '蘇軾',   chapter: '《念奴嬌．赤壁懷古》', tags: ['宋'], bg: `${BG}/bg_level_11_1.webp` },
+  { id: 16, name: '李清照', chapter: '《聲聲慢．秋情》',   tags: ['宋'], bg: `${BG}/bg_level_11_1.webp` },
+  { id: 17, name: '辛棄疾', chapter: '《青玉案．元夕》',   tags: ['宋'], bg: `${BG}/bg_level_11_1.webp` },
 ];
 
 /** 預設正式帳戶初始已解鎖角色；遊客模式（isGuest = true）默認開通全部 17 位角色 */
@@ -137,12 +137,12 @@ export function createDefaultPartyState(): PartyState {
       { name: '陣容三', slots: [13, null, null, null, null] },
     ],
     equipmentByChar: {
-      3: { helm: 'hl_qing_ze', armor: 'ar_shishuo_yi', weapon: 'wp_biyu_xiao', relic: 'rl_xishan_fu' },
-      1: { helm: null, armor: null, weapon: 'wp_qingtong_jian', relic: null },
-      2: { helm: null, armor: null, weapon: 'wp_jingji_zhan', relic: null },
+      3: { helm: 'eq-jue-2-hat', armor: 'eq-jue-2-armor', weapon: 'eq-jue-2-weapon', relic: 'eq-jue-2-treasure' },
+      1: { helm: null, armor: null, weapon: 'eq-jue-1-weapon', relic: null },
+      2: { helm: null, armor: null, weapon: 'eq-jue-4-weapon', relic: null },
       // 依 reply-005：預設配裝不塞全絕品，保留絕品供玩家自行配置
-      7: { helm: 'hl_yueyang_guan', armor: 'ar_quanxue_yi', weapon: null, relic: 'rl_yueyang_ling' },
-      10: { helm: 'hl_bu_jin', armor: 'ar_su_shan', weapon: null, relic: 'rl_mo_yu' },
+      7: { helm: 'eq-jue-1-hat', armor: 'eq-jue-1-armor', weapon: null, relic: 'eq-jue-1-treasure' },
+      10: { helm: 'eq-jue-4-hat', armor: 'eq-jue-4-armor', weapon: null, relic: 'eq-jue-4-treasure' },
       13: { helm: null, armor: null, weapon: null, relic: null },
     },
     breakthroughByChar: {
@@ -239,7 +239,7 @@ export function computePartySummary(
 
   let synergyNote: string | null = null;
   if (leaderId === 7) {
-    const count = activeIds.filter((id) => ROSTER_BY_ID[id]?.tags.includes('儒家')).length;
+    const count = activeIds.filter((id) => ROSTER_BY_ID[id]?.tags.includes('儒')).length;
     synergyNote = `儒家共鳴：隊中 ${count} 名「儒家」聖賢（展示加成；實戰傷害依答題速度與主動技計算）`;
   } else if (leaderId === 10) {
     const count = activeIds.filter((id) => {

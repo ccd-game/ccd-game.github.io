@@ -141,6 +141,15 @@
         /* 統一交由外層 .home-tab-pane 做單一 GPU 動畫，避免內外雙層同時滑動導致掉幀 */
         .tab-slide-active { width: 100%; height: 100%; }
 
+        @keyframes partyStageSlideFromRight {
+            from { opacity: 0.35; transform: translate3d(32px, 0, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        @keyframes partyStageSlideFromLeft {
+            from { opacity: 0.35; transform: translate3d(-32px, 0, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+
         /* 靜態 backdrop-filter，只動畫 opacity（避免每幀重算全屏模糊造成卡頓） */
         @keyframes fadeIn {
             from { opacity: 0; }
@@ -461,6 +470,7 @@
             /* Font stacks also in design-tokens.css; keep aliases here for cascade safety */
             --font-display: 'Soukou Mincho Display', 'GenWan Mincho SB', 'Noto Serif TC', serif;
             --font-body: 'Noto Serif TC', serif;
+            --font-num: 'Cinzel', 'Noto Serif TC', Georgia, serif;
             --font-serif-title: var(--font-display);
             --font-sans-ui: var(--font-body);
             --font-enter-cta: var(--font-display);
@@ -524,7 +534,7 @@
         /* hotfix-2: 舊六角 .home-lv 已廢；等級見 .home-lv-jade-text + top-hud-layer 玉佩 */
         .home-lv { display: none !important; }
         .home-lv-label { font-family: var(--font-display); font-size: 10px; font-weight: 700; line-height: 1; letter-spacing: 1px; opacity: .8; }
-        .home-lv-num { font-family: var(--font-display); font-weight: 900; font-size: 20px; line-height: 1.05; }
+        .home-lv-num { font-family: var(--font-num); font-weight: 900; font-size: 20px; line-height: 1.05; font-variant-numeric: lining-nums tabular-nums; }
         /* r9: 名與經驗／體力同字級 GenWan；左緣對齊經驗標 */
         .home-name { font-family: 'GenWanMin2 TC Display', serif; font-weight: 400; font-size: 10px; letter-spacing: 1px; color: var(--home-text); line-height: 1; }
         /* r9-jiyuan: 無「機緣」字／無膠囊邊；只金幣＋數字 */
@@ -532,7 +542,7 @@
         .home-coin-label { display: none !important; }
         .home-coin-icon { width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fbe69a, #d4af37 55%, #8a6a12); box-shadow: inset 0 0 0 2px rgba(0,0,0,.18); position: relative; }
         .home-coin-icon::after { content: ''; position: absolute; inset: 4px; background: rgba(0,0,0,.35); }
-        .home-coin-num { font-weight: 700; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--home-text); }
+        .home-coin-num { font-family: var(--font-num); font-weight: 700; font-size: 12px; font-variant-numeric: lining-nums tabular-nums; color: var(--home-text); }
         /* r4／r10d：條旁文字向下對齊（bottom）；禁為已滿文案擠行距 */
         .home-meter { display: flex; align-items: flex-end; gap: 8px; }
         .home-meter-label { font-family: var(--font-display); font-size: 10px; font-weight: 700; color: var(--home-accent); width: 26px; line-height: 1; }
@@ -1619,5 +1629,4 @@ input[type='range']::-moz-range-thumb {
     0% { opacity: 0; }
     100% { opacity: 1; }
 }
-
 

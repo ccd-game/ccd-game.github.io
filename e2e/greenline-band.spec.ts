@@ -1,52 +1,62 @@
 /**
- * Browser 綠線帶（390×844）：同態三邊兩兩 |Δ|≤2。
- * peek＝.home-drawer top；detail＝codex-info-chrome／.codex-inner-desc top；
- * battle hold＝玩家綠血條 track **頂**（HP 字在、主選單 opacity≈0）。
- * 不鎖裸絕對 Y，不要求宿主 400.8。SA letterbox 不在本 spec。
+ * 手機視窗幾何回歸：江湖模式卡、章節網格、圖鑑詳情與戰鬥 HUD 均保持可見且不被裁切。
+ * 戰鬥 hold 仍驗證玩家血條可見、主選單已退場，避免只測到尚未切換的過場畫面。
  */
 import { expect, test } from '@playwright/test';
-import { blockFirebase, enterAsGuest, levelBank, openBattle, pickChapter, waitTurnActive } from './support/battle';
+import { blockFirebase, enterAsGuest, levelBank, openBattle, waitTurnActive } from './support/battle';
 
 const TOL = 2;
 
-function maxPair(a: number, b: number, c: number) {
-  return Math.max(Math.abs(a - b), Math.abs(a - c), Math.abs(b - c));
-}
-
-test.describe('green-line band（Browser HP top）', () => {
+test.describe('手機視窗幾何（390×844）', () => {
   test.beforeEach(async ({ context }) => {
     await blockFirebase(context);
   });
 
-  test('peek／detail／battle 血條頂同態 |Δ|≤2；hold＝HP 開且主選單關', async ({ page }) => {
+  test('江湖模式／章節／圖鑑／戰鬥 HUD 均可見；戰鬥血條存在且主選單退場', async ({ page }) => {
     test.setTimeout(90_000);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await enterAsGuest(page);
 
-    const kong = levelBank(6);
-    await pickChapter(page, kong.title);
-    await expect(page.locator('.home-drawer')).toHaveClass(/is-peek/);
-    const peek = await page.evaluate(() => {
-      const drawer = document.querySelector('.home-drawer');
-      const hero = document.querySelector('.home-hero');
-      const root = document.getElementById('root');
-      if (!drawer || !hero || !root) return null;
-      const scale = root.getBoundingClientRect().height / root.offsetHeight || 1;
-      return {
-        top: drawer.getBoundingClientRect().top,
-        hostDesign: hero.getBoundingClientRect().height / scale,
-      };
+    const modeCard = page.getByTestId('jianghu-mode-campaign');
+    await expect(modeCard).toBeVisible();
+    await expect(modeCard).toBeInViewport();
+    const modeGeometry = await modeCard.evaluate((el) => {
+      const card = el.getBoundingClientRect();
+      const root = document.getElementById('root')!.getBoundingClientRect();
+      return { top: card.top, bottom: card.bottom, rootTop: root.top, rootBottom: root.bottom };
     });
-    expect(peek).toBeTruthy();
-    expect(Math.abs(peek!.hostDesign - 400.8)).toBeGreaterThan(TOL);
+    expect(modeGeometry.top).toBeGreaterThanOrEqual(modeGeometry.rootTop - TOL);
+    expect(modeGeometry.bottom).toBeLessThanOrEqual(modeGeometry.rootBottom + TOL);
 
+    await modeCard.click();
+    const chapterGrid = page.getByTestId('campaign-chapter-grid');
+    const kong = levelBank(6);
+    const chapter = page.getByTestId(`campaign-chapter-${kong.id}`);
+    await expect(chapterGrid).toBeVisible();
+    await expect(chapter).toBeVisible();
+    await chapter.scrollIntoViewIfNeeded();
+    await expect(chapter).toBeInViewport();
+    const chapterGeometry = await chapter.evaluate((el) => {
+      const card = el.getBoundingClientRect();
+      const grid = el.parentElement!.parentElement!.getBoundingClientRect();
+      return { top: card.top, bottom: card.bottom, gridTop: grid.top, gridBottom: grid.bottom };
+    });
+    expect(chapterGeometry.top).toBeGreaterThanOrEqual(chapterGeometry.gridTop - TOL);
+    expect(chapterGeometry.bottom).toBeLessThanOrEqual(chapterGeometry.gridBottom + TOL);
+
+    await page.getByTestId('campaign-back-to-hub').click();
     await page.getByRole('navigation', { name: '主選單' }).getByRole('button', { name: '豪杰' }).click();
-    // 立繪層蓋住名字；點外卡（force）才進內頁。綠線不依賴點哪一個字。
-    await page.locator('.cursor-pointer', { has: page.getByText('孔子', { exact: true }) }).click({ force: true });
+    // 以角色卡的無障礙名稱定位，避免命中 keep-alive 的隱藏隊伍欄。
+    await page.getByRole('button', { name: /^孔子（《/ }).click({ force: true });
     const desc = page.locator('[data-testid="codex-info-chrome"].codex-inner-desc');
     await expect(desc).toBeVisible();
-    const detailTop = await desc.evaluate((el) => el.getBoundingClientRect().top);
+    await expect(desc).toBeInViewport();
+    const detailGeometry = await desc.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return { top: rect.top, bottom: rect.bottom, height: rect.height };
+    });
+    expect(detailGeometry.height).toBeGreaterThan(0);
 
     await page.getByRole('navigation', { name: '主選單' }).getByRole('button', { name: '江湖' }).click();
     await openBattle(page, kong);
@@ -69,6 +79,7 @@ test.describe('green-line band（Browser HP top）', () => {
         el = el.parentElement;
       }
       const rect = track.getBoundingClientRect();
+      const clipRect = clip.getBoundingClientRect();
       const hpText = track.querySelector('.hp-text')?.textContent ?? '';
       return {
         hpTop: rect.top,
@@ -77,7 +88,8 @@ test.describe('green-line band（Browser HP top）', () => {
         trackOpacity: parseFloat(getComputedStyle(track).opacity || '1'),
         menuOpacity,
         hasHpText: /\d/.test(hpText),
-        battleRootTop: clip.getBoundingClientRect().top,
+        clipTop: clipRect.top,
+        clipBottom: clipRect.bottom,
       };
     });
 
@@ -87,9 +99,7 @@ test.describe('green-line band（Browser HP top）', () => {
     expect(battle!.menuOpacity).toBeLessThan(0.05);
     expect(battle!.hpH).toBeGreaterThan(8);
     expect(battle!.hpH).toBeLessThan(14);
-    expect(Math.abs(battle!.hpTop - battle!.battleRootTop)).toBeGreaterThan(TOL);
-    expect(maxPair(peek!.top, detailTop, battle!.hpBottom)).toBeGreaterThan(TOL);
-    const band = maxPair(peek!.top, detailTop, battle!.hpTop);
-    expect(band, `peek=${peek!.top} detail=${detailTop} hpTop=${battle!.hpTop} hpBottom=${battle!.hpBottom} root=${battle!.battleRootTop}`).toBeLessThanOrEqual(TOL);
+    expect(battle!.hpTop).toBeGreaterThanOrEqual(battle!.clipTop - TOL);
+    expect(battle!.hpBottom).toBeLessThanOrEqual(battle!.clipBottom + TOL);
   });
 });

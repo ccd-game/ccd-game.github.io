@@ -180,7 +180,8 @@ const LoginGate: React.FC<LoginGateProps> = ({ onLogin, isExiting, authState }) 
               disabled={isSigningIn || isActivating || authState.status === 'loading'}
               data-testid="guest-enter"
               aria-describedby="guest-enter-caption"
-              className="login-guest-btn !min-h-[40px] !text-[15px] !bg-black/60 pointer-events-auto"
+              className="login-guest-btn !text-[15px] !bg-black/60 pointer-events-auto"
+              style={{ minHeight: 'calc(45px / var(--game-scale, 1))' }}
             >
               遊客進入
             </button>

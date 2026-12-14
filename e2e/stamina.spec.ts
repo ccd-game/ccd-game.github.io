@@ -52,7 +52,7 @@ test.describe('stamina smoke', () => {
     await page.getByText('LOSE', { exact: true }).click();
     await expect(page.getByTestId('stamina-refunded')).toBeVisible({ timeout: 25_000 });
     await expect(page.getByTestId('stamina-refunded')).toContainText('已返還 5 點體力');
-    await page.getByRole('button', { name: '孰能無惑' }).click();
+    await page.getByRole('button', { name: '返回', exact: true }).click();
     await expect(page.getByTestId('stamina-val')).toHaveText(/95\/100/, { timeout: 15_000 });
     const after = await readGuestStamina(page);
     expect(after?.stamina).toBe(95);
@@ -62,9 +62,6 @@ test.describe('stamina smoke', () => {
     await expect(page.getByTestId('stamina-val')).toHaveText(/5\/100/, { timeout: 15_000 });
 
     await pickChapter(page, bank.title);
-    const enterLow = page.getByRole('button', { name: new RegExp(`入陣.*${bank.title}`) });
-    for (let i = 0; i < 12 && !(await enterLow.isVisible()); i++) await page.getByRole('button', { name: '下一位古人' }).click();
-    await enterLow.click();
     const go = page.getByRole('dialog', { name: '選擇入陣方式' }).getByRole('button', { name: '深入不毛' });
     await expect(go).toBeEnabled({ timeout: 15_000 });
     await go.click();

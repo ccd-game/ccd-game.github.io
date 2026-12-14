@@ -23,6 +23,10 @@ export default defineConfig(() => {
       },
       build: {
         rollupOptions: {
+          input: {
+            main: path.resolve(__dirname, 'index.html'),
+            partyPreview: path.resolve(__dirname, 'party-preview.html'),
+          },
           output: {
             manualChunks(id) {
               if (!id.includes('node_modules')) return;

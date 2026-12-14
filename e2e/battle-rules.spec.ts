@@ -53,8 +53,8 @@ async function setup(context: BrowserContext, { truncateLevelTo }: { truncateLev
     return firebase ? route.abort() : route.fallback();
   });
   if (truncateLevelTo != null) {
-    // 題庫以 ?raw 內嵌於主程式 bundle：只在測試中刪去第 LEVEL_ID 關第 truncateLevelTo 題之後的題目
-    await context.route(/\/assets\/index-[^/]+\.js$/, async (route) => {
+    // 題庫以 ?raw 內嵌於延遲載入的 questionBankLoader chunk：只在測試中刪去指定題目
+    await context.route(/\/assets\/questionBankLoader-[^/]+\.js$/, async (route) => {
       const res = await route.fetch();
       let body = await res.text();
       let removed = 0;
@@ -139,12 +139,8 @@ async function enterBattle(page: Page) {
   await expect(page.getByText('載入中')).toHaveCount(0, { timeout: 20_000 });
   await page.getByTestId('guest-enter').click();
   await expect(page.getByRole('navigation', { name: '主選單' })).toBeVisible({ timeout: 25_000 });
-  // 首頁十二篇章抽屜預設全展開：先點選目標篇章（抽屜收合、預覽切到該篇），再按「入陣」
+  // 現行闖關章節卡會直接開啟入陣方式選擇。
   await pickChapter(page, LEVEL_TITLE);
-  const enter = page.getByRole('button', { name: new RegExp(`入陣.*${LEVEL_TITLE}`) });
-  for (let i = 0; i < 12 && !(await enter.isVisible()); i++) await page.getByRole('button', { name: '下一位古人' }).click();
-  await enter.click();
-  // 按「入陣」後跳出選擇小視窗（深入不毛／驀然回首），選深入不毛才開始無縫入陣
   const go = page.getByRole('dialog', { name: '選擇入陣方式' }).getByRole('button', { name: '深入不毛' });
   await expect(go).toBeEnabled({ timeout: 20_000 });
   await go.click();

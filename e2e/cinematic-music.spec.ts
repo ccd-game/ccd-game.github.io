@@ -38,14 +38,10 @@ test.describe('演出中暫停 idle 飛劍', () => {
       }, 25);
     });
 
-    // 主頁：沒有演出時飛劍照常播放
+    // 現行江湖首頁已不掛載 ChapterHero 飛劍；先確認首頁沒有進入演出狀態。
     await enterAsGuest(page);
     const bank = levelBank(2);
-    const home = page.locator('.home-saber-idle').first();
-    await pickChapter(page, bank.title);
-    for (let i = 0; i < 12 && !(await home.isVisible().catch(() => false)); i++) await page.getByRole('button', { name: '下一位古人' }).click();
-    await expect(home).toBeVisible();
-    await expect.poll(() => home.evaluate((e) => getComputedStyle(e).animationPlayState)).toBe('running');
+    await expect(page.getByTestId('jianghu-hub')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.getAttribute('data-cinematic'))).toBe('0');
 
     await openBattle(page, bank);
@@ -107,28 +103,37 @@ function expectRamp(values: number[], from: number, to: number) {
 test.describe('音樂淡入淡出', () => {
   test('入陣：小視窗不停主頁音樂；深入不毛：主頁音樂淡出、戰鬥音樂同時淡入；戰敗：戰鬥音樂淡出（不是一下切斷）', async ({ context, page }) => {
     test.setTimeout(120_000);
+    page.on('console', (msg) => { if (msg.type() === 'error' && /audio|bgm|media/i.test(msg.text())) console.log(`[browser audio] ${msg.text()}`); });
+    page.on('requestfailed', (request) => {
+      const reason = request.failure()?.errorText ?? '';
+      if (/\.mp3(?:\?|$)/i.test(request.url()) && !reason.includes('ERR_ABORTED')) console.log(`[audio request failed] ${request.url()} ${reason}`);
+    });
+    await page.addInitScript(() => {
+      localStorage.setItem('ccd.settings.v1', JSON.stringify({ theme: 'light', bgmEnabled: true, bgmVolume: 0.5, rememberMe: false, updatedAt: new Date().toISOString() }));
+    });
     await blockFirebase(context);
     const bank = levelBank(2);
     await enterAsGuest(page);
     // 主頁音樂已淡入至使用者音量
-    await expect.poll(() => page.evaluate(() => !(window as unknown as { __bgmAudio: { menu: HTMLAudioElement } }).__bgmAudio.menu.paused), { timeout: 15_000 }).toBe(true);
+    await expect.poll(() => page.evaluate(() => {
+      const audio = (window as unknown as { __bgmAudio: { menu: HTMLAudioElement } }).__bgmAudio.menu;
+      return { paused: audio.paused, readyState: audio.readyState, networkState: audio.networkState, error: audio.error?.code ?? null, src: audio.currentSrc, volume: audio.volume };
+    }), { timeout: 15_000 }).toMatchObject({ paused: false });
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __bgmFade: { menu: { gain: number } } }).__bgmFade.menu.gain), { timeout: 15_000 }).toBe(1);
     await page.waitForTimeout(BGM_FADE_IN_MS + 300);
     const V = await userVolume(page);
     expect(V).toBeGreaterThan(0);
     await startVolumeSampler(page);
 
-    // 入陣 → 「深入不毛／驀然回首」小視窗：主頁音樂照常播放（不淡出、不暫停）
+    // 選章即開啟「深入不毛／驀然回首」小視窗：主頁音樂照常播放（不淡出、不暫停）
     await pickChapter(page, bank.title);
-    const enter = page.getByRole('button', { name: new RegExp(`入陣.*${bank.title}`) });
-    for (let i = 0; i < 12 && !(await enter.isVisible()); i++) await page.getByRole('button', { name: '下一位古人' }).click();
     await clearVol(page);
-    await enter.click();
     const go = page.getByRole('dialog', { name: '選擇入陣方式' }).getByRole('button', { name: '深入不毛' });
     await expect(go).toBeEnabled({ timeout: 20_000 });
     await page.waitForTimeout(BGM_FADE_OUT_MS + 400);
     let s = await volSamples(page);
     expect(s.length).toBeGreaterThan(5);
-    expect(s.every((x) => !x.menuPaused && Math.abs(x.menu - V) < 1e-9), '小視窗開著時主頁音樂維持原音量').toBe(true);
+    expect(s.every((x) => !x.menuPaused && Math.abs(x.menu - V) < 1e-9), `小視窗開著時主頁音樂維持原音量；V=${V} unique=${JSON.stringify([...new Set(s.map((x) => x.menu))])} head=${JSON.stringify(s.slice(0, 5))} tail=${JSON.stringify(s.slice(-5))}`).toBe(true);
     expect(s.every((x) => x.battlePaused)).toBe(true);
 
     // 深入不毛 → 主頁音樂淡出、戰鬥音樂同時由 0 淡入（交叉淡變）

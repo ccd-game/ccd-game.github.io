@@ -187,6 +187,83 @@
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
 }
 
+/* 全頁畫面上的返回鍵：液體玻璃（Liquid Glass）高透折射質感 */
+.gf-btn--back-overlay {
+  display: inline-flex;
+  width: auto;
+  min-height: var(--back-btn-h, 32px);
+  padding: var(--back-btn-pad-y, 5px) var(--back-btn-pad-x, 14px);
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.14) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  color: #1c1710;
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.18),
+    inset 0 1px 1px rgba(255, 255, 255, 0.72),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(18px) saturate(185%);
+  backdrop-filter: blur(18px) saturate(185%);
+}
+
+.gf-glass-on-dark {
+  color: #ffffff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.42) !important;
+}
+
+.gf-glass-on-light {
+  color: #1b1610 !important;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.45);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.24) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.68) !important;
+}
+.dark-mode .gf-btn--back-overlay {
+  background: linear-gradient(135deg, rgba(20, 34, 28, 0.48) 0%, rgba(10, 18, 15, 0.28) 100%);
+  border-color: rgba(240, 212, 132, 0.42);
+  color: #fff9e9;
+  box-shadow:
+    0 6px 22px rgba(0, 0, 0, 0.38),
+    inset 0 1px 1px rgba(255, 245, 214, 0.28),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.08);
+}
+
+.gf-liquid-glass-pill {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.10) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  color: #1c1710;
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.18),
+    inset 0 1px 1px rgba(255, 255, 255, 0.68),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(18px) saturate(185%);
+  backdrop-filter: blur(18px) saturate(185%);
+}
+
+.gf-glass-on-dark {
+  color: #ffffff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.42) !important;
+}
+
+.gf-glass-on-light {
+  color: #1b1610 !important;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.45);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.24) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.68) !important;
+}
+.dark-mode .gf-liquid-glass-pill {
+  background: linear-gradient(135deg, rgba(16, 36, 29, 0.54) 0%, rgba(10, 20, 16, 0.32) 100%);
+  border-color: rgba(240, 212, 132, 0.42);
+  color: #f3d78a;
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.36),
+    inset 0 1px 1px rgba(255, 245, 214, 0.24),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.08);
+}
+
 .gf-btn--danger {
   background: rgba(142, 42, 42, 0.90);
   color: #fde8e8;
@@ -372,6 +449,17 @@
   background-repeat: no-repeat;
 }
 
+/* 圖鑒卡片群不加半透明外框或底色；保留卡片間距與個別卡片無陰影 */
+.codex-grid-panel {
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+}
+.codex-outer-card {
+  box-shadow: none !important;
+}
+
 /* ── 全站卡片、按鈕、行陣／江湖／廟堂標籤統一字體繼承（覆蓋 Tailwind html 預設 sans-serif） ── */
 html,
 body,
@@ -393,4 +481,10 @@ textarea,
 
 .input-pad-btn--marble {
   font-family: var(--font-display) !important;
+}
+
+.font-num,
+.font-mono {
+  font-family: var(--font-num) !important;
+  font-variant-numeric: lining-nums tabular-nums;
 }

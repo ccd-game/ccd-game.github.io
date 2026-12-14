@@ -52,6 +52,9 @@ const isInteractiveTarget = (target: EventTarget | null) => {
   );
 };
 
+const isPageSwipeBlockedTarget = (target: EventTarget | null) =>
+  target instanceof Element && !!target.closest('[data-no-page-swipe], [data-party-drag-source], [data-party-slot-idx]');
+
 type MenuTab = 'character' | 'party' | 'rank' | 'dungeon' | 'gacha' | 'settings';
 const TABS: MenuTab[] = ['character', 'party', 'rank', 'dungeon', 'gacha', 'settings'];
 
@@ -259,7 +262,7 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
   const handleTouchStart = (e: React.TouchEvent) => {
     if (viewingCharacter || isSummoning) return;
     // 音量滑桿等互動元件的水平拖曳不可觸發分頁滑動
-    if (isInteractiveTarget(e.target)) {
+    if (isPageSwipeBlockedTarget(e.target) || isInteractiveTarget(e.target)) {
       startX.current = null;
       startY.current = null;
       return;
@@ -287,7 +290,7 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
 
   const handleMouseDown = (e: React.MouseEvent) => {
     if (viewingCharacter || isSummoning) return;
-    if (isInteractiveTarget(e.target)) {
+    if (isPageSwipeBlockedTarget(e.target) || isInteractiveTarget(e.target)) {
       startX.current = null;
       startY.current = null;
       return;
@@ -330,7 +333,7 @@ const MenuScreen: React.FC<MenuScreenProps> = ({ levels, onSelect, viewingCharac
       <div className="relative w-full h-full">
         <div className={`home-tab-paper-backdrop${clearPaper ? ' is-clear' : ''}`} aria-hidden="true" />
         <div {...paneProps('character', showTabs)}>
-          <CharacterTab levels={levels} onShowDetail={onShowCharacterDetail} />
+          <CharacterTab levels={levels} theme={theme} onShowDetail={onShowCharacterDetail} />
         </div>
         <div {...paneProps('party', showTabs)}>
           <PartyTab theme={theme} />

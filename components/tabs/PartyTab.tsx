@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { CharacterAvatarTile } from '../CharacterAvatarTile';
 import { CHARACTER_DETAILS } from '../../data/characters';
 import {
   EQUIP_RARITY_META,
@@ -7,6 +8,7 @@ import {
   EQUIP_SLOTS_ORDER,
   EQUIPMENT_BY_ID,
   getEquipmentBySlot,
+  type EquipmentItem,
   type EquipSlot,
 } from '../../data/equipment';
 import { watchAuthState } from '../../src/lib/firebase';
@@ -16,13 +18,13 @@ import {
   ROSTER_BY_ID,
   computeCharacterStats,
   computePartySummary,
+  emptyLoadout,
   equipItemForCharacter,
   findEquipmentOwner,
   getBreakthroughLevel,
   getCharacterLoadout,
   getOwnedPartyRoster,
   loadPartyState,
-  resetActivePreset,
   savePartyState,
   setActivePreset,
   setSlotCharacter,
@@ -33,6 +35,8 @@ import {
 } from '../../src/lib/partySystem';
 import { GuofengButton, GuofengCard } from '../ui/GuofengUI';
 import { anchorStyle } from '../home/heroUtils';
+import { ANIMATED_PORTRAITS, anchorStyleForAnchor, portraitKey } from '../../data/portraits';
+import { createRafCoalescer } from '../../src/lib/rafCoalescer';
 
 interface PartyTabProps {
   theme: 'light' | 'dark';
@@ -56,132 +60,149 @@ interface DragSession {
 const LEFT_EQUIP_SLOTS: readonly EquipSlot[] = ['helm', 'armor'];
 const RIGHT_EQUIP_SLOTS: readonly EquipSlot[] = ['weapon', 'relic'];
 
+const equipmentImageUrl = (imagePath: string) => {
+  const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+  return `${base}${imagePath.replace(/^\/+/, '')}`;
+};
+
+const EquipmentArtwork: React.FC<{ item: EquipmentItem; className: string }> = ({ item, className }) => {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [item.image]);
+  if (failed) {
+    return (
+      <div role="img" aria-label={`${item.name}圖片暫不可用`} className={`${className} flex items-center justify-center bg-[#18231f] text-[#f0d484] text-[12px] font-black`}>
+        {item.name.slice(0, 1)}
+      </div>
+    );
+  }
+  return <img src={equipmentImageUrl(item.image)} alt={item.name} draggable={false} decoding="async" onError={() => setFailed(true)} className={className} />;
+};
+
+const AVATAR_FRAME_DAY = `${import.meta.env.BASE_URL}resources/ui/avatar-frames/avatar_frame_gold_day.webp`;
+const AVATAR_FRAME_NIGHT = `${import.meta.env.BASE_URL}resources/ui/avatar-frames/avatar_frame_gold_night.webp`;
+const AVATAR_FRAME_LEADER_DAY = `${import.meta.env.BASE_URL}resources/ui/avatar-frames/avatar_frame_leader_day.webp`;
+const AVATAR_FRAME_LEADER_NIGHT = `${import.meta.env.BASE_URL}resources/ui/avatar-frames/avatar_frame_leader_night.webp`;
+const TAG_LOGO_BY_CHAR: Readonly<Record<string, string>> = {
+  '魏': `${import.meta.env.BASE_URL}resources/ui/tag-logos/logo_wei_phoenix.webp`,
+  '蜀': `${import.meta.env.BASE_URL}resources/ui/tag-logos/logo_shu_dragon.webp`,
+  '吳': `${import.meta.env.BASE_URL}resources/ui/tag-logos/logo_wu_tiger.webp`,
+  '王': `${import.meta.env.BASE_URL}resources/ui/tag-logos/logo_wang_crown.webp`,
+};
+
 const CharacterSquareTile: React.FC<{
   entry: PartyRosterEntry;
   isLeader?: boolean;
+  isDark?: boolean;
   equipCount?: number;
   breakthrough?: number;
   compact?: boolean;
+  showMetadata?: boolean;
   isFocused?: boolean;
   isDropTarget?: boolean;
-}> = ({ entry, isLeader = false, equipCount = 0, breakthrough = 0, compact = false, isFocused = false, isDropTarget = false }) => (
-  <div
-    className={`relative w-full aspect-square rounded-xl overflow-hidden border transition-all flex items-center justify-center select-none ${
-      isDropTarget || isFocused
-        ? 'border-[#f0d484] ring-2 ring-[#d4af37]/75'
-        : isLeader
-          ? 'border-[#d4af37]'
-          : 'border-[#d4af37]/45'
-    }`}
-    style={{
-      backgroundColor: '#12211c',
-      boxShadow: isDropTarget || isFocused
-        ? '0 0 14px rgba(212, 175, 55, 0.55), inset 0 0 0 1px rgba(255, 240, 180, 0.35)'
-        : isLeader
-          ? '0 2px 8px rgba(212, 175, 55, 0.28), inset 0 0 0 1px rgba(255, 240, 180, 0.22)'
-          : '0 2px 6px rgba(0, 0, 0, 0.16)',
-    }}
-  >
-    {entry.bg && (
-      <img
-        src={entry.bg}
-        alt=""
-        draggable={false}
-        className="absolute inset-0 w-full h-full object-cover opacity-60 pointer-events-none"
-        style={entry.bgPos ? { objectPosition: entry.bgPos } : undefined}
-      />
-    )}
-    {entry.avatar ? (
-      <img
-        src={entry.avatar}
-        alt={entry.name}
-        draggable={false}
-        style={anchorStyle(entry.avatar, {
-          faceH: 0.44,
-          eyeY: 0.48,
-          faceX: 0,
-        })}
-        className="z-10 pointer-events-none"
-      />
-    ) : (
-      <div className="relative z-10 flex flex-col items-center justify-center pointer-events-none">
-        <span
-          className={`${compact ? 'text-[17px]' : 'text-[20px]'} font-black text-[#f5e3ad] leading-none drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]`}
-          style={{ fontFamily: 'var(--font-body)' }}
-        >
-          {entry.name.slice(0, 1)}
-        </span>
-      </div>
-    )}
-
-    {entry.tags[0] && (
-      <span
-        className="absolute top-0.5 left-0.5 z-20 px-1 rounded text-[8px] font-black leading-tight pointer-events-none"
-        style={{
-          backgroundColor: 'rgba(11, 22, 18, 0.84)',
-          color: '#f0d484',
-          border: '1px solid rgba(212, 175, 55, 0.4)',
-        }}
-      >
-        {entry.tags[0]}
-      </span>
-    )}
-
-    {breakthrough > 0 && (
-      <span
-        className="absolute top-0.5 right-0.5 z-20 px-1 rounded text-[8px] font-black leading-tight pointer-events-none"
-        style={{
-          backgroundColor: 'rgba(11, 22, 18, 0.86)',
-          color: '#34d399',
-        }}
-      >
-        {breakthrough}破
-      </span>
-    )}
-
-    {equipCount > 0 && (
-      <span
-        className="absolute bottom-0.5 right-0.5 z-20 px-1 rounded text-[8.5px] font-black leading-tight pointer-events-none"
-        style={{
-          backgroundColor: 'rgba(11, 22, 18, 0.86)',
-          color: '#fde047',
-          textShadow: '0 1px 2px #000',
-        }}
-      >
-        +{equipCount}裝
-      </span>
-    )}
-  </div>
+  tileBackgroundColor?: string;
+}> = ({ entry, isLeader = false, isDark = false, breakthrough = 0, compact = false, showMetadata = true, isFocused = false, isDropTarget = false, tileBackgroundColor = '#12211c' }) => (
+  <CharacterAvatarTile
+    id={entry.id}
+    name={entry.name}
+    avatar={entry.avatar}
+    bg={entry.bg}
+    bgPos={entry.bgPos}
+    tags={entry.tags}
+    isLeader={isLeader}
+    isDark={isDark}
+    breakthrough={breakthrough}
+    compact={compact}
+    showMetadata={showMetadata}
+    isFocused={isFocused}
+    isDropTarget={isDropTarget}
+    tileBackgroundColor={tileBackgroundColor}
+  />
 );
 
-/**
- * 豪杰頁（隊伍編成＋角色預覽與四件裝備管理）：
- * - 上半區：原主頁風格之角色預覽舞台，左右分列「帽／衣／武／寶」四件裝備槽，支援點擊切換裝備、突破升星、檢視數值與「豪杰圖鑒」小按鈕
- * - 下半區：P&D 式五格自由拖放編成（1 隊長＋4 隊員）、全隊總數值與主將技共鳴，點任一格展開下方 17 名士武庫／四槽裝備庫
- */
+const sanitizePartyStateForDisplay = (state: PartyState): PartyState => {
+  const presets = state.presets.map((preset) => ({
+    ...preset,
+    slots: preset.slots.map((cid) => (cid != null && ROSTER_BY_ID[cid]?.avatar ? cid : null)) as PartyState['presets'][number]['slots'],
+  }));
+  const equipmentByChar: PartyState['equipmentByChar'] = {};
+  for (const [key, loadout] of Object.entries(state.equipmentByChar)) {
+    const cid = Number(key);
+    equipmentByChar[cid] = ROSTER_BY_ID[cid]?.avatar ? loadout : emptyLoadout();
+  }
+  return { ...state, presets, equipmentByChar };
+};
+
+function renderSkillDescWithBreakthrough(desc: string, bt: number, isDark: boolean): React.ReactNode {
+  const tier = Math.max(0, Math.min(5, Math.floor(bt)));
+  const parts = desc.split(/(\d+(?:\.\d+)?(?:／\d+(?:\.\d+)?){5})/g);
+  return parts.map((part, idx) => {
+    if (!/^\d+(?:\.\d+)?(?:／\d+(?:\.\d+)?){5}$/.test(part)) {
+      return <React.Fragment key={idx}>{part}</React.Fragment>;
+    }
+    const vals = part.split("／");
+    return (
+      <React.Fragment key={idx}>
+        {vals.map((v, vi) => (
+          <React.Fragment key={vi}>
+            {vi > 0 && "／"}
+            {vi === tier ? (
+              <strong style={{ color: isDark ? "#f0d484" : "#9c6d14", fontWeight: 900 }}>{v}</strong>
+            ) : (
+              v
+            )}
+          </React.Fragment>
+        ))}
+      </React.Fragment>
+    );
+  });
+}
+
 const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
-  const [partyState, setPartyState] = useState<PartyState>(() => loadPartyState());
+  const [partyState, setPartyState] = useState<PartyState>(() => sanitizePartyStateForDisplay(loadPartyState()));
   const [isGuest, setIsGuest] = useState(false);
   /** 當前聚焦預覽的隊伍槽位（0..4），預設 0（隊長） */
   const [focusedSlot, setFocusedSlot] = useState<number>(0);
   /** 下半區抽屜狀態：summary＝隊伍總數值與主將技；roster＝擁有角色武庫；equip＝四件裝備庫 */
   const [lowerMode, setLowerMode] = useState<'summary' | 'roster' | 'equip'>('summary');
-  const [formationExpanded, setFormationExpanded] = useState(false);
   const [activeEquipSlot, setActiveEquipSlot] = useState<EquipSlot>('helm');
+  const [selectedEquipmentId, setSelectedEquipmentId] = useState<string | null>(null);
+  const [selectedEquipmentSource, setSelectedEquipmentSource] = useState<'stage' | 'inventory' | null>(null);
   const [drag, setDrag] = useState<DragSession | null>(null);
   const [hoverSlot, setHoverSlot] = useState<number | null>(null);
+  const [failedHeroImage, setFailedHeroImage] = useState<string | null>(null);
+  const [stageExitHeight, setStageExitHeight] = useState<number | null>(null);
+  const [selectedRosterSkillId, setSelectedRosterSkillId] = useState<number | null>(null);
+  const [stageSlideDirection, setStageSlideDirection] = useState<-1 | 0 | 1>(0);
 
   const dragRef = useRef<DragSession | null>(null);
   const hoverSlotRef = useRef<number | null>(null);
   const suppressClickRef = useRef(false);
+  const rosterSwipeStartRef = useRef<{ x: number; y: number } | null>(null);
+  const wheelCooldownRef = useRef<number>(0);
+  const stageSlotRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
 
   const isDark = theme === 'dark';
+  const emptySlotStyle: React.CSSProperties = isDark
+    ? {
+        borderColor: 'rgba(212, 175, 55, 0.36)',
+        backgroundColor: 'rgba(5, 11, 9, 0.62)',
+        boxShadow: 'inset 0 1px 4px rgba(0, 0, 0, 0.48)',
+      }
+    : {
+        borderColor: 'rgba(154, 120, 56, 0.46)',
+        backgroundColor: 'rgba(176, 148, 102, 0.17)',
+        boxShadow: 'inset 0 1px 3px rgba(92, 68, 28, 0.08)',
+      };
 
   useEffect(() => watchAuthState((s) => {
     setIsGuest(s.status === 'guest' || s.isGuest === true);
   }), []);
 
-  const ownedRoster = useMemo(() => getOwnedPartyRoster(isGuest), [isGuest]);
+  const ownedRoster = useMemo(
+    () => getOwnedPartyRoster(isGuest).filter((entry) => Boolean(entry.avatar)),
+    [isGuest],
+  );
 
   const commitState = (updater: (prev: PartyState) => PartyState) => {
     setPartyState((prev) => {
@@ -194,10 +215,17 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
   const activePreset = partyState.presets[partyState.activePreset] ?? partyState.presets[0];
   const slots = activePreset.slots;
 
+  const rosterEntries = useMemo(
+    () => ownedRoster.filter((entry) => !slots.includes(entry.id)),
+    [ownedRoster, slots],
+  );
+
   const summary = useMemo(
     () => computePartySummary(slots, partyState.equipmentByChar, partyState.breakthroughByChar),
     [slots, partyState.equipmentByChar, partyState.breakthroughByChar],
   );
+
+  const displaySynergyNote = summary.synergyNote?.includes('鎮陣中') ? null : summary.synergyNote;
 
   // 聚焦預覽角色：優先取 focusedSlot 上的角色，若該槽為空則取主將或首位上陣角色
   const focusedCharId =
@@ -206,6 +234,9 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
     slots.find((cid): cid is number => cid !== null) ??
     null;
   const focusedEntry = focusedCharId != null ? ROSTER_BY_ID[focusedCharId] : null;
+  const stageAvatarSrc = focusedEntry?.id === 3
+    ? `${import.meta.env.BASE_URL}resources/avatar/liu_zong_yuan/liu_zong_yuan_battle.webp`
+    : focusedEntry?.avatar;
   const focusedDetail = focusedCharId != null ? CHARACTER_DETAILS[focusedCharId] : null;
   const focusedLoadout = focusedCharId != null ? getCharacterLoadout(partyState, focusedCharId) : null;
   const focusedBt = focusedCharId != null ? getBreakthroughLevel(partyState, focusedCharId) : 0;
@@ -216,10 +247,151 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
 
   const equipChoices = useMemo(() => {
     const rank: Record<string, number> = { mythic: 5, epic: 4, hero: 3, rare: 2, common: 1 };
-    return [...getEquipmentBySlot(activeEquipSlot)].sort(
-      (a, b) => (rank[b.rarity] ?? 0) - (rank[a.rarity] ?? 0),
+    return getEquipmentBySlot(activeEquipSlot)
+      .filter((item) => findEquipmentOwner(partyState, item.id) == null)
+      .sort((a, b) => (rank[b.rarity] ?? 0) - (rank[a.rarity] ?? 0));
+  }, [activeEquipSlot, partyState]);
+  const selectedEquipment = selectedEquipmentId != null ? EQUIPMENT_BY_ID[selectedEquipmentId] ?? null : null;
+  const selectedRosterSkill = selectedRosterSkillId != null ? ROSTER_BY_ID[selectedRosterSkillId] ?? null : null;
+  const selectedRosterActiveSkills = selectedRosterSkill ? CHARACTER_DETAILS[selectedRosterSkill.id]?.activeSkills ?? [] : [];
+  const activeSkillTextLength = selectedRosterActiveSkills.reduce((length, skill) => length + skill.name.length + skill.desc.length, 0);
+  const activeSkillFontSize = Math.max(5.5, Math.min(10.5, Math.sqrt((70 * 280) / (1.2 * Math.max(activeSkillTextLength, 1)))));
+
+  const closeEquipmentDetails = () => {
+    setSelectedEquipmentId(null);
+    setSelectedEquipmentSource(null);
+  };
+
+  const returnToFormation = () => {
+    closeEquipmentDetails();
+    setLowerMode('summary');
+  };
+
+  const renderEquipmentDetails = (presentation: 'stage' | 'inventory') => {
+    if (!selectedEquipment || !focusedEntry) return null;
+    const isStage = presentation === 'stage';
+    const isEquippedOnFocused = findEquipmentOwner(partyState, selectedEquipment.id) === focusedEntry.id;
+    const panelContent = (
+      <div
+        className="flex h-full min-h-0 flex-col gap-2 p-2.5"
+        style={{ backgroundColor: isDark ? 'rgba(13, 25, 21, 0.98)' : 'rgba(255, 251, 239, 0.98)' }}
+        role="dialog"
+        aria-modal="false"
+        aria-label={`${selectedEquipment.name}裝備資訊`}
+      >
+        <div className={`flex shrink-0 items-center ${isStage ? 'gap-2.5' : 'gap-3'}`}>
+          <div
+            className={`shrink-0 overflow-hidden rounded-xl border border-[#d4af37]/55 ${isStage ? 'h-[52px] w-[52px]' : 'h-[56px] w-[56px]'}`}
+            style={{ backgroundColor: '#121816' }}
+          >
+            <EquipmentArtwork item={selectedEquipment} className="h-full w-full object-cover" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-[15px] font-black leading-tight" style={{ color: 'var(--gf-gold-bright)' }}>{selectedEquipment.name}</div>
+            <div className="mt-1 text-[11px] leading-snug opacity-75" style={{ color: 'var(--text-sub)' }}>
+              {selectedEquipment.setName}
+            </div>
+            <div className="mt-0.5 text-[10px] leading-snug opacity-55" style={{ color: 'var(--text-sub)' }}>
+              {selectedEquipment.sourceChapter}
+            </div>
+          </div>
+          <button
+            type="button"
+            aria-label="關閉裝備資訊"
+            onClick={closeEquipmentDetails}
+            className="flex h-7 w-7 shrink-0 self-start items-center justify-center rounded-full border border-[#b08c3a]/35 text-sm"
+            style={{ color: 'var(--text-sub)' }}
+          >
+            ×
+          </button>
+        </div>
+        <p className={`shrink-0 ${isStage ? 'text-[11px]' : 'text-[12px]'} leading-relaxed`} style={{ color: 'var(--text-main)' }}>
+          {selectedEquipment.flavor}
+        </p>
+        {isStage ? (
+          <div className="mt-auto flex shrink-0 flex-col gap-2 pt-0.5">
+            <div className="flex items-center gap-3 whitespace-nowrap rounded-xl border border-[#b08c3a]/25 px-3 py-1.5 text-[11.5px] font-bold">
+              <span className="whitespace-nowrap" style={{ color: 'var(--text-sub)' }}>氣血 <strong className="font-num text-emerald-500">+{selectedEquipment.hpBonus}</strong></span>
+              <span className="whitespace-nowrap" style={{ color: 'var(--text-sub)' }}>文攻 <strong className="font-num" style={{ color: 'var(--gf-gold-bright)' }}>+{selectedEquipment.atkBonus}</strong></span>
+            </div>
+            <div className="flex shrink-0 items-center justify-end gap-2">
+              {isEquippedOnFocused ? (
+                <GuofengButton
+                  variant="danger"
+                  size="sm"
+                  onClick={() => {
+                    commitState((prev) => unequipSlotForCharacter(prev, focusedEntry.id, selectedEquipment.slot));
+                    closeEquipmentDetails();
+                  }}
+                  className="!px-3 !py-1 !text-[11px] !whitespace-nowrap"
+                >
+                  卸下
+                </GuofengButton>
+              ) : (
+                <GuofengButton
+                  variant="confirm"
+                  size="sm"
+                  onClick={() => commitState((prev) => equipItemForCharacter(prev, focusedEntry.id, selectedEquipment.id))}
+                  className="!px-3 !py-1 !text-[11px] !whitespace-nowrap"
+                >
+                  裝備
+                </GuofengButton>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="mt-auto flex shrink-0 items-center justify-between gap-2 pt-1">
+            <div className="flex items-center gap-3 whitespace-nowrap rounded-xl border border-[#b08c3a]/25 px-3 py-1.5 text-[11.5px] font-bold">
+              <span className="whitespace-nowrap" style={{ color: 'var(--text-sub)' }}>氣血 <strong className="font-num text-emerald-500">+{selectedEquipment.hpBonus}</strong></span>
+              <span className="whitespace-nowrap" style={{ color: 'var(--text-sub)' }}>文攻 <strong className="font-num" style={{ color: 'var(--gf-gold-bright)' }}>+{selectedEquipment.atkBonus}</strong></span>
+            </div>
+            <div className="flex shrink-0 gap-2">
+              <GuofengButton
+                variant="danger"
+                size="sm"
+                disabled={!isEquippedOnFocused}
+                onClick={() => {
+                  commitState((prev) => unequipSlotForCharacter(prev, focusedEntry.id, selectedEquipment.slot));
+                  closeEquipmentDetails();
+                }}
+                className="!px-3 !py-1 !text-[11px] !whitespace-nowrap"
+              >
+                卸下
+              </GuofengButton>
+              <GuofengButton
+                variant="confirm"
+                size="sm"
+                disabled={isEquippedOnFocused}
+                onClick={() => commitState((prev) => equipItemForCharacter(prev, focusedEntry.id, selectedEquipment.id))}
+                className="!px-3 !py-1 !text-[11px] !whitespace-nowrap"
+              >
+                裝備
+              </GuofengButton>
+            </div>
+          </div>
+        )}
+      </div>
     );
-  }, [activeEquipSlot]);
+
+    if (isStage) {
+      const side = LEFT_EQUIP_SLOTS.includes(selectedEquipment.slot) ? 'left' : 'right';
+      return (
+        <div
+          className="absolute top-1/2 z-[30] w-[min(64%,240px)] -translate-y-1/2 overflow-hidden rounded-xl border border-[#d4af37]/70 shadow-[0_12px_36px_rgba(0,0,0,0.62)]"
+          style={{ [side]: '78px', maxHeight: '82%' } as React.CSSProperties}
+          data-testid="stage-equipment-detail"
+        >
+          {panelContent}
+        </div>
+      );
+    }
+
+    return (
+      <div className="h-full min-h-0 w-full overflow-hidden rounded-xl" data-testid="equipment-detail-overlay">
+        {panelContent}
+      </div>
+    );
+  };
 
   // ── 跨五格與下方武庫之指標拖放系統 ──
   const beginPointerDrag = (e: React.PointerEvent, source: DragSource) => {
@@ -235,18 +407,8 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
     dragRef.current = session;
     hoverSlotRef.current = null;
 
-    const handleMove = (ev: PointerEvent) => {
-      const cur = dragRef.current;
-      if (!cur) return;
-      const dx = ev.clientX - cur.startX;
-      const dy = ev.clientY - cur.startY;
-      if (!cur.active && Math.hypot(dx, dy) < 8) return;
-
-      const updated: DragSession = { ...cur, x: ev.clientX, y: ev.clientY, active: true };
-      dragRef.current = updated;
-      setDrag(updated);
-
-      const els = document.elementsFromPoint(ev.clientX, ev.clientY);
+    const updateHoverTarget = (x: number, y: number) => {
+      const els = document.elementsFromPoint(x, y);
       let found: number | null = null;
       for (const el of els) {
         const attr = el.getAttribute('data-party-slot-idx');
@@ -264,12 +426,46 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
       }
     };
 
-    const handleUp = () => {
+    const dragFrame = createRafCoalescer<DragSession>(
+      updated => {
+        if (!dragRef.current?.active) return;
+        setDrag(updated);
+        updateHoverTarget(updated.x, updated.y);
+      },
+      callback => window.requestAnimationFrame(() => callback()),
+      frameId => window.cancelAnimationFrame(frameId),
+    );
+
+    const handleMove = (ev: PointerEvent) => {
+      const cur = dragRef.current;
+      if (!cur) return;
+      const dx = ev.clientX - cur.startX;
+      const dy = ev.clientY - cur.startY;
+      if (!cur.active && Math.hypot(dx, dy) < 8) return;
+
+      if (cur.source.kind === 'slot' && dy < -48 && Math.abs(dy) > Math.abs(dx) * 1.2) {
+        const swipe = { ...cur, x: ev.clientX, y: ev.clientY, active: false };
+        dragRef.current = swipe;
+        dragFrame.cancel();
+        setDrag(null);
+        hoverSlotRef.current = null;
+        setHoverSlot(null);
+        return;
+      }
+
+      const updated: DragSession = { ...cur, x: ev.clientX, y: ev.clientY, active: true };
+      dragRef.current = updated;
+      dragFrame.push(updated);
+    };
+
+    const handleUp = (ev: PointerEvent) => {
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointerup', handleUp);
       window.removeEventListener('pointercancel', handleUp);
+      dragFrame.cancel();
 
       const cur = dragRef.current;
+      if (cur?.active) updateHoverTarget(ev.clientX, ev.clientY);
       const targetSlot = hoverSlotRef.current;
       dragRef.current = null;
       hoverSlotRef.current = null;
@@ -289,7 +485,7 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
           } else {
             commitState((prev) => setSlotCharacter(prev, targetSlot, src.charId));
           }
-          setFocusedSlot(targetSlot);
+          focusStageSlot(targetSlot);
         }
       }
     };
@@ -299,15 +495,70 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
     window.addEventListener('pointercancel', handleUp, { once: true });
   };
 
-  const handleSlotClick = (slotIdx: number) => {
-    if (suppressClickRef.current) return;
-    setFocusedSlot(slotIdx);
-    setLowerMode((prev) => (prev === 'roster' && focusedSlot === slotIdx ? 'summary' : 'roster'));
+  const enterRosterMode = () => {
+    const stage = stageRef.current;
+    if (stage) {
+      const stageHeight = stage.offsetHeight;
+      if (stageHeight > 0) setStageExitHeight(stageHeight);
+    }
+    setSelectedRosterSkillId(null);
+    setLowerMode('roster');
   };
 
-  const handleEquipSlotClick = (slot: EquipSlot) => {
+  const occupiedSlotIndices = useMemo(
+    () => slots.map((cid, idx) => (cid != null ? idx : -1)).filter((idx) => idx >= 0),
+    [slots],
+  );
+  const activeStageSlotIdx = slots[focusedSlot] != null ? focusedSlot : (occupiedSlotIndices[0] ?? 0);
+  const activeOccupiedPos = occupiedSlotIndices.indexOf(activeStageSlotIdx);
+  const canGoPrev = activeOccupiedPos > 0;
+  const canGoNext = activeOccupiedPos >= 0 && activeOccupiedPos < occupiedSlotIndices.length - 1;
+
+  const focusStageSlot = (slotIdx: number, direction?: -1 | 1) => {
+    const normalized = (slotIdx + PARTY_SIZE) % PARTY_SIZE;
+    const inferredDirection: -1 | 0 | 1 = normalized === focusedSlot ? 0 : normalized > focusedSlot ? 1 : -1;
+    setStageSlideDirection(direction ?? inferredDirection);
+    setFocusedSlot(normalized);
+  };
+
+  const stepStageSlot = (delta: -1 | 1) => {
+    const nextPos = activeOccupiedPos + delta;
+    if (nextPos < 0 || nextPos >= occupiedSlotIndices.length) return;
+    focusStageSlot(occupiedSlotIndices[nextPos], delta);
+  };
+
+  const showRosterSkill = (charId: number) => {
+    setSelectedRosterSkillId(charId);
+  };
+
+  const handleSlotClick = (slotIdx: number) => {
+    if (suppressClickRef.current) return;
+    focusStageSlot(slotIdx);
+    const charId = slots[slotIdx];
+    if (charId != null) showRosterSkill(charId);
+    else {
+      setSelectedRosterSkillId(null);
+      enterRosterMode();
+    }
+  };
+
+  const handleRosterClick = (charId: number) => {
+    if (suppressClickRef.current) return;
+    if (slots.includes(charId)) showRosterSkill(charId);
+  };
+
+  const handleEquipSlotClick = (slot: EquipSlot, itemId: string | null) => {
     if (focusedCharId == null) return;
+    setSelectedRosterSkillId(null);
     setActiveEquipSlot(slot);
+    const item = itemId ? EQUIPMENT_BY_ID[itemId] : null;
+    if (item) {
+      setLowerMode('equip');
+      setSelectedEquipmentId(item.id);
+      setSelectedEquipmentSource('stage');
+      return;
+    }
+    closeEquipmentDetails();
     setLowerMode((prev) => (prev === 'equip' && activeEquipSlot === slot ? 'summary' : 'equip'));
   };
 
@@ -323,14 +574,16 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
         key={slot}
         type="button"
         data-testid={`hero-equip-slot-${slot}`}
-        onClick={() => handleEquipSlotClick(slot)}
+        onClick={() => handleEquipSlotClick(slot, itemId)}
         disabled={focusedCharId == null}
         title={item ? `${meta.label}：${item.name}` : meta.emptyHint}
-        className="w-[52px] h-[52px] rounded-xl border overflow-hidden relative flex items-center justify-center transition-all active:scale-95 disabled:opacity-40"
+        className="w-[60px] h-[60px] rounded-xl border overflow-hidden relative flex items-center justify-center transition-all active:scale-95 disabled:opacity-40"
         style={{
-          backgroundColor: isEditingThis
-            ? 'rgba(212, 175, 55, 0.24)'
-            : 'rgba(12, 24, 20, 0.82)',
+          background: item?.image
+            ? (isEditingThis ? 'rgba(212, 175, 55, 0.24)' : 'rgba(12, 24, 20, 0.82)')
+            : (isEditingThis
+                ? 'rgba(212, 175, 55, 0.24)'
+                : 'radial-gradient(circle at 50% 45%, rgba(212, 175, 55, 0.10) 0%, rgba(10, 20, 16, 0.86) 80%)'),
           borderColor: isEditingThis
             ? '#f0d484'
             : rarity
@@ -340,24 +593,30 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
         }}
       >
         {item?.image ? (
-          <img
-            src={`${import.meta.env.BASE_URL}${item.image}`}
-            alt={item.name}
-            className="w-full h-full object-cover"
-          />
+          <EquipmentArtwork item={item} className="w-full h-full object-cover" />
         ) : (
-          <span
-            className="text-[13px] font-black"
-            style={{ color: rarity ? rarity.color : 'rgba(240, 212, 132, 0.65)' }}
-          >
-            {meta.short}
-          </span>
+          <>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-[3.5px] rounded-[9px] border border-[#d4af37]/22"
+            />
+            <span
+              className="text-[14px] font-black tracking-widest drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]"
+              style={{
+                color: rarity ? rarity.color : 'rgba(240, 212, 132, 0.58)',
+                fontFamily: 'var(--font-display)',
+              }}
+            >
+              {meta.short}
+            </span>
+          </>
         )}
       </button>
     );
   };
 
   const dragGhostEntry = drag?.active ? ROSTER_BY_ID[drag.source.charId] : null;
+  const stageCollapsed = lowerMode === 'roster';
 
   return (
     <div
@@ -365,36 +624,40 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
       style={{ backgroundColor: 'transparent', paddingBottom: 'var(--content-card-bottom-gap, 34px)' }}
       data-testid="party-tab"
     >
-      {/* ── 頂部列：三大主頁籤（點將臺／親賢殿／兵甲庫）＋ 豪杰圖鑒 ＋ 重置 ── */}
-      <div className="flex items-center justify-between gap-1 min-h-[var(--section-header-h,28px)] mb-2 shrink-0">
+      {/* ── 頂部列：點將臺／兵甲庫＋豪杰圖鑒 ── */}
+      <div className="relative z-40 flex items-center justify-between gap-1 min-h-[var(--section-header-h,28px)] mb-2 shrink-0">
         <div className="flex items-center gap-1 min-w-0">
           {(
-            [
-              { id: 'summary', label: '點將臺' },
-              { id: 'roster', label: '親賢殿' },
-              { id: 'equip', label: '兵甲庫' },
-            ] as const
+            lowerMode === 'roster'
+              ? ([{ id: 'summary', label: '返回' }] as const)
+              : ([
+                  { id: 'summary', label: '點將臺' },
+                  { id: 'equip', label: '兵甲庫' },
+                ] as const)
           ).map((tab) => {
-            const active = lowerMode === tab.id;
-            return (
-              <GuofengButton
-                key={tab.id}
-                variant={active ? 'confirm' : 'cancel'}
-                size="sm"
-                data-testid={`party-main-tab-${tab.id}`}
+              const active = lowerMode === tab.id || (tab.id === 'summary' && lowerMode === 'roster');
+              const isReturn = tab.id === 'summary' && lowerMode === 'roster';
+              return (
+                <GuofengButton
+                  key={tab.id}
+                  variant={isReturn ? 'back' : active ? 'confirm' : 'cancel'}
+                  size="sm"
+                  data-testid={`party-main-tab-${tab.id}`}
                 onClick={() => {
                   if (tab.id === 'summary') {
-                    if (lowerMode === 'summary') setFormationExpanded((v) => !v);
+                    if (lowerMode === 'roster') returnToFormation();
+                    else if (lowerMode === 'summary') enterRosterMode();
                     else {
+                      closeEquipmentDetails();
+                      setStageExitHeight(null);
                       setLowerMode('summary');
-                      setFormationExpanded(false);
                     }
                   } else {
+                    closeEquipmentDetails();
                     setLowerMode(tab.id);
-                    setFormationExpanded(false);
                   }
                 }}
-                className="!min-h-[28px] !px-2.5 !py-0.5 !text-[10px] !tracking-[0.08em]"
+                className={isReturn ? '' : '!min-h-[var(--back-btn-h,32px)] !px-[var(--back-btn-pad-x,14px)] !py-[var(--back-btn-pad-y,5px)] !text-[11.5px] !tracking-[0.12em]'}
               >
                 {tab.label}
               </GuofengButton>
@@ -414,31 +677,89 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
               豪杰圖鑒
             </GuofengButton>
           )}
-          <GuofengButton
-            variant="cancel"
-            size="sm"
-            data-testid="party-reset-btn"
-            onClick={() => commitState((prev) => resetActivePreset(prev))}
-            className="!min-h-[30px] !px-2.5 !py-1 !text-[10px]"
-          >
-            重置
-          </GuofengButton>
         </div>
       </div>
 
+      <div
+        className="relative flex-1 min-h-0 flex flex-col overflow-visible"
+        onPointerDown={(event) => {
+          if (lowerMode === 'summary') rosterSwipeStartRef.current = { x: event.clientX, y: event.clientY };
+        }}
+        onPointerUp={(event) => {
+          const start = rosterSwipeStartRef.current;
+          rosterSwipeStartRef.current = null;
+          if (!start || lowerMode !== 'summary') return;
+          const deltaY = start.y - event.clientY;
+          const deltaX = Math.abs(start.x - event.clientX);
+          if (deltaY > 28 && deltaY > deltaX * 1.05) {
+            suppressClickRef.current = true;
+            window.setTimeout(() => { suppressClickRef.current = false; }, 160);
+            enterRosterMode();
+          }
+        }}
+        onPointerCancel={() => { rosterSwipeStartRef.current = null; }}
+        onWheel={(event) => {
+          const now = Date.now();
+          if (now - wheelCooldownRef.current < 320) return;
+          const target = event.target instanceof Element ? event.target : null;
+          if (target?.closest('[data-testid="party-equipment-grid"]')) return;
+          const rosterGrid = target?.closest('[data-testid="party-roster-grid"]') as HTMLElement | null;
+          if (lowerMode === 'summary' && event.deltaY > 24 && Math.abs(event.deltaY) > Math.abs(event.deltaX) * 1.15) {
+            wheelCooldownRef.current = now;
+            enterRosterMode();
+          } else if (
+            lowerMode === 'roster' &&
+            event.deltaY < -24 &&
+            Math.abs(event.deltaY) > Math.abs(event.deltaX) * 1.15 &&
+            (!rosterGrid || rosterGrid.scrollTop <= 0)
+          ) {
+            wheelCooldownRef.current = now;
+            returnToFormation();
+          }
+        }}
+        data-testid="party-content-stack"
+      >
       {/* ══════════════════════════════════════════════════════════════════
           上半區：原江湖全幅山水實景預覽舞台整體移入行陣頁
           （日／夜山水底圖 ＋ 左右切換出戰名士 ＋ 中央呼吸立繪 ＋ 四件裝備槽 ＋ 突破資訊）
       ══════════════════════════════════════════════════════════════════ */}
-      <GuofengCard
-        variant="elevated"
-        className={`transition-all duration-300 ease-out overflow-hidden ${
-          lowerMode === 'summary' && formationExpanded
-            ? 'max-h-0 opacity-0 mb-0 pointer-events-none border-0'
-            : 'mb-2.5 flex-1 min-h-[240px] opacity-100'
-        }`}
+      <div
+        ref={stageSlotRef}
+        onTransitionEnd={(event) => {
+          if (event.target !== event.currentTarget || event.propertyName !== 'height') return;
+          if (lowerMode !== 'roster' && stageExitHeight != null) setStageExitHeight(null);
+        }}
+        className="relative shrink-0 overflow-visible"
+        style={{
+          flex: '0 0 auto',
+          height: stageCollapsed ? '0px' : 'calc(60% - 18px)',
+          minHeight: stageCollapsed ? '0px' : 'min(240px, calc(60% - 18px))',
+          marginBottom: stageCollapsed ? '0px' : '10px',
+          transition: 'height 620ms cubic-bezier(0.22, 1, 0.36, 1), min-height 620ms cubic-bezier(0.22, 1, 0.36, 1), margin-bottom 620ms cubic-bezier(0.22, 1, 0.36, 1)',
+          touchAction: lowerMode === 'summary' ? 'none' : 'auto',
+        }}
+        data-testid="party-stage-slot"
+      >
+      <div
+        ref={stageRef}
+        className="absolute overflow-visible"
+        style={{
+          top: 0,
+          left: 0,
+          right: 0,
+          height: stageExitHeight == null ? '100%' : `${stageExitHeight}px`,
+          minHeight: 0,
+          zIndex: 0,
+          pointerEvents: stageCollapsed ? 'none' : undefined,
+          opacity: stageCollapsed ? 0 : 1,
+          transform: stageCollapsed ? `translateY(-${(stageExitHeight ?? 240) + 10}px)` : 'translateY(0)',
+          transition: 'opacity 620ms cubic-bezier(0.22, 1, 0.36, 1), transform 620ms cubic-bezier(0.22, 1, 0.36, 1)',
+        }}
+        aria-hidden={stageCollapsed}
+        inert={stageCollapsed}
         data-testid="party-hero-preview-stage"
       >
+        <GuofengCard variant="elevated" className="w-full h-full overflow-hidden">
         <div
           className="relative h-full min-h-[240px] flex flex-col justify-between overflow-hidden"
           style={{
@@ -449,21 +770,55 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
             backgroundRepeat: 'no-repeat',
           }}
         >
-          {/* 中央大型呼吸立繪層（不疊加舊背景圖；以 anchorStyle 依各角色眼高／臉寬精準校準站位） */}
+          {/* 中央大型角色立繪層（不疊加舊背景圖；以 anchorStyle 依各角色眼高／臉寬精準校準站位） */}
           <div className="absolute inset-x-0 bottom-[52px] top-0 z-[8] pointer-events-none overflow-hidden">
             {focusedEntry ? (
-              focusedEntry.avatar ? (
-                <img
-                  src={focusedEntry.avatar}
-                  alt={focusedEntry.name}
-                  draggable={false}
-                  style={anchorStyle(focusedEntry.avatar, {
-                    faceH: 0.16,
-                    eyeY: 0.30,
-                    faceX: 0,
-                  })}
-                  className="drop-shadow-[0_14px_24px_rgba(0,0,0,0.58)] animate-[heroBreath_4.2s_ease-in-out_infinite]"
-                />
+              (() => {
+                const stageAnim = focusedEntry.avatar ? ANIMATED_PORTRAITS[portraitKey(focusedEntry.avatar)] : undefined;
+                if (stageAnim) {
+                  return (
+                    <div
+                      key={`${focusedEntry.id}:${focusedSlot}:anim`}
+                      className="absolute inset-0"
+                      style={{ animation: stageSlideDirection === 0 ? 'none' : `${stageSlideDirection > 0 ? 'partyStageSlideFromRight' : 'partyStageSlideFromLeft'} 360ms cubic-bezier(0.22, 1, 0.36, 1) both` }}
+                    >
+                      <video
+                        key={stageAnim.video}
+                        src={stageAnim.video}
+                        poster={stageAnim.poster}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        style={anchorStyleForAnchor(stageAnim.anchor, {
+                          faceH: 0.13,
+                          eyeY: 0.26,
+                          faceX: 0,
+                        })}
+                        className="pointer-events-none drop-shadow-[0_14px_24px_rgba(0,0,0,0.58)]"
+                      />
+                    </div>
+                  );
+                }
+                return stageAvatarSrc && failedHeroImage !== stageAvatarSrc ? (
+                <div
+                  key={`${focusedEntry.id}:${focusedSlot}`}
+                  className="absolute inset-0"
+                  style={{ animation: stageSlideDirection === 0 ? 'none' : `${stageSlideDirection > 0 ? 'partyStageSlideFromRight' : 'partyStageSlideFromLeft'} 360ms cubic-bezier(0.22, 1, 0.36, 1) both` }}
+                >
+                  <img
+                    src={stageAvatarSrc}
+                    alt={focusedEntry.name}
+                    draggable={false}
+                    onError={() => setFailedHeroImage(stageAvatarSrc)}
+                    style={anchorStyle(stageAvatarSrc, {
+                      faceH: 0.13,
+                      eyeY: 0.26,
+                      faceX: 0,
+                    })}
+                    className="drop-shadow-[0_14px_24px_rgba(0,0,0,0.58)]"
+                  />
+                </div>
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
                   <div className="w-28 h-28 rounded-full border-2 border-[#d4af37]/65 bg-[#12261f]/85 flex flex-col items-center justify-center shadow-[0_0_24px_rgba(212,175,55,0.3)]">
@@ -476,7 +831,8 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
                     <span className="text-[9.5px] text-[#e5dcc5]/85 mt-1">{focusedEntry.tags[0] ?? '名士'}</span>
                   </div>
                 </div>
-              )
+              );
+              })()
             ) : (
               <div className="w-full h-full flex items-center justify-center text-xs text-[#e5dcc5]/75 text-center px-4">
                 點擊下方隊伍格配置豪杰
@@ -500,20 +856,22 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
               {LEFT_EQUIP_SLOTS.map(renderEquipPill)}
             </div>
 
-            <div className="flex-1 flex items-center justify-between px-0.5 pointer-events-none">
+            <div className="flex-1 flex items-center justify-between px-2.5 pointer-events-none">
               <button
                 type="button"
                 aria-label="上一位隊員"
-                onClick={() => setFocusedSlot((s) => (s + PARTY_SIZE - 1) % PARTY_SIZE)}
-                className="home-arrow home-focus pointer-events-auto !w-7 !h-7"
+                disabled={!canGoPrev}
+                onClick={() => stepStageSlot(-1)}
+                className="home-arrow home-focus pointer-events-auto !w-7 !h-7 !bg-[#0d1713]/45 !border-[#d4af37]/35 !text-[#f0d484]/85 backdrop-blur-[2px] hover:!bg-[#d4af37]/20 disabled:opacity-25 disabled:cursor-not-allowed disabled:hover:!bg-[#0d1713]/45"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
               </button>
               <button
                 type="button"
                 aria-label="下一位隊員"
-                onClick={() => setFocusedSlot((s) => (s + 1) % PARTY_SIZE)}
-                className="home-arrow home-focus pointer-events-auto !w-7 !h-7"
+                disabled={!canGoNext}
+                onClick={() => stepStageSlot(1)}
+                className="home-arrow home-focus pointer-events-auto !w-7 !h-7 !bg-[#0d1713]/45 !border-[#d4af37]/35 !text-[#f0d484]/85 backdrop-blur-[2px] hover:!bg-[#d4af37]/20 disabled:opacity-25 disabled:cursor-not-allowed disabled:hover:!bg-[#0d1713]/45"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
               </button>
@@ -523,6 +881,8 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
               {RIGHT_EQUIP_SLOTS.map(renderEquipPill)}
             </div>
           </div>
+
+          {selectedEquipmentSource === 'stage' && selectedEquipment && renderEquipmentDetails('stage')}
 
           {/* 預覽底部資訊帶：姓名稱號 ＋ 突破級數升星 ＋ 個人數值 */}
           {focusedEntry && focusedStats && (
@@ -537,7 +897,7 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
                       {focusedEntry.name}
                     </span>
                     <span className="text-[9.5px] text-amber-200/80 font-bold">
-                      {focusedSlot === 0 ? '隊長' : `隊員 ${focusedSlot}`}
+                      {focusedSlot === 0 ? '隊長' : <>隊員 <span className="font-num">{focusedSlot}</span></>}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 mt-0.5 text-[10px] text-[#e5dcc5]/85">
@@ -553,46 +913,42 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
 
                 {/* 突破級數與升星按鈕 */}
                 <div className="shrink-0 flex flex-col items-end gap-1">
-                  <div className="flex items-center gap-0.5" aria-label={`突破 ${focusedBt} 級`}>
-                    {Array.from({ length: MAX_BREAKTHROUGH }).map((_, i) => (
-                      <span
-                        key={i}
-                        className={`text-[11px] leading-none ${
-                          i < focusedBt ? 'text-[#fde047]' : 'text-white/25'
-                        }`}
-                      >
-                        ★
-                      </span>
-                    ))}
+                  <div
+                    className="inline-flex items-center gap-0.5 text-[11px] font-bold tracking-wider text-[#f2c65e] drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]"
+                    aria-label={`突破${focusedBt}階`}
+                  >
+                    <span>突破</span>
+                    <span className="font-num">{focusedBt}</span>
+                    <span>階</span>
                   </div>
-                  <GuofengButton
-                    variant="cancel"
-                    size="sm"
+                  <button
+                    type="button"
                     data-testid="hero-breakthrough-btn"
                     disabled
                     title="突破系統將於正式版開放（1–5 破消耗機緣，不影響闖關 12 秒計分）"
-                    className="!min-h-[24px] !px-2.5 !py-0.5 !text-[9px] !tracking-wider"
+                    className="inline-flex items-center justify-center rounded-full border border-[#d4af37]/30 bg-[#0c1612]/55 px-2.5 py-[3px] text-[9px] font-medium tracking-wider text-[#e5dcc5]/60 cursor-not-allowed backdrop-blur-[2px]"
                   >
-                    突破 {focusedBt}/{MAX_BREAKTHROUGH}（暫未開放）
-                  </GuofengButton>
+                    突破 <span className="font-num">{focusedBt}/{MAX_BREAKTHROUGH}</span>（暫未開放）
+                  </button>
                 </div>
               </div>
             </div>
           )}
         </div>
-      </GuofengCard>
+        </GuofengCard>
+      </div>
+      </div>
 
       {/* ══════════════════════════════════════════════════════════════════
           點將臺：皇室戰爭疊層索引 Folder（隊伍 1–5，2–5 鎖定）＋ 隊伍編成 ＋ 總數值融合
       ══════════════════════════════════════════════════════════════════ */}
-      {lowerMode === 'summary' && (
+      {(lowerMode === 'summary' || lowerMode === 'roster') && (
         <div
-          className={`shrink-0 transition-all duration-300 ease-out ${
-            formationExpanded ? 'flex-1 min-h-0 flex flex-col mb-0' : 'mb-2'
-          }`}
+          className="flex flex-col min-h-0"
+          style={{ flex: lowerMode === 'roster' ? '0 0 auto' : '1 1 40%', touchAction: 'none' }}
           data-testid="party-summary-panel"
         >
-          <div className="flex items-end gap-1 px-1.5 relative z-10">
+          <div className="flex w-full items-end gap-1 px-1.5 relative z-20 shrink-0">
             {[1, 2, 3, 4, 5].map((teamNum) => {
               const isOpen = teamNum === 1;
               return (
@@ -607,20 +963,38 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
                       setFocusedSlot(0);
                     }
                   }}
-                  className={`px-3 py-1 rounded-t-lg border border-b-0 text-[10px] font-black tracking-wider transition-all ${
+                  style={
                     isOpen
-                      ? 'bg-[#1a1510]/95 text-[#f0d484] border-[#d4af37]/70 -mb-[1px] pb-1.5 shadow-[0_-2px_8px_rgba(212,175,55,0.18)]'
-                      : 'bg-[#0e0b08]/65 text-white/35 border-[#b08c3a]/25 cursor-not-allowed'
+                      ? { backgroundColor: 'var(--gf-card-bg)', borderColor: 'var(--gf-card-border)', color: 'var(--gf-gold-bright)' }
+                      : undefined
+                  }
+                  className={`relative flex-1 min-w-0 px-1 py-1 text-center rounded-t-lg border border-b-0 text-[10.5px] font-black tracking-wider leading-tight transition-all ${
+                    isOpen
+                      ? 'z-20 -mb-[2px] pb-[7px]'
+                      : isDark
+                        ? 'bg-[#0e0b08]/65 text-white/35 border-[#b08c3a]/25 cursor-not-allowed'
+                        : 'bg-[#e8dec9]/75 text-[#6b5a45]/55 border-[#b08c3a]/25 cursor-not-allowed'
                   }`}
                 >
-                  {isOpen ? `隊伍 ${teamNum}` : `🔒 ${teamNum}`}
+                  隊伍{['一', '二', '三', '四', '五'][teamNum - 1]}
+                  {isOpen && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-0 right-0 -bottom-[4px] h-[5px]"
+                      style={{ backgroundColor: 'var(--gf-card-bg)' }}
+                    />
+                  )}
                 </button>
               );
             })}
           </div>
 
-          <GuofengCard variant="panel" className="px-2.5 py-2.5 rounded-tl-none" data-testid="party-formation-card">
-            <div className="grid grid-cols-5 gap-1.5 pb-2.5 mb-2 border-b border-[#b08c3a]/25">
+          <GuofengCard
+            variant="panel"
+            className={`px-2.5 pt-2.5 pb-4 rounded-tl-none min-h-0 ${lowerMode === 'roster' ? 'flex-none' : 'flex-1'}`}
+            data-testid="party-formation-card"
+          >
+            <div className={`grid grid-cols-5 gap-1.5 pb-2.5 border-b border-[#b08c3a]/25 ${selectedRosterSkill ? 'mb-0' : 'mb-2'}`}>
               {slots.map((charId, idx) => {
                 const entry = charId != null ? ROSTER_BY_ID[charId] : null;
                 const loadout = charId != null ? getCharacterLoadout(partyState, charId) : null;
@@ -637,6 +1011,7 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
                   <div
                     key={idx}
                     data-party-slot-idx={idx}
+                    data-no-page-swipe
                     data-testid={`party-slot-${idx}`}
                     onPointerDown={(e) => {
                       if (charId != null) beginPointerDrag(e, { kind: 'slot', slotIndex: idx, charId });
@@ -648,10 +1023,11 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
                   >
                     {entry ? (
                       <>
-                        <div className={`w-full rounded-xl ${isLeader ? 'ring-2 ring-[#f0d484] shadow-[0_0_10px_rgba(240,212,132,0.35)]' : ''}`}>
+                        <div data-party-avatar-tile className="w-full rounded-xl">
                           <CharacterSquareTile
                             entry={entry}
                             isLeader={isLeader}
+                            isDark={isDark}
                             equipCount={equipCount}
                             breakthrough={bt}
                             isFocused={isFocused}
@@ -669,17 +1045,19 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
                     ) : (
                       <>
                         <div
-                          className={`w-full aspect-square rounded-xl border border-dashed flex items-center justify-center text-lg transition-all ${
-                            isDropTarget || isFocused ? 'opacity-90 border-[#f0d484] ring-2 ring-[#d4af37]/60' : 'opacity-45'
-                          } ${isLeader ? 'ring-2 ring-[#f0d484]' : ''}`}
-                          style={{
-                            borderColor: isDropTarget || isFocused ? '#f0d484' : 'var(--gf-card-border)',
-                            backgroundColor: isDark ? 'rgba(13, 24, 20, 0.45)' : 'rgba(255, 252, 244, 0.55)',
-                            color: 'var(--text-sub)',
-                          }}
-                        >
-                          ＋
-                        </div>
+                          className={`w-full aspect-square rounded-xl border border-dashed transition-all ${
+                            isDropTarget || (isFocused && !isLeader)
+                              ? 'border-[#f0d484] ring-2 ring-[#d4af37]/60'
+                              : isLeader ? 'border-2 border-[#d4af37]' : ''
+                          }`}
+                          style={
+                            isDropTarget || (isFocused && !isLeader)
+                              ? { ...emptySlotStyle, borderColor: '#f0d484' }
+                              : isLeader
+                                ? { ...emptySlotStyle, borderColor: '#d4af37' }
+                                : emptySlotStyle
+                          }
+                        />
                         <span className="mt-0.5 text-[9.5px] opacity-60 leading-tight" style={{ color: 'var(--text-sub)' }}>
                           空位
                         </span>
@@ -690,137 +1068,113 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
               })}
             </div>
 
-            <div className="grid grid-cols-2 pb-1.5 mb-1.5 border-b border-[#b08c3a]/20">
+            {selectedRosterSkill ? (
+              <div
+                role="dialog"
+                aria-label={`${selectedRosterSkill.name}主動技效果`}
+                className="relative flex h-[104px] min-h-[104px] max-h-[104px] flex-col overflow-hidden rounded-lg border border-[#b08c3a]/35 bg-black/[0.035] px-2.5 py-1.5"
+                data-testid="party-active-skill-panel"
+              >
+                <button
+                  type="button"
+                  aria-label="關閉主動技資訊"
+                  onClick={() => setSelectedRosterSkillId(null)}
+                  className="absolute right-1 top-1 z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#b08c3a]/35 text-sm"
+                  style={{ color: 'var(--text-sub)' }}
+                >×</button>
+                <div className="min-h-0 flex-1 space-y-0.5 overflow-hidden pr-7">
+                  {selectedRosterActiveSkills.length > 0 ? selectedRosterActiveSkills.map((skill) => (
+                    <div key={skill.name}>
+                      <div className="font-black leading-[1.15]" style={{ color: 'var(--gf-gold-bright)', fontSize: `${activeSkillFontSize}px` }}>{skill.name}</div>
+                      <p className="leading-[1.2]" style={{ color: 'var(--text-main)', fontSize: `${activeSkillFontSize}px` }}>
+                        {renderSkillDescWithBreakthrough(skill.desc, selectedRosterSkill ? getBreakthroughLevel(partyState, selectedRosterSkill.id) : 0)}
+                      </p>
+                    </div>
+                  )) : <p className="text-[10px] opacity-75">暫無主動技資料。</p>}
+                </div>
+              </div>
+            ) : (
+            <>
+            <div className="grid grid-cols-2 pb-2.5 mb-2.5 border-b border-[#b08c3a]/20">
               <div className="flex items-baseline justify-between pr-3 border-r border-[#b08c3a]/25">
-                <span className="text-[10.5px] font-bold" style={{ color: 'var(--text-sub)' }}>全隊總氣血</span>
-                <span className="text-[15px] font-black font-mono text-emerald-600 dark:text-emerald-400">
+                  <span className="text-[11.5px] font-bold" style={{ color: 'var(--text-sub)' }}>全隊總氣血</span>
+                <span className="text-[11.5px] font-black font-mono text-emerald-600 dark:text-emerald-400">
                   {summary.totalHp.toLocaleString()}
                 </span>
               </div>
               <div className="flex items-baseline justify-between pl-3">
-                <span className="text-[10.5px] font-bold" style={{ color: 'var(--text-sub)' }}>全隊總文攻</span>
-                <span className="text-[15px] font-black font-mono" style={{ color: 'var(--gf-gold-bright)' }}>
+                <span className="text-[11.5px] font-bold" style={{ color: 'var(--text-sub)' }}>全隊總文攻</span>
+                <span className="text-[11.5px] font-black font-mono" style={{ color: 'var(--gf-gold-bright)' }}>
                   {summary.totalAtk.toLocaleString()}
                 </span>
               </div>
             </div>
 
-            <div className="space-y-0.5">
+            <div className="space-y-1">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-black tracking-wider" style={{ color: 'var(--gf-gold-bright)' }}>
+                <span className="text-[12.5px] font-black tracking-wider" style={{ color: 'var(--gf-gold-bright)' }}>
                   主將技：{summary.leaderSkill?.name ?? '未設隊長'}
                 </span>
               </div>
-              <p className="text-[10.5px] leading-relaxed" style={{ color: 'var(--text-main)' }}>
-              {summary.leaderSkill?.desc ?? '請於上方五格配置隊長以啟動主將技。'}
-            </p>
-            {summary.synergyNote && (
-              <p className="text-[10px] opacity-75 pt-0.5" style={{ color: 'var(--text-sub)' }}>
-                ✦ {summary.synergyNote}
+              <p className="text-[11.5px] leading-[1.4]" style={{ color: 'var(--text-main)' }}>
+                {summary.leaderSkill?.desc
+                  ? renderSkillDescWithBreakthrough(
+                      summary.leaderSkill.desc.replace(/^【隊長技】\s*/, ''),
+                      summary.leaderId != null ? getBreakthroughLevel(partyState, summary.leaderId) : 0,
+                    )
+                  : '請於上方五格配置隊長以啟動主將技。'}
               </p>
-            )}
+              {displaySynergyNote && (
+                <p className="text-[11.5px] opacity-75 pt-0.5" style={{ color: 'var(--text-sub)' }}>
+                  ✦ {displaySynergyNote}
+                </p>
+              )}
             </div>
+            </>
+            )}
           </GuofengCard>
-
-          {formationExpanded && (
-            <GuofengCard
-              variant="panel"
-              className="mt-2 p-2.5 flex-1 min-h-0 flex flex-col overflow-hidden"
-              data-testid="party-expanded-roster"
-            >
-              <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar grid grid-cols-5 gap-1.5 content-start pr-0.5">
-                {ownedRoster.map((entry) => {
-                  const inSlotIdx = slots.indexOf(entry.id);
-                  const inParty = inSlotIdx !== -1;
-                  const loadout = getCharacterLoadout(partyState, entry.id);
-                  const eqCount = EQUIP_SLOTS_ORDER.filter((s) => Boolean(loadout[s])).length;
-                  const bt = getBreakthroughLevel(partyState, entry.id);
-                  return (
-                    <button
-                      key={entry.id}
-                      type="button"
-                      onPointerDown={(e) => beginPointerDrag(e, { kind: 'roster', charId: entry.id })}
-                      onClick={() => handleRosterClick(entry.id)}
-                      className="flex flex-col items-center gap-0.5 transition-all select-none touch-none active:scale-95"
-                    >
-                      <CharacterSquareTile
-                        entry={entry}
-                        isLeader={inSlotIdx === 0}
-                        equipCount={eqCount}
-                        breakthrough={bt}
-                        isFocused={focusedCharId === entry.id}
-                        inParty={inParty}
-                        compact
-                      />
-                      <span className="text-[10px] font-black truncate w-full text-center leading-tight" style={{ color: 'var(--text-main)' }}>
-                        {entry.name}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </GuofengCard>
-          )}
         </div>
       )}
 
       {lowerMode === 'roster' && (
-        <GuofengCard variant="panel" className="p-2.5 flex-1 min-h-0 flex flex-col overflow-hidden" data-testid="party-roster-box">
-          <div className="flex items-center justify-between px-1">
-            <span className="text-[10.5px] font-black" style={{ color: 'var(--gf-gold-bright)' }}>
-              點擊或拖入 → 替換【{focusedSlot === 0 ? '隊長位' : `隊員 ${focusedSlot}`}】
-            </span>
-            {slots[focusedSlot] != null && (
-              <GuofengButton
-                variant="danger"
-                size="sm"
-                onClick={() => commitState((prev) => setSlotCharacter(prev, focusedSlot, null))}
-                className="!px-2.5 !py-0.5 !text-[10px]"
-              >
-                移出此位
-              </GuofengButton>
-            )}
-          </div>
-
-          <div className="grid grid-cols-5 gap-1.5">
-            {ownedRoster.map((entry) => {
-              const inSlotIdx = slots.indexOf(entry.id);
-              const inParty = inSlotIdx >= 0;
-              const loadout = getCharacterLoadout(partyState, entry.id);
-              const equipCount = EQUIP_SLOTS_ORDER.filter((s) => Boolean(loadout[s])).length;
-              const bt = getBreakthroughLevel(partyState, entry.id);
-
+        <GuofengCard variant="panel" className="p-2.5 flex-none min-h-0 flex flex-col overflow-hidden" style={{ marginTop: 'auto', containerType: 'inline-size' }} data-testid="party-roster-box">
+          <div
+            className="grid w-full grid-cols-5 gap-1.5 flex-none overflow-y-auto overflow-x-hidden overscroll-contain custom-scrollbar"
+            style={{ gridAutoRows: 'calc(20cqw - 4.8px)', height: 'calc(80cqw - 1.2px)', alignContent: 'start', touchAction: 'pan-y', overscrollBehaviorY: 'contain', WebkitOverflowScrolling: 'touch' }}
+            data-testid="party-roster-grid"
+            data-no-page-swipe
+          >
+            {Array.from({ length: 25 }, (_, index) => rosterEntries[index] ?? null).map((entry, index) => {
+              if (!entry) {
+                return (
+                  <div
+                    key={`roster-empty-slot-${index}`}
+                    data-testid={`roster-empty-slot-${index}`}
+                    aria-hidden="true"
+                    className="aspect-square w-full rounded-xl border border-dashed"
+                    style={emptySlotStyle}
+                  />
+                );
+              }
               return (
                 <button
-                  key={entry.id}
-                  type="button"
-                  data-testid={`roster-char-${entry.id}`}
-                  onPointerDown={(e) => beginPointerDrag(e, { kind: 'roster', charId: entry.id })}
-                  onClick={() => {
-                    if (suppressClickRef.current) return;
-                    commitState((prev) => setSlotCharacter(prev, focusedSlot, entry.id));
-                  }}
-                  className="relative flex flex-col items-center p-1 rounded-xl border transition-all active:scale-95 touch-none"
-                  style={{
-                    borderColor: inParty ? '#d4af37' : 'var(--gf-card-inner-border)',
-                    backgroundColor: inParty ? 'rgba(212, 175, 55, 0.14)' : 'transparent',
-                  }}
+                    key={entry.id}
+                    type="button"
+                    data-testid={`roster-char-${entry.id}`}
+                    data-party-roster-drag
+                    onPointerDown={(e) => beginPointerDrag(e, { kind: 'roster', charId: entry.id })}
+                  onClick={() => handleRosterClick(entry.id)}
+                  aria-label={entry.name}
+                  className="relative flex aspect-square w-full flex-col items-center justify-start p-0 rounded-xl border-0 transition-all"
+                  style={{ backgroundColor: 'transparent', touchAction: 'pan-y' }}
                 >
                   <CharacterSquareTile
                     entry={entry}
-                    isLeader={inSlotIdx === 0}
-                    equipCount={equipCount}
-                    breakthrough={bt}
+                    isDark={isDark}
+                    showMetadata={false}
                     compact
+                    tileBackgroundColor="#e5e7eb"
                   />
-                  <span className="mt-0.5 text-[9.5px] font-bold truncate w-full text-center" style={{ color: 'var(--text-main)' }}>
-                    {entry.name}
-                  </span>
-                  {inParty && (
-                    <span className="text-[8px] font-black text-amber-400 leading-none">
-                      {inSlotIdx === 0 ? '隊長' : `位${inSlotIdx}`}
-                    </span>
-                  )}
                 </button>
               );
             })}
@@ -829,108 +1183,91 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
       )}
 
       {lowerMode === 'equip' && focusedEntry && focusedLoadout && (
-        <GuofengCard variant="panel" className="p-2.5 flex-1 min-h-0 flex flex-col overflow-hidden" data-testid="party-equip-box">
-          <div className="flex items-center justify-between gap-2 mb-3 shrink-0 px-0.5">
-            <div className="flex items-center gap-1 flex-wrap">
-              {EQUIP_SLOTS_ORDER.map((slot) => {
-                const active = activeEquipSlot === slot;
-                return (
-                  <GuofengButton
-                    key={slot}
-                    variant={active ? 'confirm' : 'cancel'}
-                    size="sm"
-                    onClick={() => setActiveEquipSlot(slot)}
-                    className="!min-h-[28px] !px-2.5 !py-0.5 !text-[10px] !tracking-wider"
-                  >
-                    {EQUIP_SLOT_META[slot].short}・{EQUIP_SLOT_META[slot].label}
-                  </GuofengButton>
-                );
-              })}
-            </div>
-            {focusedLoadout[activeEquipSlot] && (
-              <GuofengButton
-                variant="danger"
-                size="sm"
-                onClick={() => commitState((prev) => unequipSlotForCharacter(prev, focusedEntry.id, activeEquipSlot))}
-                className="!px-2.5 !py-0.5 !text-[10px]"
-              >
-                卸下
-              </GuofengButton>
-            )}
+        <div className="flex flex-col min-h-0 shrink-0" style={{ flex: '1 1 40%' }} data-testid="party-equipment-panel">
+          <div className="flex w-full items-end gap-1 px-1.5 relative z-20 shrink-0">
+            {EQUIP_SLOTS_ORDER.map((slot) => {
+              const active = activeEquipSlot === slot;
+              return (
+                <button
+                  key={slot}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => { setActiveEquipSlot(slot); closeEquipmentDetails(); }}
+                  style={
+                    active
+                      ? { backgroundColor: 'var(--gf-card-bg)', borderColor: 'var(--gf-card-border)', color: 'var(--gf-gold-bright)' }
+                      : undefined
+                  }
+                  className={`relative flex-1 min-w-0 px-1 py-1 text-center rounded-t-lg border border-b-0 text-[10.5px] font-black tracking-wide leading-tight transition-all ${
+                    active
+                      ? 'z-20 -mb-[2px] pb-[7px]'
+                      : isDark
+                        ? 'bg-[#0e0b08]/65 text-white/45 border-[#b08c3a]/25'
+                        : 'bg-[#e8dec9]/75 text-[#6b5a45]/75 border-[#b08c3a]/25'
+                  }`}
+                >
+                  {EQUIP_SLOT_META[slot].short}
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-0 right-0 -bottom-[4px] h-[5px]"
+                      style={{ backgroundColor: 'var(--gf-card-bg)' }}
+                    />
+                  )}
+                </button>
+              );
+            })}
           </div>
-
-          <div className="space-y-1.5">
-            {equipChoices.map((item) => {
-              const ownerId = findEquipmentOwner(partyState, item.id);
-              const equippedHere = ownerId === focusedEntry.id;
-              const ownerEntry = ownerId != null ? ROSTER_BY_ID[ownerId] : null;
+          <GuofengCard variant="panel" className="relative px-2.5 py-[7px] rounded-tl-none flex-1 min-h-0 flex flex-col overflow-hidden" style={{ containerType: 'inline-size' }} data-testid="party-equip-box">
+          {selectedEquipmentSource === 'inventory' && selectedEquipment ? renderEquipmentDetails('inventory') : (
+          <div
+            className="grid grid-cols-5 gap-1.5 flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain custom-scrollbar"
+            style={{ alignContent: 'start', gridAutoRows: 'calc(20cqw - 5.8px)', maxHeight: 'calc(60cqw - 5.4px)', touchAction: 'pan-y', overscrollBehaviorY: 'contain', WebkitOverflowScrolling: 'touch' }}
+            data-testid="party-equipment-grid"
+            data-no-page-swipe
+          >
+            {equipChoices.slice(0, 25).map((item) => {
               const rarity = EQUIP_RARITY_META[item.rarity];
               const rarityColor = isDark ? rarity.color : (rarity.colorLight ?? rarity.color);
+              const rarityBorderColor = item.rarity === 'mythic'
+                ? (isDark ? '#c084fc' : '#7e22ce')
+                : item.rarity === 'epic'
+                  ? (isDark ? '#f87171' : '#b91c1c')
+                  : `${rarityColor}55`;
 
               return (
                 <button
                   key={item.id}
                   type="button"
                   data-testid={`equip-item-${item.id}`}
-                  onClick={() =>
-                    commitState((prev) =>
-                      equippedHere
-                        ? unequipSlotForCharacter(prev, focusedEntry.id, item.slot)
-                        : equipItemForCharacter(prev, focusedEntry.id, item.id),
-                    )
-                  }
-                  className="w-full p-2.5 rounded-xl border flex items-center justify-between gap-2 text-left transition-all active:scale-[0.99]"
+                  aria-label={`${item.name}，${rarity.label}，生命 +${item.hpBonus}，文攻 +${item.atkBonus}，可穿戴`}
+                  aria-pressed={selectedEquipmentId === item.id}
+                  onClick={() => { setSelectedEquipmentId(item.id); setSelectedEquipmentSource('inventory'); }}
+                  className="relative w-full aspect-square min-w-0 overflow-hidden rounded-xl border text-left transition-all active:scale-[0.98]"
                   style={{
-                    backgroundColor: isDark ? rarity.bgDark : rarity.bgLight,
-                    borderColor: equippedHere ? '#f0d484' : `${rarityColor}55`,
+                    backgroundColor: '#121816',
+                    borderColor: rarityBorderColor,
+                    boxShadow: selectedEquipmentId === item.id ? '0 0 0 2px rgba(240,212,132,0.45)' : undefined,
                   }}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <img
-                      src={`${import.meta.env.BASE_URL}${item.image}`}
-                      alt={item.name}
-                      className="w-11 h-11 rounded-lg object-cover border shrink-0"
-                      style={{ borderColor: `${rarityColor}66` }}
-                    />
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className="text-[9.5px] px-1.5 py-0.5 rounded font-black"
-                          style={{ backgroundColor: `${rarityColor}24`, color: rarityColor }}
-                        >
-                          {rarity.label}
-                        </span>
-                        <span className="text-[12.5px] font-black truncate" style={{ color: 'var(--text-main)' }}>
-                          {item.name}
-                        </span>
-                        <span className="text-[9.5px] opacity-65 truncate" style={{ color: 'var(--text-sub)' }}>
-                          {item.setName}
-                        </span>
-                      </div>
-                      <p className="text-[10px] opacity-75 mt-0.5 truncate" style={{ color: 'var(--text-sub)' }}>
-                        {item.flavor}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="shrink-0 text-right">
-                    <div className="text-[10.5px] font-mono font-black" style={{ color: 'var(--text-main)' }}>
-                      +{item.hpBonus} HP / +{item.atkBonus} ATK
-                    </div>
-                    <div className="text-[9.5px] font-bold mt-0.5" style={{ color: equippedHere ? '#34d399' : 'var(--gf-gold-bright)' }}>
-                      {equippedHere
-                        ? '已佩戴（點擊卸下）'
-                        : ownerEntry
-                          ? `現由 ${ownerEntry.name} 佩戴`
-                          : '點擊穿戴'}
-                    </div>
-                  </div>
+                  <EquipmentArtwork item={item} className="absolute inset-0 w-full h-full object-cover" />
                 </button>
               );
             })}
-            </div>
+            {Array.from({ length: Math.max(0, 25 - Math.min(equipChoices.length, 25)) }, (_, index) => (
+              <div
+                key={`empty-equip-slot-${index}`}
+                aria-hidden="true"
+                className="aspect-square w-full rounded-xl border border-dashed"
+                style={emptySlotStyle}
+              />
+            ))}
+          </div>
+          )}
           </GuofengCard>
+        </div>
       )}
+      </div>
 
       {/* 拖放浮空預覽（Portal 至 #root，避免被捲動容器裁切） */}
       {drag?.active && dragGhostEntry && typeof document !== 'undefined' && createPortal(
@@ -938,7 +1275,7 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
           className="fixed z-[100040] pointer-events-none w-14 h-14 -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_12px_20px_rgba(0,0,0,0.65)]"
           style={{ left: drag.x, top: drag.y }}
         >
-          <CharacterSquareTile entry={dragGhostEntry} compact />
+          <CharacterSquareTile entry={dragGhostEntry} isDark={isDark} compact />
         </div>,
         document.body,
       )}

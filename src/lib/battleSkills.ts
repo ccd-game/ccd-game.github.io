@@ -30,6 +30,8 @@ export interface BattleSkillSlot {
   avatar?: string;
   bg?: string;
   bgPos?: string;
+  tags: readonly string[];
+  breakthrough?: number;
   maxCooldown: number;
   currentCooldown: number;
   usedCount: number;
@@ -91,8 +93,27 @@ export function emptyBattleBuffs(): BattleSkillBuffs {
   return { atkBonusPct: 0, atkBuffTurns: 0, eliminatedIndices: [] };
 }
 
+export function resolveSkillDescForBreakthrough(desc: string, breakthrough: number = 0): string {
+  const tier = Math.max(0, Math.min(5, Math.floor(breakthrough)));
+  return desc.replace(/\d+(?:\.\d+)?(?:／\d+(?:\.\d+)?){5}/g, (match) => {
+    const parts = match.split('／');
+    return parts[tier] ?? match;
+  });
+}
+
+function parseTierCooldown(desc: string, breakthrough: number, fallback: number): number {
+  const m = desc.match(/冷卻\s*(\d+(?:／\d+){5})\s*回合/);
+  if (!m) return fallback;
+  const parts = m[1].split('／').map((n) => Number(n));
+  const tier = Math.max(0, Math.min(5, Math.floor(breakthrough)));
+  return Number.isFinite(parts[tier]) ? parts[tier] : fallback;
+}
+
 /** 依廟堂 5 槽陣容初始化戰鬥主動技列（固定 5 格，空槽為 null） */
-export function initBattleSkillSlots(partySlots: PartySlots): (BattleSkillSlot | null)[] {
+export function initBattleSkillSlots(
+  partySlots: PartySlots,
+  breakthroughByChar: Readonly<Record<number, number>> = {},
+): (BattleSkillSlot | null)[] {
   const out: (BattleSkillSlot | null)[] = [];
   for (let i = 0; i < PARTY_SIZE; i++) {
     const cid = partySlots[i];
@@ -108,8 +129,8 @@ export function initBattleSkillSlots(partySlots: PartySlots): (BattleSkillSlot |
       out.push(null);
       continue;
     }
-    // 輔助型主動技（排偽／凝時）開場設 1 回合冷卻；強力排偽（≥3 字）另需連破 2 題充能
-    const isUtility = Boolean((spec.eliminateCount ?? 0) > 0 || (spec.timerBonusSec ?? 0) > 0);
+    const bt = Math.max(0, Math.min(5, Math.floor(breakthroughByChar[cid] ?? 0)));
+    const maxCd = parseTierCooldown(activeSkill.desc, bt, spec.cooldown);
     const requiredStreak = (spec.eliminateCount ?? 0) >= 3 ? ELIMINATE_STREAK_GATE : undefined;
     out.push({
       slotIndex: i,
@@ -120,8 +141,10 @@ export function initBattleSkillSlots(partySlots: PartySlots): (BattleSkillSlot |
       avatar: roster.avatar,
       bg: roster.bg,
       bgPos: roster.bgPos,
-      maxCooldown: spec.cooldown,
-      currentCooldown: isUtility ? 1 : 0,
+      tags: roster.tags,
+      breakthrough: bt,
+      maxCooldown: maxCd,
+      currentCooldown: maxCd,
       usedCount: 0,
       maxUses: spec.maxUses,
       requiredStreak,

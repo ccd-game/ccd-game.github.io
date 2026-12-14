@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { CharacterAvatarTile } from './CharacterAvatarTile';
 import { SKILL_PANEL_COPY } from '../src/config/skillPanelCopy';
 import {
   isSkillSlotReady,
+  resolveSkillDescForBreakthrough,
   type BattleSkillBuffs,
   type BattleSkillSlot,
   type SkillCastToast,
@@ -14,6 +16,8 @@ interface SkillPanelProps {
   disabled?: boolean;
   onCastSkill?: (slotIndex: number) => void;
   activeToast?: SkillCastToast | null;
+  isDark?: boolean;
+  breakthroughByCharId?: Readonly<Record<number, number>>;
 }
 
 /**
@@ -29,6 +33,8 @@ const SkillPanel: React.FC<SkillPanelProps> = ({
   disabled = true,
   onCastSkill,
   activeToast = null,
+  isDark = false,
+  breakthroughByCharId,
 }) => {
   const padded = Array.from({ length: 5 }, (_, i) => slots[i] ?? null);
   const hasAtkBuff = Boolean(buffs && buffs.atkBonusPct > 0 && buffs.atkBuffTurns > 0);
@@ -135,7 +141,7 @@ const SkillPanel: React.FC<SkillPanelProps> = ({
             className="text-[10.5px] leading-snug text-[#efe6cf]/95 line-clamp-2"
             style={{ fontFamily: 'var(--font-body)' }}
           >
-            {armedSlot.skillDesc}
+            {resolveSkillDescForBreakthrough(armedSlot.skillDesc, breakthroughByCharId?.[armedSlot.charId] ?? armedSlot.breakthrough ?? 0)}
           </p>
         </div>
       )}
@@ -205,7 +211,7 @@ const SkillPanel: React.FC<SkillPanelProps> = ({
             data-armed={isArmed ? '1' : '0'}
             disabled={disabled && !isArmed}
             onClick={() => handleSlotTap(i, canTap)}
-            title={`${slot.name}・${slot.skillName}：${slot.skillDesc}`}
+            title={`${slot.name}・${slot.skillName}：${resolveSkillDescForBreakthrough(slot.skillDesc, breakthroughByCharId?.[slot.charId] ?? slot.breakthrough ?? 0)}`}
             aria-label={`${slot.name} 主動技 ${slot.skillName}${
               isArmed && canTap
                 ? '（再點一次發動）'
@@ -215,66 +221,48 @@ const SkillPanel: React.FC<SkillPanelProps> = ({
                     ? '（本場已用）'
                     : `（冷卻 ${slot.currentCooldown} 回合）`
             }`}
-            className={`aspect-square h-[92%] rounded-xl flex items-center justify-center relative overflow-hidden transition-all ${
+            className={`aspect-square h-[92%] rounded-xl flex items-center justify-center relative transition-all ${
               isArmed && canTap
-                ? 'cursor-pointer -translate-y-1 scale-[1.06] ring-2 ring-[#fde047]'
+                ? 'cursor-pointer -translate-y-1 scale-[1.06]'
                 : canTap
                   ? 'cursor-pointer active:scale-95 hover:brightness-110'
                   : 'cursor-pointer opacity-80'
             }`}
             style={{
-              backgroundColor: '#10201b',
-              border: isArmed && canTap
-                ? '2px solid #fff3b0'
-                : canTap
-                  ? `2px solid ${isLeader ? '#fde047' : '#4ade80'}`
-                  : '1.5px solid rgba(212, 175, 55, 0.34)',
-              boxShadow: isArmed && canTap
-                ? '0 0 20px rgba(253, 224, 71, 0.85), inset 0 0 10px rgba(255, 245, 200, 0.45)'
+              backgroundColor: 'transparent',
+              filter: isArmed && canTap
+                ? 'drop-shadow(0 0 10px rgba(253, 224, 71, 0.9))'
                 : canTap
                   ? (isLeader
-                      ? '0 0 14px rgba(250, 204, 21, 0.55), inset 0 0 8px rgba(250, 204, 21, 0.25)'
-                      : '0 0 12px rgba(74, 222, 128, 0.48), inset 0 0 8px rgba(74, 222, 128, 0.20)')
-                  : '0 2px 6px rgba(0,0,0,0.35)',
+                      ? 'drop-shadow(0 0 8px rgba(250, 204, 21, 0.65))'
+                      : 'drop-shadow(0 0 6px rgba(74, 222, 128, 0.55))')
+                  : undefined,
               flexShrink: 0,
               maxWidth: '60px',
             }}
           >
-            {/* 角色背景與立繪 */}
-            {slot.bg && (
-              <img
-                src={slot.bg}
-                alt=""
-                draggable={false}
-                className="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none"
-                style={slot.bgPos ? { objectPosition: slot.bgPos } : undefined}
-              />
-            )}
-            {/* 純頭像顯示（移除技能格內所有文字標籤，點擊時再於上方氣泡呈現） */}
-            {slot.avatar ? (
-              <img
-                src={slot.avatar}
-                alt={slot.name}
-                draggable={false}
-                className="relative z-10 w-full h-full object-cover object-top scale-[1.45] pointer-events-none"
-              />
-            ) : (
-              <span
-                className="relative z-10 text-[18px] font-bold text-[#f5e3ad] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] pointer-events-none"
-                style={{ fontFamily: 'var(--font-body)' }}
-              >
-                {slot.name.slice(0, 1)}
-              </span>
-            )}
-
-            {/* 冷卻中／連擊充能中／已用遮罩 */}
-            {!ready && (
-              <div className="absolute inset-0 z-30 bg-black/62 flex items-center justify-center pointer-events-none">
-                <span className="text-[10.5px] font-black text-[#f0d484] drop-shadow-[0_1px_3px_#000] tabular-nums">
-                  {exhausted ? '已用' : streakLocked ? `${slot.requiredStreak}連啟` : `${slot.currentCooldown}`}
-                </span>
-              </div>
-            )}
+            <CharacterAvatarTile
+              id={`battle-${slot.charId}-${i}`}
+              name={slot.name}
+              avatar={slot.avatar}
+              bg={slot.bg}
+              bgPos={slot.bgPos}
+              tags={slot.tags}
+              isLeader={isLeader}
+              isDark={isDark}
+              breakthrough={breakthroughByCharId?.[slot.charId] ?? slot.breakthrough ?? 0}
+              compact={true}
+              isFocused={isArmed && canTap}
+              overlay={
+                !ready ? (
+                  <div className="w-full h-full bg-black/62 flex items-center justify-center">
+                    <span className="text-[10.5px] font-black text-[#f0d484] drop-shadow-[0_1px_3px_#000] tabular-nums">
+                      {exhausted ? '已用' : streakLocked ? `${slot.requiredStreak}連啟` : `${slot.currentCooldown}`}
+                    </span>
+                  </div>
+                ) : undefined
+              }
+            />
           </button>
         );
       })}
