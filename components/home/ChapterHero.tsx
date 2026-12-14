@@ -1,11 +1,10 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { LevelConfig } from '../../types';
-import { portraitKey, LAYERED_PORTRAITS } from '../../data/portraits';
+import { portraitKey, LAYERED_PORTRAITS, ANIMATED_PORTRAITS, anchorStyleForAnchor } from '../../data/portraits';
 import { anchorStyle, chapterLabel, faceCircleStyle, type Target } from './heroUtils';
 import { useGyroParallax, type GyroLayer } from './useGyroParallax';
 import { HERO_SCENES, SCENE_TILES, INK_WASH_MASK, HOME_SHANSHUI, HOME_SHANSHUI_2X, HOME_SHANSHUI_NIGHT, HOME_SHANSHUI_NIGHT_2X, SCROLL_ENTER_AXLE_LEFT, SCROLL_ENTER_PAPER, SCROLL_ENTER_AXLE_RIGHT, SCROLL_ENTER_AXLE_LEFT_NIGHT, SCROLL_ENTER_PAPER_NIGHT, SCROLL_ENTER_AXLE_RIGHT_NIGHT, computeHeroFit, heroFigStyle, pct, sceneVars } from './heroScene';
-import { ANIMATED_PORTRAITS, anchorStyleForAnchor, portraitKey } from '../../data/portraits';
 
 /**
  * 英雄區立繪目標（相對於立繪框 .home-fig-stage：寬 100%、高寬比 47:39，置頂；

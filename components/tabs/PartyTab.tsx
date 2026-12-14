@@ -1087,7 +1087,7 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
                     <div key={skill.name}>
                       <div className="font-black leading-[1.15]" style={{ color: 'var(--gf-gold-bright)', fontSize: `${activeSkillFontSize}px` }}>{skill.name}</div>
                       <p className="leading-[1.2]" style={{ color: 'var(--text-main)', fontSize: `${activeSkillFontSize}px` }}>
-                        {renderSkillDescWithBreakthrough(skill.desc, selectedRosterSkill ? getBreakthroughLevel(partyState, selectedRosterSkill.id) : 0)}
+                        {renderSkillDescWithBreakthrough(skill.desc, selectedRosterSkill ? getBreakthroughLevel(partyState, selectedRosterSkill.id) : 0, theme === 'dark')}
                       </p>
                     </div>
                   )) : <p className="text-[10px] opacity-75">暫無主動技資料。</p>}
@@ -1121,6 +1121,7 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
                   ? renderSkillDescWithBreakthrough(
                       summary.leaderSkill.desc.replace(/^【隊長技】\s*/, ''),
                       summary.leaderId != null ? getBreakthroughLevel(partyState, summary.leaderId) : 0,
+                      theme === 'dark',
                     )
                   : '請於上方五格配置隊長以啟動主將技。'}
               </p>
