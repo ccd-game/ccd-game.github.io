@@ -128,9 +128,12 @@ const AudioManager = forwardRef<AudioManagerHandle, AudioManagerProps>(({
     applyVolumeToTracks(bgmVolume);
   }, [bgmVolume]);
 
-  // load()/readyState 變更後部分瀏覽器會還原預設 volume — 再套一次
+  // load()/readyState 變更後部分瀏覽器會還原預設 volume；只重套現有 gain，不能吸附／取消進行中的淡變
   useEffect(() => {
-    const reapply = () => applyVolumeToTracks(bgmVolumeRef.current);
+    const reapply = () => {
+      menuFader.apply();
+      battleFader.apply();
+    };
     menuAudio.addEventListener('loadeddata', reapply);
     battleAudio.addEventListener('loadeddata', reapply);
     menuAudio.addEventListener('canplay', reapply);

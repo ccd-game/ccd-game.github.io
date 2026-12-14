@@ -90,7 +90,7 @@ export const EQUIPMENT_CATALOG: readonly EquipmentItem[] = [
 
   // ══ 絕世．蔡侯（戰國 · 蔡聲侯產） ══
   { id: 'eq-jue-4-hat', name: '蔡侯玉璂皮弁', slot: 'helm', rarity: 'epic', hpBonus: 116, atkBonus: 11, image: 'resources/ui/equipment/eq-jue-4-hat.webp', setName: '絕世．蔡侯', flavor: '暖駝鹿皮綴青碧玉璂，諸侯禮冠。', sourceChapter: '戰國文物' },
-  { id: 'eq-jue-4-weapon', name: '蔡侯產劍', slot: 'weapon', rarity: 'epic', hpBonus: 25, atkBonus: 34, image: 'resources/ui/equipment/eq-jue-4-weapon.webp', setName: '絕世．蔡侯', flavor: '蔡聲侯產銘文青銅名劍。', sourceChapter: '戰國文物' },
+  { id: 'eq-jue-4-weapon', name: '蔡侯產劍', slot: 'weapon', rarity: 'epic', hpBonus: 25, atkBonus: 34, image: 'resources/ui/equipment/eq-jue-4-weapon.webp', setName: '絕世．蔡侯', flavor: '蔡侯產劍', sourceChapter: '戰國文物' },
   { id: 'eq-jue-4-armor', name: '蔡國青銅組甲', slot: 'armor', rarity: 'epic', hpBonus: 220, atkBonus: 10, image: 'resources/ui/equipment/eq-jue-4-armor.webp', setName: '絕世．蔡侯', flavor: '細密青銅札片配高立領，堅實護頸。', sourceChapter: '戰國文物' },
   { id: 'eq-jue-4-treasure', name: '錯金帶鉤', slot: 'relic', rarity: 'epic', hpBonus: 88, atkBonus: 20, image: 'resources/ui/equipment/eq-jue-4-treasure.webp', setName: '絕世．蔡侯', flavor: '龍首錯金銀帶鉤，束帶佩劍。', sourceChapter: '戰國文物' },
 ];

@@ -35,7 +35,7 @@ export const GuofengCard: React.FC<GuofengCardProps> = ({
 );
 
 export interface GuofengButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'confirm' | 'jade' | 'cancel' | 'back' | 'danger';
+  variant?: 'confirm' | 'jade' | 'cancel' | 'back' | 'back-overlay' | 'danger';
   size?: 'sm' | 'md' | 'lg';
 }
 
@@ -49,7 +49,7 @@ export const GuofengButton: React.FC<GuofengButtonProps> = ({
 }) => (
   <button
     type={type}
-    className={`gf-btn gf-btn--${variant} ${variant !== 'back' ? `gf-btn--${size}` : ''} ${className}`}
+    className={`gf-btn gf-btn--${variant} ${variant !== 'back' && variant !== 'back-overlay' ? `gf-btn--${size}` : ''} ${className}`}
     {...rest}
   >
     {children}

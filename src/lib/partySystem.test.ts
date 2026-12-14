@@ -21,6 +21,7 @@ import {
   upgradeBreakthrough,
   type StorageLike,
 } from './partySystem';
+import { EQUIP_SLOTS_ORDER, EQUIPMENT_BY_ID } from '../../data/equipment';
 
 function memoryStorage(): StorageLike {
   const m = new Map<string, string>();
@@ -39,6 +40,20 @@ describe('partySystem（豪杰五人隊伍、四件裝備與突破系統）', ()
     expect(summary.leaderSkill?.name).toBe('萬化冥合');
     expect(summary.totalHp).toBeGreaterThan(4500);
     expect(summary.totalAtk).toBeGreaterThan(450);
+  });
+
+  it('預設配裝均存在於典庫、槽位相符且不重複', () => {
+    const state = createDefaultPartyState();
+    const ownedItems = new Set<string>();
+    for (const loadout of Object.values(state.equipmentByChar)) {
+      for (const slot of EQUIP_SLOTS_ORDER) {
+        const itemId = loadout[slot];
+        if (itemId === null) continue;
+        expect(EQUIPMENT_BY_ID[itemId]?.slot).toBe(slot);
+        expect(ownedItems.has(itemId)).toBe(false);
+        ownedItems.add(itemId);
+      }
+    }
   });
 
   it('setSlotCharacter 自動互換重複角色並支援移出空槽', () => {
@@ -64,22 +79,23 @@ describe('partySystem（豪杰五人隊伍、四件裝備與突破系統）', ()
 
   it('四件裝備（帽／衣／武／寶）強制唯一持有、自動移轉並正確加總屬性與突破加成', () => {
     let state = createDefaultPartyState();
-    state = equipItemForCharacter(state, 7, 'wp_chunchiu_bi');
-    expect(findEquipmentOwner(state, 'wp_chunchiu_bi')).toBe(7);
+    const weaponId = 'eq-jue-1-weapon';
+    state = equipItemForCharacter(state, 7, weaponId);
+    expect(findEquipmentOwner(state, weaponId)).toBe(7);
 
-    state = equipItemForCharacter(state, 3, 'wp_chunchiu_bi');
-    expect(findEquipmentOwner(state, 'wp_chunchiu_bi')).toBe(3);
+    state = equipItemForCharacter(state, 3, weaponId);
+    expect(findEquipmentOwner(state, weaponId)).toBe(3);
     expect(state.equipmentByChar[7].weapon).toBeNull();
-    expect(state.equipmentByChar[3].weapon).toBe('wp_chunchiu_bi');
+    expect(state.equipmentByChar[3].weapon).toBe(weaponId);
 
     // 穿戴絕品冠帽與衣袍
-    state = equipItemForCharacter(state, 3, 'hl_jin_guan');
-    state = equipItemForCharacter(state, 3, 'ar_he_chang');
+    state = equipItemForCharacter(state, 3, 'eq-jue-2-hat');
+    state = equipItemForCharacter(state, 3, 'eq-jue-2-armor');
 
     const statsBt0 = computeCharacterStats(3, state.equipmentByChar[3], 0);
-    // 柳宗元 850/78 + 進賢金冠(110/10) + 逍遙鶴氅(165/12) + 春秋朱筆(120/28) + 西山霧隱珮(100/10)
-    expect(statsBt0.totalHp).toBe(850 + 110 + 165 + 120 + 100);
-    expect(statsBt0.totalAtk).toBe(78 + 10 + 12 + 28 + 10);
+    // 柳宗元 850/78 + 當前典庫中的帽、衣、武、寶屬性。
+    expect(statsBt0.totalHp).toBe(850 + 118 + 205 + 25 + 92);
+    expect(statsBt0.totalAtk).toBe(78 + 10 + 11 + 35 + 18);
 
     // 突破至 5 破夾限驗證
     let btState = state;
@@ -117,12 +133,12 @@ describe('partySystem（豪杰五人隊伍、四件裝備與突破系統）', ()
       JSON.stringify({
         activePreset: 0,
         presets: [{ name: '陣容一', slots: [3, 1, 2, 7, 10] }],
-        equipmentByChar: { '3': { weapon: 'wp_biyu_xiao', relic: 'rl_xishan_fu', tome: 'tm_shishuo' } },
+        equipmentByChar: { '3': { weapon: 'eq-jue-1-weapon', relic: 'eq-jue-1-treasure', tome: 'tm_shishuo' } },
       }),
     );
     const migrated = loadPartyState(store);
-    expect(migrated.equipmentByChar[3].weapon).toBe('wp_biyu_xiao');
-    expect(migrated.equipmentByChar[3].relic).toBe('rl_xishan_fu');
+    expect(migrated.equipmentByChar[3].weapon).toBe('eq-jue-1-weapon');
+    expect(migrated.equipmentByChar[3].relic).toBe('eq-jue-1-treasure');
     expect(migrated.equipmentByChar[3].helm).toBeNull();
 
     // 損毀 JSON 安全還原預設

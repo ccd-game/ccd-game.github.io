@@ -15,9 +15,12 @@ describe('collectAllArt', () => {
     expect(urls.every(u => /\.(png|jpe?g|webp)$/i.test(u))).toBe(true);
   });
   it('有 WebP 版本時優先用 WebP', () => {
-    const png = LEVELS_DATA[0].bgImg!;
+    const png = LEVELS_DATA[0].bgImg!.replace(/\.webp$/, '.png');
     const webp = png.replace(/\.png$/, '.webp');
-    const urls = collectAllArt(LEVELS_DATA, new Set([webp]));
+    const levelsWithPngBg = LEVELS_DATA.map((level, index) =>
+      index === 0 ? { ...level, bgImg: png } : level,
+    );
+    const urls = collectAllArt(levelsWithPngBg, new Set([webp]));
     expect(urls).toContain(webp);
     expect(urls).not.toContain(png);
   });

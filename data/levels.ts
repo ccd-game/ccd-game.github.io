@@ -5,7 +5,7 @@ export const LEVELS_DATA: LevelConfig[] = [
   {
     id: 1, title: "《廉頗藺相如列傳》（節錄）", subTitle: "司馬遷", sheetIds: [1], bossName: "藺相如・廉頗",
     bossImg: `${import.meta.env.BASE_URL}resources/avatar/lin_xiang_ru/lin_xiang_ru_character.webp`,
-    bgImg: `${import.meta.env.BASE_URL}resources/background/lian_lin_bg.png`,
+    bgImg: `${import.meta.env.BASE_URL}resources/background/lian_lin_bg.webp`,
     quote: '吾所以為此者，以先國家之急而後私讎也。',
     locked: false
   },

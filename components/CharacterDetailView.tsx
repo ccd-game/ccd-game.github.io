@@ -1,11 +1,13 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CHARACTER_DETAILS } from '../data/characters';
-import { portraitStyle, portraitKey, LAYERED_PORTRAITS } from '../data/portraits';
+import { portraitStyle, portraitKey, LAYERED_PORTRAITS, ANIMATED_PORTRAITS, anchorStyleForAnchor } from '../data/portraits';
 import { HERO_SCENES, SCENE_TILES, computeHeroFit, heroBgFrameStyle, heroFigStyle, sceneVars } from './home/heroScene';
 import { hasBossVoice, playBossVoice } from '../src/lib/bossVoice';
 import { wrapSoukouFbParts } from '../src/lib/wrapSoukouFb';
 import { codexDetailBand, designScaleFromRoot, viewportYToDesign } from './codexDetailLayout';
 import { GuofengButton } from './ui/GuofengUI';
+import { ROSTER_BY_ID } from '../src/lib/partySystem';
+import { getTagLogoSrc } from './CharacterAvatarTile';
 
 /**
  * onesource-peek-r1：圖鑑內頁 peek ≡ 主頁 CSS
@@ -55,6 +57,42 @@ const CharacterDetailView: React.FC<CharacterDetailProps> = ({ char, onBack }) =
   const layered = LAYERED_PORTRAITS[pk];
   const nameRef = useRef<HTMLHeadingElement>(null);
   const sceneHostRef = useRef<HTMLDivElement>(null);
+  const [leftGlassClass, setLeftGlassClass] = useState<'gf-glass-on-dark' | 'gf-glass-on-light'>('gf-glass-on-dark');
+  const [rightGlassClass, setRightGlassClass] = useState<'gf-glass-on-dark' | 'gf-glass-on-light'>('gf-glass-on-dark');
+
+  useEffect(() => {
+    const src = scene?.bg || char.bgImg;
+    if (!src) return;
+    let cancelled = false;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      if (cancelled) return;
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 32;
+        canvas.height = 16;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, 32, 16);
+        const sampleMean = (x0: number, x1: number) => {
+          const data = ctx.getImageData(x0, 0, x1 - x0, 4).data;
+          let sum = 0;
+          const count = data.length / 4;
+          for (let i = 0; i < data.length; i += 4) {
+            sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          }
+          return sum / count;
+        };
+        setLeftGlassClass(sampleMean(0, 10) < 145 ? 'gf-glass-on-dark' : 'gf-glass-on-light');
+        setRightGlassClass(sampleMean(22, 32) < 145 ? 'gf-glass-on-dark' : 'gf-glass-on-light');
+      } catch {
+        // fallback to default dark
+      }
+    };
+    img.src = src;
+    return () => { cancelled = true; };
+  }, [scene?.bg, char.bgImg]);
   const [fit, setFit] = useState<{ H: number; s: number; left: number; top: number } | null>(null);
   /** info：紙頂＝RECT 493.5（#14 密封；對綠線|Δ|≤2）；stageH＝H＝493.5−rootTop；height＝navTop−紙頂 */
   const [layoutBox, setLayoutBox] = useState<{ marginTop: number; height: number; stageH: number } | null>(null);
@@ -131,13 +169,33 @@ const CharacterDetailView: React.FC<CharacterDetailProps> = ({ char, onBack }) =
       
       <div className="absolute top-3 left-4 z-[100]">
         <GuofengButton
-          variant="back"
+          variant="back-overlay"
           aria-label="返回"
           onClick={onBack}
+          className={leftGlassClass}
         >
           返回
         </GuofengButton>
       </div>
+
+      {ROSTER_BY_ID[char.id]?.tags?.length ? (
+        <div className="absolute top-3 right-4 z-[100] flex items-center gap-1.5">
+          {ROSTER_BY_ID[char.id].tags.slice(0, 2).map((tag) => {
+            const logoSrc = getTagLogoSrc(tag);
+            return (
+              <span
+                key={tag}
+                className={`gf-liquid-glass-pill ${rightGlassClass} inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold`}
+              >
+                {logoSrc && (
+                  <img src={logoSrc} alt="" draggable={false} className="w-4 h-4 rounded-full object-cover" />
+                )}
+                <span>{tag}</span>
+              </span>
+            );
+          })}
+        </div>
+      ) : null}
 
       <div
         className="codex-inner-stage relative w-full flex items-end justify-center overflow-hidden shrink-0 z-10 no-select-drag"
@@ -182,6 +240,26 @@ const CharacterDetailView: React.FC<CharacterDetailProps> = ({ char, onBack }) =
                    style={i || j ? { left: `${i * 100}%`, top: `${j * 100}%`, transform: `scale(${i ? -1 : 1}, ${j ? -1 : 1})` } : undefined} />
                ))}
              </div>
+             {(() => {
+               const animatedPortrait = ANIMATED_PORTRAITS[portraitKey(char.img)];
+               if (animatedPortrait) {
+                 return (
+                   <div className="codex-layer codex-fig-in" style={{ zIndex: 2, animation: `characterSlideIn ${animDuration} ${animTiming} forwards` }}>
+                     <video
+                       key={animatedPortrait.video}
+                       src={animatedPortrait.video}
+                       poster={animatedPortrait.poster}
+                       autoPlay
+                       loop
+                       muted
+                       playsInline
+                       style={anchorStyleForAnchor(animatedPortrait.anchor, { faceH: 0.135, eyeY: 0.245, faceX: 0 })}
+                       className="pointer-events-none"
+                     />
+                   </div>
+                 );
+               }
+               return (
              <div className="home-scene home-scene-fig-frame is-fit" style={sceneVars(scene)}>
                <div className="home-scene-fig" style={heroFigStyle(scene)}>
                  <div className="codex-layer codex-fig-in" style={{ animation: `characterSlideIn ${animDuration} ${animTiming} forwards` }}>
@@ -214,6 +292,8 @@ const CharacterDetailView: React.FC<CharacterDetailProps> = ({ char, onBack }) =
                  </div>
                </div>
              </div>
+               );
+             })()}
            </div>
          )}
 

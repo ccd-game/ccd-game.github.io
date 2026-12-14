@@ -6,6 +6,8 @@ import { watchAuthState } from '../../src/lib/firebase';
 import { wrapSoukouFbParts } from '../../src/lib/wrapSoukouFb';
 import type { CharacterDetailProps } from '../CharacterDetailView';
 import { GuofengButton, GuofengSectionHeader } from '../ui/GuofengUI';
+import { ROSTER_BY_ID } from '../../src/lib/partySystem';
+import { getTagLogoSrc } from '../CharacterAvatarTile';
 
 /** 主力：裝甲明朝 Display；降級：源雲明體 SB（缺字／空殼經 span.fb） */
 const SoukouFb: React.FC<{ text: string }> = ({ text }) => (
@@ -32,6 +34,7 @@ export type CodexCharacter = CharacterDetailProps['char'] & {
 
 interface CharacterTabProps {
   levels: LevelConfig[];
+  theme?: 'day' | 'night';
   onShowDetail: (char: CharacterDetailProps['char']) => void;
   onBack?: () => void;
 }
@@ -101,7 +104,13 @@ function isCodexUnlocked(id: number, levels: LevelConfig[], isGuest: boolean): b
   return false;
 }
 
-const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBack }) => {
+const CODEX_FRAME_DUAL_DAY = `${import.meta.env.BASE_URL}resources/ui/codex-frames/codex_frame_dual_day.webp`;
+const CODEX_FRAME_DUAL_NIGHT = `${import.meta.env.BASE_URL}resources/ui/codex-frames/codex_frame_dual_night.webp`;
+const CODEX_FRAME_SINGLE_DAY = `${import.meta.env.BASE_URL}resources/ui/codex-frames/codex_frame_single_day.webp`;
+const CODEX_FRAME_SINGLE_NIGHT = `${import.meta.env.BASE_URL}resources/ui/codex-frames/codex_frame_single_night.webp`;
+
+const CharacterTab: React.FC<CharacterTabProps> = ({ levels, theme = 'day', onShowDetail, onBack }) => {
+  const isDark = theme === 'night';
   const [isGuest, setIsGuest] = useState(false);
   useEffect(() => watchAuthState((s) => {
     setIsGuest(s.status === 'guest' || s.isGuest === true);
@@ -147,15 +156,10 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBac
       )}
       <GuofengSectionHeader
         title="聖賢珍藏"
-        right={
-          <span className="text-[10px] font-bold opacity-45 shrink-0" style={{ color: 'var(--text-sub)' }}>
-            COLLECTION / {allCharacters.length}
-          </span>
-        }
         className="mb-3"
       />
       
-      <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar" data-testid="codex-grid-viewport">
+      <div className="codex-grid-panel flex-1 min-h-0 overflow-y-auto custom-scrollbar" data-testid="codex-grid-viewport">
       <div
         className="grid grid-cols-2 gap-x-4 gap-y-4 h-full"
         style={{ gridAutoRows: 'calc((100% - 16px) / 2)' }}
@@ -176,15 +180,69 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBac
               }
             }}
             className={`
-              gf-card h-full relative transition-all duration-700 home-focus
+              codex-outer-card h-full relative transition-all duration-700 home-focus bg-transparent border-0
               ${char.unlocked 
-                ? 'shadow-[0_15px_35px_rgba(0,0,0,0.2)] active:scale-[0.98] cursor-pointer' 
-                : 'grayscale-[0.8] opacity-100 shadow-sm'} 
+                ? 'active:scale-[0.98] cursor-pointer' 
+                : 'grayscale-[0.8] opacity-100'} 
             `}
             style={{ 
               '--card-bg': 'var(--gf-card-bg)',
             } as React.CSSProperties}
           >
+            {(() => {
+              const tags = ROSTER_BY_ID[char.id]?.tags?.slice(0, 2) ?? [];
+              const isDual = tags.length >= 2;
+              const pos = isDual
+                ? [
+                    { left: '13.60%', top: '8.50%' },
+                    { left: '86.20%', top: '8.50%' },
+                  ]
+                : [{ left: '13.80%', top: '8.50%' }];
+              return tags.map((tag, idx) => {
+                const logoSrc = getTagLogoSrc(tag);
+                return (
+                  <div
+                    key={tag}
+                    title={tag}
+                    className="absolute z-[15] rounded-full overflow-hidden flex items-center justify-center pointer-events-none bg-[#10241d]"
+                    style={{
+                      left: pos[idx].left,
+                      top: pos[idx].top,
+                      width: '19.8%',
+                      height: '12.2%',
+                      transform: 'translate(-50%, -50%)',
+                      opacity: char.unlocked ? 1 : 0.5,
+                    }}
+                  >
+                    {logoSrc ? (
+                      <img src={logoSrc} alt={tag} draggable={false} className="w-full h-full object-fill" />
+                    ) : (
+                      <span className="text-[10px] font-black leading-none text-[#f3d78a]" style={{ fontFamily: 'var(--font-body)' }}>
+                        {tag.slice(0, 1)}
+                      </span>
+                    )}
+                  </div>
+                );
+              });
+            })()}
+
+            <img
+              src={(ROSTER_BY_ID[char.id]?.tags?.length ?? 0) >= 2
+                ? (isDark ? CODEX_FRAME_DUAL_NIGHT : CODEX_FRAME_DUAL_DAY)
+                : (isDark ? CODEX_FRAME_SINGLE_NIGHT : CODEX_FRAME_SINGLE_DAY)}
+              alt=""
+              draggable={false}
+              className="absolute inset-0 z-20 w-full h-full object-fill pointer-events-none select-none"
+            />
+
+            <div
+              className="absolute top-[4.5%] bottom-[4.5%] left-[6.5%] right-[6.5%] rounded-[12px] z-10 flex items-center justify-center overflow-hidden"
+              style={{
+                backgroundColor: (!char.unlocked || !char.hasArt)
+                  ? (isDark ? '#232a27' : '#e7e5e0')
+                  : undefined,
+              }}
+            >
             {char.unlocked && char.bgImg && char.hasArt && (
               <div 
                 className="absolute inset-0 z-0 pointer-events-none"
@@ -202,25 +260,7 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBac
               </div>
             )}
 
-            <div 
-              className={`absolute top-1 left-1 z-30 flex items-center justify-center transition-opacity duration-500`}
-              style={{ opacity: char.unlocked ? 1 : 0.4 }}
-            >
-              <div className="relative w-8 h-8 flex items-center justify-center">
-                <div 
-                  className="absolute inset-0 bg-[#a32b2b] shadow-[1px_1px_4px_rgba(0,0,0,0.3)]" 
-                  style={{ 
-                    clipPath: 'polygon(0% 0%, 100% 0%, 95% 95%, 5% 100%)',
-                    opacity: 0.9 
-                  }}
-                ></div>
-                <span className="relative z-10 text-[11px] font-black text-[#f4f1ea] font-mono leading-none transform translate-y-[-1px]">
-                  {char.id.toString().padStart(2, '0')}
-                </span>
-              </div>
-            </div>
 
-            <div className="absolute inset-0 z-10 flex items-center justify-center overflow-hidden">
               {char.unlocked && char.hasArt ? (
                 <>
                   {char.weaponImg && (
@@ -259,41 +299,16 @@ const CharacterTab: React.FC<CharacterTabProps> = ({ levels, onShowDetail, onBac
               )}
             </div>
 
-            <div className="absolute bottom-0 left-0 w-full z-20 pointer-events-none">
-              <div
-                className="h-16"
-                style={{
-                  background: 'linear-gradient(to top, var(--card-bg) 18%, color-mix(in srgb, var(--card-bg) 55%, transparent) 62%, transparent 100%)',
-                }}
-              ></div>
-              <div className="absolute bottom-0 left-0 w-full pb-2.5 pt-2 flex flex-col items-center">
-                <div
-                  className={`w-6 h-[1px] mb-2 ${char.unlocked ? 'opacity-65' : 'opacity-25'}`}
-                  style={{ backgroundColor: 'var(--gf-card-border)' }}
-                />
-                
-                <div 
-                  className="codex-outer-name text-[18px] tracking-[4px] mb-0.5 text-center px-2" 
-                  style={{ 
-                    color: 'var(--text-main)',
-                    opacity: char.unlocked ? 1 : 0.48,
-                    lineHeight: 1.2,
-                    textShadow: '0 0 2px var(--card-bg), 0 0 6px var(--card-bg), 0 0 12px var(--card-bg)'
-                  }}
-                >
-                  <SoukouFb text={char.name} />
-                </div>
-                
-                <div 
-                  className="codex-outer-title text-[10px] tracking-[1px] px-3 text-center" 
-                  style={{ 
-                    color: 'var(--gold-accent)',
-                    opacity: char.unlocked ? 1 : 0.38,
-                  }}
-                >
-                  <SoukouFb text={char.title} />
-                </div>
-              </div>
+            <div
+              className="codex-outer-name absolute left-1/2 -translate-x-1/2 -translate-y-1/2 top-[95.3%] z-[25] text-[15px] tracking-[3px] pl-[3px] text-center whitespace-nowrap pointer-events-none"
+              style={{
+                color: '#f5e3ad',
+                opacity: char.unlocked ? 1 : 0.55,
+                lineHeight: 1.1,
+                textShadow: '0 1px 3px rgba(0, 0, 0, 0.95)',
+              }}
+            >
+              <SoukouFb text={char.name} />
             </div>
 
             {(!char.unlocked || !char.hasArt) && (

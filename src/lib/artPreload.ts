@@ -1,7 +1,7 @@
 /**
- * 登入頁：所有關卡背景與人物圖在背景以低優先度同時預載＋解碼。
+ * 登入頁：所有關卡背景與人物圖在背景以低優先度分批預載＋解碼。
  * 登入頁三張圖（背景、遊戲名稱、人物）由開機遮罩先載完；這裡在其後才開始，不擋登入按鈕。
- * 有同名 .webp 版本時優先用 WebP（目前關卡圖只有 PNG／JPEG，即直接用原檔）。
+ * 有同名 .webp 版本時優先用 WebP（目前第一關背景已改用像素一致的 WebP）。
  */
 import type { LevelConfig } from '../../types';
 import { LAYERED_PORTRAITS } from '../../data/portraits';
@@ -113,19 +113,66 @@ export function collectAllArt(levels: LevelConfig[], webp: ReadonlySet<string> =
 }
 
 const held = new Map<string, HTMLImageElement>();
+const queued = new Set<string>();
+const MAX_CONCURRENT_IMAGE_PRELOADS = 4;
 
-/** 預載並解碼指定圖片（自動去重，已載入者不重複發請求；解碼結果留在記憶體避免切頁閃爍） */
+/** 預載並解碼指定圖片（自動去重、限制同時工作數；結果留在記憶體避免切頁閃爍） */
 export function preloadAllArtInBackground(urls: string[]): Promise<void> {
   if (typeof Image === 'undefined') return Promise.resolve();
-  const pending = urls.filter(src => !held.has(src));
+  const pending = [...new Set(urls)].filter(src => !held.has(src) && !queued.has(src));
   if (pending.length === 0) return Promise.resolve();
-  return Promise.all(pending.map(src => new Promise<void>(done => {
-    const img = new Image();
-    (img as HTMLImageElement & { fetchPriority?: string }).fetchPriority = 'low';
-    img.decoding = 'async';
-    img.src = src;
-    held.set(src, img); // 保留參照：解碼結果留在記憶體快取
-    if (typeof img.decode === 'function') img.decode().then(() => done(), () => done());
-    else { img.onload = () => done(); img.onerror = () => done(); }
-  }))).then(() => undefined);
+  pending.forEach(src => queued.add(src));
+
+  return new Promise<void>(resolve => {
+    let nextIndex = 0;
+    let active = 0;
+    let resolved = false;
+    let pump: () => void = () => undefined;
+
+    const finishOne = (src: string) => {
+      active -= 1;
+      queued.delete(src);
+      pump();
+    };
+
+    const startOne = (src: string) => {
+      active += 1;
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        finishOne(src);
+      };
+
+      let img: HTMLImageElement;
+      try {
+        img = new Image();
+      } catch {
+        done();
+        return;
+      }
+      (img as HTMLImageElement & { fetchPriority?: string }).fetchPriority = 'low';
+      img.decoding = 'async';
+      img.onload = done;
+      img.onerror = done;
+      held.set(src, img);
+      try {
+        img.src = src;
+        if (typeof img.decode === 'function') void img.decode().then(done, done);
+      } catch {
+        done();
+      }
+    };
+
+    pump = () => {
+      while (active < MAX_CONCURRENT_IMAGE_PRELOADS && nextIndex < pending.length) {
+        startOne(pending[nextIndex++]);
+      }
+      if (!resolved && nextIndex >= pending.length && active === 0) {
+        resolved = true;
+        resolve();
+      }
+    };
+    pump();
+  });
 }

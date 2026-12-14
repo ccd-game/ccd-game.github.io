@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules", "dist", "components/LoginGate 2.tsx", "components/tabs/PartyTab 2.tsx", "components/tabs/PartyTab 3.tsx"]
+}

@@ -5,6 +5,7 @@ import { portraitKey, LAYERED_PORTRAITS } from '../../data/portraits';
 import { anchorStyle, chapterLabel, faceCircleStyle, type Target } from './heroUtils';
 import { useGyroParallax, type GyroLayer } from './useGyroParallax';
 import { HERO_SCENES, SCENE_TILES, INK_WASH_MASK, HOME_SHANSHUI, HOME_SHANSHUI_2X, HOME_SHANSHUI_NIGHT, HOME_SHANSHUI_NIGHT_2X, SCROLL_ENTER_AXLE_LEFT, SCROLL_ENTER_PAPER, SCROLL_ENTER_AXLE_RIGHT, SCROLL_ENTER_AXLE_LEFT_NIGHT, SCROLL_ENTER_PAPER_NIGHT, SCROLL_ENTER_AXLE_RIGHT_NIGHT, computeHeroFit, heroFigStyle, pct, sceneVars } from './heroScene';
+import { ANIMATED_PORTRAITS, anchorStyleForAnchor, portraitKey } from '../../data/portraits';
 
 /**
  * 英雄區立繪目標（相對於立繪框 .home-fig-stage：寬 100%、高寬比 47:39，置頂；
@@ -226,6 +227,23 @@ const ChapterHero: React.FC<ChapterHeroProps> = ({ levels, featured, activeId, o
                           </div>
                         </div>
                       </>
+                    ) : ANIMATED_PORTRAITS[portraitKey(level.bossImg)] ? (
+                      (() => {
+                        const anim = ANIMATED_PORTRAITS[portraitKey(level.bossImg)];
+                        return (
+                          <video
+                            key={anim.video}
+                            src={anim.video}
+                            poster={anim.poster}
+                            autoPlay
+                            loop
+                            muted
+                            playsInline
+                            style={anchorStyleForAnchor(anim.anchor, { faceH: 0.135, eyeY: 0.245, faceX: 0 })}
+                            className="pointer-events-none"
+                          />
+                        );
+                      })()
                     ) : (
                       <>
                         <img src={level.bossImg} alt={level.bossName} className="home-scene-layer" draggable={false} />

@@ -3,7 +3,7 @@ import type React from 'react';
 /**
  * 圖鑑立繪定位（以臉部為錨點）
  *
- * 每張立繪 PNG 記錄：原圖尺寸，以及臉部中心 X、眼線 Y、臉高（髮際至下巴），單位為「原圖像素」。
+ * 每張立繪資產記錄：畫布尺寸，以及臉部中心 X、眼線 Y、臉高（髮際至下巴），單位為「原圖像素」。
  * 所有角色共用同一組目標值（取自用戶標註：外頁卡高相對 eyeY≈0.2198、faceH≈0.1949），
  * 以框架的百分比表示，因此不同手機寬度下比例一致。
  *
@@ -24,7 +24,7 @@ export const PORTRAIT_ANCHORS: Record<string, PortraitAnchor> = {
   liu_zong_yuan: { w: 1280, h: 720,  faceX: 837,  eyeY: 128, faceH: 68,  face: { top: 108, chin: 176, cx: 837 } },
   kong_zi:       { w: 1280, h: 720,  faceX: 502,  eyeY: 269, faceH: 35,  face: { top: 256, chin: 291, cx: 502 } },
   lin_xiang_ru:  { w: 1280, h: 720,  faceX: 483,  eyeY: 177, faceH: 50,  face: { top: 155, chin: 205, cx: 483 } },
-  lian_po:       { w: 1280, h: 720,  faceX: 829,  eyeY: 174, faceH: 50,  face: { top: 158, chin: 208, cx: 829 } },
+  lian_po:       { w: 2560, h: 1440, faceX: 1658, eyeY: 348, faceH: 98,  face: { top: 306, chin: 404, cx: 1658 } },
 };
 
 export type PortraitPage = 'outer' | 'inner';
@@ -83,8 +83,39 @@ export const LAYERED_PORTRAITS: Record<string, LayeredPortrait> = {
   },
 };
 
+export interface AnimatedPortrait {
+  video: string;
+  poster: string;
+  anchor: PortraitAnchor;
+}
+
+export const ANIMATED_PORTRAITS: Record<string, AnimatedPortrait> = {
+  lian_po: {
+    video: `${AV}/lian_po/lian_po_idle.webm`,
+    poster: `${AV}/lian_po/lian_po_character.webp`,
+    anchor: { w: 2048, h: 2048, faceX: 940, eyeY: 446, faceH: 148, face: { top: 382, chin: 530, cx: 940 } },
+  },
+};
+
 /** 由圖片路徑取得立繪鍵值，例如 .../avatar/kong_zi/kong_zi_character.webp → kong_zi */
 export const portraitKey = (src: string): string => src.split('/').slice(-2, -1)[0] || '';
+
+export function anchorStyleForAnchor(
+  a: PortraitAnchor,
+  t: { faceH: number; eyeY: number; faceX: number },
+): React.CSSProperties {
+  const heightPct = (t.faceH * a.h / a.faceH) * 100;
+  return {
+    position: 'absolute',
+    height: `${heightPct}%`,
+    width: 'auto',
+    maxWidth: 'none',
+    maxHeight: 'none',
+    left: `${(0.5 + t.faceX) * 100}%`,
+    top: `${t.eyeY * 100}%`,
+    transform: `translate(${(-a.faceX / a.w) * 100}%, ${(-a.eyeY / a.h) * 100}%)`,
+  };
+}
 
 /**
  * 回傳讓臉部錨點落在統一目標位置的 CSS（絕對定位，需放在 position:relative/absolute 的框架內）。
@@ -97,15 +128,5 @@ export function portraitStyle(src: string, page: PortraitPage): React.CSSPropert
     return { position: 'absolute', height: '90%', width: 'auto', maxWidth: 'none', left: '50%', bottom: 0, transform: 'translateX(-50%)' };
   }
   const t = PORTRAIT_TARGET_OVERRIDE[portraitKey(src)]?.[page] ?? PORTRAIT_TARGET[page];
-  const heightPct = (t.faceH * a.h / a.faceH) * 100;
-  return {
-    position: 'absolute',
-    height: `${heightPct}%`,
-    width: 'auto',
-    maxWidth: 'none',
-    maxHeight: 'none',
-    left: `${(0.5 + t.faceX) * 100}%`,
-    top: `${t.eyeY * 100}%`,
-    transform: `translate(${(-a.faceX / a.w) * 100}%, ${(-a.eyeY / a.h) * 100}%)`,
-  };
+  return anchorStyleForAnchor(a, t);
 }

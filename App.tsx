@@ -355,7 +355,7 @@ const App: React.FC = () => {
     setBattleSummary(null);
     const party = loadPartyState();
     const activeSlots = (party.presets[party.activePreset] ?? party.presets[0]).slots;
-    const initSlots = initBattleSkillSlots(activeSlots);
+    const initSlots = initBattleSkillSlots(activeSlots, loadPartyState().breakthroughByChar);
     const cleanBuffs = emptyBattleBuffs();
     skillSlotsRef.current = initSlots;
     skillBuffsRef.current = cleanBuffs;
@@ -1308,6 +1308,8 @@ const App: React.FC = () => {
               disabled={!gameState.isTurnActive || gameState.isPaused || Boolean(bossSpeechMsg)}
               onCastSkill={handleCastSkill}
               activeToast={skillToast}
+              isDark={theme === 'night'}
+              breakthroughByCharId={loadPartyState().breakthroughByChar}
             />
             {isAutoPlaying && <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 px-6 py-2 bg-red-600 text-white text-[13px] font-black rounded-lg z-[110] animate-pulse border-2 border-white/40 shadow-[0_0_25px_red] tracking-[4px] uppercase">Auto Playing</div>}
           </div>
