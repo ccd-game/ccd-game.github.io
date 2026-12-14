@@ -66,8 +66,8 @@ const equipmentImageUrl = (imagePath: string) => {
 };
 
 const EquipmentArtwork: React.FC<{ item: EquipmentItem; className: string }> = ({ item, className }) => {
-  const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [item.image]);
+  const [failedImage, setFailedImage] = useState<string | null>(null);
+  const failed = failedImage === item.image;
   if (failed) {
     return (
       <div role="img" aria-label={`${item.name}圖片暫不可用`} className={`${className} flex items-center justify-center bg-[#18231f] text-[#f0d484] text-[12px] font-black`}>
@@ -75,18 +75,7 @@ const EquipmentArtwork: React.FC<{ item: EquipmentItem; className: string }> = (
       </div>
     );
   }
-  return <img src={equipmentImageUrl(item.image)} alt={item.name} draggable={false} decoding="async" onError={() => setFailed(true)} className={className} />;
-};
-
-const AVATAR_FRAME_DAY = `${import.meta.env.BASE_URL}resources/ui/avatar-frames/avatar_frame_gold_day.webp`;
-const AVATAR_FRAME_NIGHT = `${import.meta.env.BASE_URL}resources/ui/avatar-frames/avatar_frame_gold_night.webp`;
-const AVATAR_FRAME_LEADER_DAY = `${import.meta.env.BASE_URL}resources/ui/avatar-frames/avatar_frame_leader_day.webp`;
-const AVATAR_FRAME_LEADER_NIGHT = `${import.meta.env.BASE_URL}resources/ui/avatar-frames/avatar_frame_leader_night.webp`;
-const TAG_LOGO_BY_CHAR: Readonly<Record<string, string>> = {
-  '魏': `${import.meta.env.BASE_URL}resources/ui/tag-logos/logo_wei_phoenix.webp`,
-  '蜀': `${import.meta.env.BASE_URL}resources/ui/tag-logos/logo_shu_dragon.webp`,
-  '吳': `${import.meta.env.BASE_URL}resources/ui/tag-logos/logo_wu_tiger.webp`,
-  '王': `${import.meta.env.BASE_URL}resources/ui/tag-logos/logo_wang_crown.webp`,
+  return <img src={equipmentImageUrl(item.image)} alt={item.name} draggable={false} decoding="async" onError={() => setFailedImage(item.image)} className={className} />;
 };
 
 const CharacterSquareTile: React.FC<{
@@ -699,7 +688,7 @@ const PartyTab: React.FC<PartyTabProps> = ({ theme, onOpenCodex }) => {
         }}
         onPointerCancel={() => { rosterSwipeStartRef.current = null; }}
         onWheel={(event) => {
-          const now = Date.now();
+          const now = event.timeStamp;
           if (now - wheelCooldownRef.current < 320) return;
           const target = event.target instanceof Element ? event.target : null;
           if (target?.closest('[data-testid="party-equipment-grid"]')) return;

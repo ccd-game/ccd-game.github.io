@@ -48,7 +48,7 @@ export interface CharacterAvatarTileProps {
 }
 
 export const CharacterAvatarTile: React.FC<CharacterAvatarTileProps> = ({
-  id,
+  id: _id,
   name,
   avatar,
   bg,
