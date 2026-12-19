@@ -20,13 +20,14 @@ const TAG_LOGO_BY_CHAR: Readonly<Record<string, string>> = {
   '唐': `${import.meta.env.BASE_URL}resources/ui/tag-logos/logo_tang_peony.webp`,
   '秦': `${import.meta.env.BASE_URL}resources/ui/tag-logos/logo_qin_ding.webp`,
   '儒': `${import.meta.env.BASE_URL}resources/ui/tag-logos/logo_ru_scroll.webp`,
+  '道': `${import.meta.env.BASE_URL}resources/ui/tag-logos/logo_dao_taiji.webp`,
   '宋': `${import.meta.env.BASE_URL}resources/ui/tag-logos/logo_song_plum.webp`,
   '漢': `${import.meta.env.BASE_URL}resources/ui/tag-logos/logo_han_seal.webp`,
 };
 
 export function getTagLogoSrc(tag: string): string | undefined {
-  if (tag.startsWith('三國')) return TAG_LOGO_BY_CHAR['三國'];
-  return TAG_LOGO_BY_CHAR[tag] ?? TAG_LOGO_BY_CHAR[tag.slice(0, 1)];
+  const primary = tag.split(/[．·・]/)[0];
+  return TAG_LOGO_BY_CHAR[primary] ?? TAG_LOGO_BY_CHAR[tag] ?? TAG_LOGO_BY_CHAR[tag.slice(0, 1)];
 }
 
 export interface CharacterAvatarTileProps {
@@ -39,6 +40,8 @@ export interface CharacterAvatarTileProps {
   isLeader?: boolean;
   isDark?: boolean;
   breakthrough?: number;
+  /** 突破標籤位置：預設沿用原位；'top-right' 放右上角（隊伍編成欄用） */
+  breakthroughPosition?: 'default' | 'top-right';
   compact?: boolean;
   showMetadata?: boolean;
   isFocused?: boolean;
@@ -57,6 +60,7 @@ export const CharacterAvatarTile: React.FC<CharacterAvatarTileProps> = ({
   isLeader = false,
   isDark = false,
   breakthrough = 0,
+  breakthroughPosition = 'default',
   compact = false,
   showMetadata = true,
   isFocused = false,
@@ -75,17 +79,12 @@ export const CharacterAvatarTile: React.FC<CharacterAvatarTileProps> = ({
 
   const isDual = visibleTags.length >= 2;
   const socketPos = isDual
-    ? isLeader
-      ? [
-          { left: '16.02%', top: '18.16%' },
-          { left: '83.79%', top: '18.16%' },
-        ]
-      : [
-          { left: '16.02%', top: '16.31%' },
-          { left: '83.79%', top: '16.31%' },
-        ]
-    : [{ left: '16.31%', top: '16.31%' }];
-  const socketSize = isDual ? '23.8%' : '24.2%';
+    ? [
+        { left: '15.85%', top: '16.59%' },
+        { left: '87.56%', top: '87.56%' },
+      ]
+    : [{ left: '16.06%', top: '16.59%' }];
+  const socketSize = '19.5%';
 
   return (
     <div
@@ -99,7 +98,7 @@ export const CharacterAvatarTile: React.FC<CharacterAvatarTileProps> = ({
       }}
     >
       <div
-        className="absolute inset-[6%] rounded-[10%] overflow-hidden z-10 flex items-center justify-center"
+        className="absolute inset-[3.2%] rounded-[4%] overflow-hidden z-10 flex items-center justify-center"
         style={{ backgroundColor: tileBackgroundColor }}
       >
         {bg && (
@@ -179,17 +178,18 @@ export const CharacterAvatarTile: React.FC<CharacterAvatarTileProps> = ({
         }
       />
 
-      {showMetadata && (
-        <img
-          src={`${import.meta.env.BASE_URL}resources/ui/avatar-frames/lotus-bt/lotus_bt_${Math.max(0, Math.min(5, breakthrough))}_${isDark ? 'night' : 'day'}.webp`}
-          alt={`突破 ${breakthrough} 階`}
-          draggable={false}
-          className="absolute left-1/2 -translate-x-1/2 bottom-[0.6%] w-[91.5%] h-auto z-[25] pointer-events-none select-none"
-        />
+      {showMetadata && breakthrough > 0 && (
+        <span
+          aria-label={`突破 +${Math.min(5, breakthrough)}`}
+          className={`absolute ${breakthroughPosition === 'top-right' ? 'right-[6%]' : 'left-[27%]'} top-[4.5%] z-[25] pointer-events-none select-none px-[4px] py-[1px] rounded-[4px] bg-[#1a140d]/85 border border-[#d6b36a]/90 text-[#ffe39c] font-black leading-none tracking-tight shadow-[0_1px_3px_rgba(0,0,0,0.85)] ${compact ? 'text-[9px]' : 'text-[10px]'}`}
+          style={{ fontFamily: 'var(--font-body)' }}
+        >
+          +{Math.min(5, breakthrough)}
+        </span>
       )}
 
       {overlay && (
-        <div className="absolute inset-[6%] rounded-[10%] overflow-hidden z-[28] pointer-events-none">
+        <div className="absolute inset-[3.2%] rounded-[4%] overflow-hidden z-[28] pointer-events-none">
           {overlay}
         </div>
       )}

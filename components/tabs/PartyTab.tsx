@@ -8,7 +8,6 @@ import {
   EQUIP_SLOTS_ORDER,
   EQUIPMENT_BY_ID,
   getEquipmentBySlot,
-  type EquipmentItem,
   type EquipSlot,
 } from '../../data/equipment';
 import { watchAuthState } from '../../src/lib/firebase';
@@ -33,7 +32,7 @@ import {
   type PartyRosterEntry,
   type PartyState,
 } from '../../src/lib/partySystem';
-import { GuofengButton, GuofengCard } from '../ui/GuofengUI';
+import { GuofengButton, GuofengCard, EquipmentArtwork } from '../ui';
 import { anchorStyle } from '../home/heroUtils';
 import { ANIMATED_PORTRAITS, anchorStyleForAnchor, portraitKey } from '../../data/portraits';
 import { createRafCoalescer } from '../../src/lib/rafCoalescer';
@@ -60,23 +59,6 @@ interface DragSession {
 const LEFT_EQUIP_SLOTS: readonly EquipSlot[] = ['helm', 'armor'];
 const RIGHT_EQUIP_SLOTS: readonly EquipSlot[] = ['weapon', 'relic'];
 
-const equipmentImageUrl = (imagePath: string) => {
-  const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
-  return `${base}${imagePath.replace(/^\/+/, '')}`;
-};
-
-const EquipmentArtwork: React.FC<{ item: EquipmentItem; className: string }> = ({ item, className }) => {
-  const [failedImage, setFailedImage] = useState<string | null>(null);
-  const failed = failedImage === item.image;
-  if (failed) {
-    return (
-      <div role="img" aria-label={`${item.name}圖片暫不可用`} className={`${className} flex items-center justify-center bg-[#18231f] text-[#f0d484] text-[12px] font-black`}>
-        {item.name.slice(0, 1)}
-      </div>
-    );
-  }
-  return <img src={equipmentImageUrl(item.image)} alt={item.name} draggable={false} decoding="async" onError={() => setFailedImage(item.image)} className={className} />;
-};
 
 const CharacterSquareTile: React.FC<{
   entry: PartyRosterEntry;
@@ -100,6 +82,7 @@ const CharacterSquareTile: React.FC<{
     isLeader={isLeader}
     isDark={isDark}
     breakthrough={breakthrough}
+    breakthroughPosition="top-right"
     compact={compact}
     showMetadata={showMetadata}
     isFocused={isFocused}

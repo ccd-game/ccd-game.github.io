@@ -24,6 +24,31 @@ const CHAPTER_CARD_FACE_H: Record<string, number> = {
   lian_po: 0.21,
 };
 
+/**
+ * 僅供篇章卡使用的臉部錨點（第九篇諸葛亮、第十一／十二篇李白）。
+ * 這兩張立繪未登錄於 data/portraits.ts 的 PORTRAIT_ANCHORS，原本退回 height 85% 全身小圖；
+ * 不加入共用表，以免影響隊伍、圖鑑、戰鬥等其他畫面。數值取自 data/battleLayout.ts 的臉部資料。
+ */
+const CHAPTER_CARD_LOCAL_ANCHORS: Record<string, { w: number; h: number; faceX: number; eyeY: number; faceH: number }> = {
+  zhu_ge_liang: { w: 768, h: 1344, faceX: 392, eyeY: 144, faceH: 97 },
+  li_bai: { w: 1645, h: 1503, faceX: 1040, eyeY: 205, faceH: 125 },
+};
+
+const chapterCardPortraitStyle = (src: string, t: { faceH: number; eyeY: number; faceX: number }): React.CSSProperties => {
+  const a = CHAPTER_CARD_LOCAL_ANCHORS[portraitKey(src)];
+  if (!a) return anchorStyle(src, t);
+  return {
+    position: 'absolute',
+    height: `${(t.faceH * a.h / a.faceH) * 100}%`,
+    width: 'auto',
+    maxWidth: 'none',
+    maxHeight: 'none',
+    left: `${(0.5 + t.faceX) * 100}%`,
+    top: `${t.eyeY * 100}%`,
+    transform: `translate(${(-a.faceX / a.w) * 100}%, ${(-a.eyeY / a.h) * 100}%)`,
+  };
+};
+
 const LIAN_PO_CARD_IMG = `${import.meta.env.BASE_URL}resources/avatar/lian_po/lian_po_character.webp`;
 
 interface DungeonTabProps {
@@ -127,7 +152,7 @@ const DungeonTab: React.FC<DungeonTabProps> = ({ levels, onSelect, theme, onDraw
                       src={level.bossImg}
                       alt=""
                       draggable={false}
-                      style={anchorStyle(level.bossImg, { faceH: alignedFaceH, eyeY: 0.42, faceX: 0.30 })}
+                      style={chapterCardPortraitStyle(level.bossImg, { faceH: alignedFaceH, eyeY: 0.42, faceX: 0.30 })}
                       className={open ? 'drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]' : 'opacity-45 grayscale brightness-[0.42]'}
                     />
                   )}
